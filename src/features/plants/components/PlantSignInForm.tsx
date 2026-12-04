@@ -10,7 +10,10 @@ import styles from './PlantAccessBoundary.module.scss';
  * Sign-in for the private tracker. Password and Google track separate busy
  * flags so one in flight doesn't disable the other's button.
  */
-export function PlantSignInForm() {
+export function PlantSignInForm({
+  title = 'Plant tracker',
+  message = 'Sign in with an approved Firebase account to continue.',
+} = {}) {
   const { login, loginWithGoogle } = useAuth();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -41,8 +44,8 @@ export function PlantSignInForm() {
 
   return (
     <>
-      <h1 className={styles.title}>Plant tracker</h1>
-      <p className={styles.message}>Sign in with an approved Firebase account to continue.</p>
+      <h1 className={styles.title}>{title}</h1>
+      <p className={styles.message}>{message}</p>
 
       {error && <p className={styles.error}>{error}</p>}
 

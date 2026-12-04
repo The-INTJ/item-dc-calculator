@@ -15,6 +15,11 @@ The contest app is the active area. The DC calculator is intentionally stable an
 
 ## Route structure
 
+The personal To Do experience at `/to-do` uses `/api/todo` for every browser and
+agent read and write. The Firebase Admin store maintains one shared task list.
+Date-based grouping, priority deadlines, and recurrence live in
+`src/features/todo/`. [Agent API and scheduling behavior](src/features/todo/README.md).
+
 - `/`: experiments portal
 - `/contests`: contest landing page
 - `/contest/[id]`: live contest page
