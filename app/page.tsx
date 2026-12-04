@@ -17,6 +17,11 @@ interface Experience {
 
 const experiences: Experience[] = [
   {
+    title: 'To Do',
+    description: 'Today’s plan, upcoming tasks, and everything else you want to get to.',
+    href: '/to-do',
+  },
+  {
     title: 'Contest App',
     description:
       'Judging, scoring, and display mode for live mixology competitions.',

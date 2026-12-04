@@ -22,6 +22,8 @@ Recommended Node version: current LTS (`Node 20`).
 
 ## Route map
 
+- `/to-do` opens Drew’s task list. [Agent check-ins and API](src/features/todo/README.md).
+
 - `/`: landing page for the contest app
 - `/contest/[id]`: live contest page
 - `/contest/[id]/display`: big-screen display mode

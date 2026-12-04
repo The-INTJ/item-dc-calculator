@@ -1,5 +1,13 @@
 # Repo Guide
 
+## Drew's To Do list
+
+For personal task check-ins run `node scripts/todo.mjs` from this repository.
+It authenticates automatically on Drew's machine. Read the current board before
+planning or reporting progress. Use the Eastern date from the check-in when
+resolving requests such as “Thursday.” The agent API, scheduling semantics, and
+write examples are in `src/features/todo/README.md`.
+
 ## Priorities
 
 - Treat the contest app as the active product area.
