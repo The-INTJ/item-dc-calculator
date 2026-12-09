@@ -89,6 +89,20 @@ describe('useAuthInit', () => {
     expect(action.session.profile.email).toBe('user@test.com');
   });
 
+  it('restores the To Do identity without a contest profile lookup', async () => {
+    const dispatch = vi.fn();
+    const provider = makeProvider({ getCurrentEmail: () => 'drew@example.com' });
+    renderHook(() => useAuthInit({ provider, dispatch, restoreContestProfile: false }));
+    await waitFor(() => expect(dispatch).toHaveBeenCalledWith(expect.objectContaining({
+      type: 'AUTHENTICATED',
+      session: expect.objectContaining({ profile: expect.objectContaining({ email: 'drew@example.com' }) }),
+    })));
+    expect(provider.getIdToken).not.toHaveBeenCalled();
+    expect(provider.onIdTokenChanged).toHaveBeenCalledTimes(1);
+    expect(getProfileMock).not.toHaveBeenCalled();
+    expect(registerProfileMock).not.toHaveBeenCalled();
+  });
+
   it('dispatches LOGOUT when no Firebase user exists', async () => {
     const dispatch = vi.fn();
     const provider = makeProvider({ getCurrentUid: () => null });

@@ -13,7 +13,7 @@ import {
 
 import type { AuthResult } from '../../contexts/auth/provider';
 import type { RegistrationData } from '../../contexts/auth/types';
-import { isFirebaseConfigured } from './config';
+import { isFirebaseConfigured } from './clientAuth';
 import { setSessionUser } from './authSessionUser';
 import { syncDisplayNameToAuthProfile } from './authProfileSync';
 

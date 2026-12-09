@@ -29,7 +29,16 @@ test('a browser completion reaches the next agent check-in and produces one week
     await page.getByLabel('Email').fill(email);
     await page.getByLabel('Password').fill(password);
     await page.getByRole('button', { name: 'Sign in', exact: true }).click();
-    await page.getByRole('checkbox', { name: 'Complete ' + title, exact: true }).click();
+    const complete = page.getByRole('checkbox', { name: 'Complete ' + title, exact: true });
+    await expect(complete).toBeVisible();
+    const profileRequests: string[] = [];
+    page.on('request', req => {
+      if (/\/api\/contest\/auth\/(register-)?profile$/.test(req.url())) profileRequests.push(req.url());
+    });
+    await page.reload();
+    await expect(complete).toBeVisible();
+    expect(profileRequests).toEqual([]);
+    await complete.click();
     await expect.poll(async () => {
       const check = await (await request.get('/api/todo/check-in', { headers })).json();
       return check.completed.some((task: { id: string }) => task.id === id);

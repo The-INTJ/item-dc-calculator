@@ -19,10 +19,21 @@ import { syncSessionCookie } from './sessionSync';
 
 interface UseAuthInitOptions {
   provider: AuthProvider;
+  restoreContestProfile?: boolean;
   dispatch: React.Dispatch<AuthAction>;
 }
 
-export function useAuthInit({ provider, dispatch }: UseAuthInitOptions) {
+async function restoreProfile(provider: AuthProvider) {
+  const existing = await contestApi.getProfile();
+  if (existing.success && existing.data) return existing.data;
+  const created = await contestApi.registerProfile({
+    displayName: provider.getCurrentDisplayName() ?? undefined,
+    email: provider.getCurrentEmail() ?? undefined,
+  });
+  return created.success ? created.data : undefined;
+}
+
+export function useAuthInit({ provider, dispatch, restoreContestProfile = true }: UseAuthInitOptions) {
   useEffect(() => {
     const init = async () => {
       try {
@@ -34,25 +45,14 @@ export function useAuthInit({ provider, dispatch }: UseAuthInitOptions) {
           return;
         }
 
-        // Create the session cookie as early as possible so a subsequent
-        // navigation to a server-rendered page (e.g. /admin) sees us as
-        // authenticated. We don't await this below so the UI isn't blocked —
-        // but we do kick it off before the profile fetch for minimum latency.
-        const initialToken = await provider.getIdToken();
-        if (initialToken) {
-          void syncSessionCookie(initialToken);
+        // Contest pages also need the session cookie for server navigation.
+        // Identity-only pages can rely on the token-change listener below.
+        if (restoreContestProfile) {
+          const initialToken = await provider.getIdToken();
+          if (initialToken) void syncSessionCookie(initialToken);
         }
 
-        const existing = await contestApi.getProfile();
-        let profile = existing.success ? existing.data : undefined;
-
-        if (!profile) {
-          const created = await contestApi.registerProfile({
-            displayName: provider.getCurrentDisplayName() ?? undefined,
-            email: provider.getCurrentEmail() ?? undefined,
-          });
-          profile = created.success ? created.data : undefined;
-        }
+        let profile = restoreContestProfile ? await restoreProfile(provider) : undefined;
 
         const firebaseEmail = provider.getCurrentEmail() ?? undefined;
         if (profile && firebaseEmail) {
@@ -80,7 +80,7 @@ export function useAuthInit({ provider, dispatch }: UseAuthInitOptions) {
     };
 
     init();
-  }, [provider, dispatch]);
+  }, [provider, dispatch, restoreContestProfile]);
 
   // Refresh the session cookie whenever the Firebase SDK rotates the ID token
   // (hourly, or after a fresh sign-in). This keeps `__session` aligned with

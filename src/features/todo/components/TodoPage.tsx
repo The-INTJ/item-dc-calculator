@@ -23,6 +23,6 @@ function Access() {
 export function TodoPage() {
   return <main className={styles.page}><div className={styles.sheet}>
     <BackToExperiments className={styles.back} />
-    <AuthProvider><Access /></AuthProvider>
+    <AuthProvider restoreContestProfile={false}><Access /></AuthProvider>
   </div></main>;
 }

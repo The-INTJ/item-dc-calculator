@@ -17,7 +17,7 @@ import type {
   UnsubscribeFn,
 } from '../../contexts/auth/provider';
 import type { RegistrationData, LoginCredentials } from '../../contexts/auth/types';
-import { initializeFirebase, isFirebaseConfigured } from './config';
+import { initializeClientAuth, isFirebaseConfigured } from './clientAuth';
 import { getSessionUser, setSessionUser } from './authSessionUser';
 import {
   registerWithEmail,
@@ -44,13 +44,13 @@ export async function getAuthToken(): Promise<string | null> {
 }
 
 export function createFirebaseAuthProvider(): AuthProvider {
-  let auth: ReturnType<typeof initializeFirebase>['auth'];
+  let auth: ReturnType<typeof initializeClientAuth>['auth'];
 
   return {
     name: 'firebase',
 
     async initialize(): Promise<void> {
-      const firebase = initializeFirebase();
+      const firebase = initializeClientAuth();
       auth = firebase.auth;
 
       if (!isFirebaseConfigured() || !auth) {
