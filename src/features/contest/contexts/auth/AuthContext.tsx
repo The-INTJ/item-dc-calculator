@@ -7,7 +7,7 @@ import { useAuthReducer } from './useAuthReducer';
 import { useAuthInit } from './useAuthInit';
 import { useAuthActions } from './useAuthActions';
 import { createFirebaseAuthProvider } from '../../lib/firebase/firebaseAuthProvider';
-import { isFirebaseConfigured } from '../../lib/firebase/config';
+import { isFirebaseConfigured } from '../../lib/firebase/clientAuth';
 
 const AuthContext = createContext<AuthContextValue | undefined>(undefined);
 
@@ -23,11 +23,11 @@ function getAuthProvider(): AuthProviderContract {
   return authProvider;
 }
 
-export function AuthProvider({ children }: AuthProviderProps) {
+export function AuthProvider({ children, restoreContestProfile = true }: AuthProviderProps) {
   const [state, dispatch] = useAuthReducer();
   const provider = getAuthProvider();
 
-  useAuthInit({ provider, dispatch });
+  useAuthInit({ provider, dispatch, restoreContestProfile });
 
   const session = state.status === 'authenticated' || state.status === 'guest' ? state.session : null;
   const loading = state.status === 'loading';

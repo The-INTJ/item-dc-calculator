@@ -107,5 +107,6 @@ export interface AuthContextValue {
 // ─────────────────────────────────────────────────────────────────────────────
 
 export interface AuthProviderProps {
+  restoreContestProfile?: boolean;
   children: ReactNode;
 }
