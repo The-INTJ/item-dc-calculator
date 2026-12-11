@@ -41,9 +41,12 @@ export function GingerbreadInvitation({ contest }: { contest: Contest }) {
         </label>}
         <span className="bakery-sr-only" role="status">{copyState === 'copied' ? 'Party link copied' : ''}</span>
       </div>
-      <Image className="bakery-invitation__photo" src="/contest/gingerbread/birthday-cottage.webp"
-        alt="A birthday candle glows on an icing-trimmed gingerbread cottage." width={960} height={640}
-        sizes="(max-width: 620px) 100vw, 450px" unoptimized />
+      <picture className="bakery-invitation__art">
+        <source media="(max-width: 620px)" srcSet="/contest/gingerbread/birthday-cookie-village.webp" width={1872} height={720} />
+        <Image className="bakery-invitation__photo" src="/contest/gingerbread/birthday-cookie-cottage.webp"
+          alt="A smiling cookie baker stands beside a watercolor gingerbread cottage with a birthday candle on its chimney."
+          width={1024} height={1024} unoptimized />
+      </picture>
     </header>
   );
 }
