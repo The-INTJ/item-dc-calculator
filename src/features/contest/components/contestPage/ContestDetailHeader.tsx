@@ -2,7 +2,8 @@
 
 import { Button } from '@/components/ui';
 import type { Contest } from '../../contexts/contest/contestTypes';
-import { getContestantLabel } from '../../lib/domain/contestLabels';
+import { getContestantLabel, getContestantLabelPlural } from '../../lib/domain/contestLabels';
+import { contestFormatLabel } from '../../lib/domain/simultaneousJudging';
 import { GingerbreadInvitation } from '../gingerbread/GingerbreadInvitation';
 
 interface ContestDetailHeaderProps {
@@ -16,7 +17,6 @@ export function ContestDetailHeader({ contest, contestId }: ContestDetailHeaderP
   const topic = contest.config?.topic ?? 'Contest';
   const contestantLabel = getContestantLabel(contest.config);
   const contestantCount = contest.contestants?.length ?? 0;
-  const roundCount = contest.rounds?.length ?? 0;
 
   return (
     <section className="contest-detail-header">
@@ -27,7 +27,7 @@ export function ContestDetailHeader({ contest, contestId }: ContestDetailHeaderP
       </div>
       <h1>{contest.name}</h1>
       <p>
-        {roundCount} rounds / {contestantCount} {contestantCount === 1 ? contestantLabel.toLowerCase() : `${contestantLabel.toLowerCase()}s`}
+        {contestFormatLabel(contest)} / {contestantCount} {(contestantCount === 1 ? contestantLabel : getContestantLabelPlural(contest.config)).toLowerCase()}
       </p>
       <Button
         href={`/contest/${contestId}/display`}

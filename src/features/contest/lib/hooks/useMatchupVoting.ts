@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { useAuth } from '../../contexts/auth/AuthContext';
-import type { Contest, Matchup } from '../../contexts/contest/contestTypes';
+import type { Contest, Matchup, ScoreEntry } from '../../contexts/contest/contestTypes';
 import { deriveBallotSubject } from './ballot-subject';
 import { useBallotPrefill } from './useBallotPrefill';
 import { useBallotSubmission } from './useBallotSubmission';
@@ -18,7 +18,7 @@ type ScoreByEntryId = Record<string, Record<string, number>>;
  * status tracking. Pre-fills scores from the user's existing votes for this
  * matchup when available.
  */
-export function useMatchupVoting(contest: Contest | null, matchup: Matchup | null) {
+export function useMatchupVoting(contest: Contest | null, matchup: Matchup | null, savedScores?: ScoreEntry[], onSubmitted?: (scores: ScoreEntry[]) => void) {
   const { session, role, loading: authLoading } = useAuth();
   const [scores, setScores] = useState<ScoreByEntryId>({});
   // Guards the async prefill: once the user moves a slider, a late-resolving
@@ -37,9 +37,11 @@ export function useMatchupVoting(contest: Contest | null, matchup: Matchup | nul
     userId,
     userName: session?.profile.displayName ?? 'Guest',
     userRole: role ?? 'voter',
+    onSubmitted,
   });
 
   useBallotPrefill({
+    savedScores,
     contest,
     subject,
     userId,

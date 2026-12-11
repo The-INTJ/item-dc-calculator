@@ -11,14 +11,14 @@ export const MatchupSchema = z
     roundId: z.string().openapi({ example: 'round-1' }),
     slotIndex: z.number().int().openapi({ example: 0 }),
     entries: z.array(EntrySchema).openapi({
-      description: 'Per-contestant entries inline on this matchup (length 2 for 1v1).',
+      description: 'Inline entries. A bracket has opponents or one bye. A simultaneous scorecard holds one entry.',
     }),
     phase: MatchupPhaseSchema,
     winnerEntryId: z.string().nullable().optional(),
     advancesToMatchupId: z.string().nullable().optional(),
     advancesToSlot: z.number().int().nullable().optional(),
   })
-  .openapi('Matchup', { description: 'A first-class matchup between contestants within a round.' });
+  .openapi('Matchup', { description: 'A bracket matchup or a single-entry scorecard at a simultaneous judging table.' });
 
 export const CreateMatchupBodySchema = z
   .object({

@@ -9,11 +9,15 @@ import { participationLabel, type ParticipantDetails } from './participantDetail
 function ContestantCardBody({
   participant,
   rounds,
+  tableEntryLabel,
+  readOnly,
   onSetEntryName,
   onRemoveContestant,
 }: {
   participant: ParticipantDetails;
   rounds: Contest['rounds'];
+  tableEntryLabel?: string;
+  readOnly?: boolean;
   onSetEntryName: (matchupId: string, entryId: string, name: string) => Promise<boolean>;
   onRemoveContestant: (() => void) | null;
 }) {
@@ -21,10 +25,10 @@ function ContestantCardBody({
     <div className="admin-participant-card__body">
       <section className="admin-participant-section">
         <header className="admin-participant-section__header">
-          <h4>Per-matchup entries</h4>
+          <h4>{tableEntryLabel ?? 'Per-matchup entries'}</h4>
         </header>
         {participant.entries.length === 0 ? (
-          <p className="admin-empty">Not placed in any matchups yet.</p>
+          <p className="admin-empty">{tableEntryLabel ? (participant.contestantId ? 'Loading scorecard…' : 'Here to judge.') : 'Not placed in any matchups yet.'}</p>
         ) : (
           <ul className="admin-entry-list">
             {participant.entries.map(({ matchup, entry, roundIndex }) => (
@@ -32,6 +36,8 @@ function ContestantCardBody({
                 key={entry.id}
                 matchup={matchup}
                 entry={entry}
+                tableEntryLabel={tableEntryLabel}
+                readOnly={readOnly}
                 roundLabel={rounds?.[roundIndex]?.name || `Round ${roundIndex + 1}`}
                 onSubmit={(name) => onSetEntryName(matchup.id, entry.id, name)}
               />
@@ -58,6 +64,8 @@ function ContestantCardBody({
 export function ContestantCard({
   participant,
   rounds,
+  tableEntryLabel,
+  readOnly,
   expanded,
   onToggle,
   onSetEntryName,
@@ -65,6 +73,8 @@ export function ContestantCard({
 }: {
   participant: ParticipantDetails;
   rounds: Contest['rounds'];
+  tableEntryLabel?: string;
+  readOnly?: boolean;
   expanded: boolean;
   onToggle: () => void;
   onSetEntryName: (matchupId: string, entryId: string, name: string) => Promise<boolean>;
@@ -97,7 +107,7 @@ export function ContestantCard({
         </div>
         <div className="admin-participant-card__summary">
           <span className="admin-detail-meta">{participationLabel(participant)}</span>
-          <span className="admin-detail-meta">{placementSummary}</span>
+          {!tableEntryLabel && <span className="admin-detail-meta">{placementSummary}</span>}
           <MaterialSymbol
             name={expanded ? 'expand_less' : 'expand_more'}
             className="admin-participant-card__chevron"
@@ -109,6 +119,8 @@ export function ContestantCard({
         <ContestantCardBody
           participant={participant}
           rounds={rounds}
+          tableEntryLabel={tableEntryLabel}
+          readOnly={readOnly}
           onSetEntryName={onSetEntryName}
           onRemoveContestant={onRemoveContestant}
         />

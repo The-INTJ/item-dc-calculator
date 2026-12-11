@@ -9,6 +9,7 @@ import { VoteSubmitBar } from './VoteSubmitBar';
 
 interface VoteSheetBodyProps {
   bakery: boolean;
+  simultaneous?: boolean;
   voting: ReturnType<typeof useMatchupVoting>;
   matchupId: string;
   votingClosed: boolean;
@@ -19,7 +20,7 @@ interface VoteSheetBodyProps {
  * Owns which entry is showing — the modal above it only cares whether the
  * ballot landed.
  */
-export function VoteSheetBody({ voting, matchupId, votingClosed, bakery }: VoteSheetBodyProps) {
+export function VoteSheetBody({ voting, matchupId, votingClosed, bakery, simultaneous }: VoteSheetBodyProps) {
   const { drinks, categories, scores, updateScore, submit, status, message, isSubmitting, selfEntryId } = voting;
   const [activeEntryIndex, setActiveEntryIndex] = useState(0);
 
@@ -61,12 +62,13 @@ export function VoteSheetBody({ voting, matchupId, votingClosed, bakery }: VoteS
 
   return (
     <>
-      <VoteEntryChips entries={drinks} activeIndex={activeEntryIndex} onSelect={setActiveEntryIndex} />
+      {!simultaneous && <VoteEntryChips entries={drinks} activeIndex={activeEntryIndex} onSelect={setActiveEntryIndex} />}
       <VoteEntryCard entry={activeEntry} isSelfEntry={isSelfEntry} />
 
       {isSelfEntry && (
         <p className="vote-sheet__self-notice">
-          You can&apos;t score your own entry — it auto-records the maximum.
+          {simultaneous ? 'Submitting your own scorecard records the maximum in each category.'
+            : "You can't score your own entry — it auto-records the maximum."}
         </p>
       )}
 
@@ -74,7 +76,7 @@ export function VoteSheetBody({ voting, matchupId, votingClosed, bakery }: VoteS
         <p className="vote-sheet__closed-banner" role="status">
           {status === 'closed' && message
             ? message
-            : 'Voting just closed for this matchup — scores can no longer be submitted.'}
+            : simultaneous ? 'Judging has closed. The final standings are ready.' : 'Voting just closed for this matchup — scores can no longer be submitted.'}
         </p>
       )}
 
@@ -86,7 +88,7 @@ export function VoteSheetBody({ voting, matchupId, votingClosed, bakery }: VoteS
             category={category}
             entryId={activeEntry.id}
             value={isSelfEntry ? category.max ?? 10 : activeScores[category.id] ?? category.min ?? 0}
-            disabled={isSelfEntry || votingClosed}
+            disabled={isSelfEntry || votingClosed || isSubmitting || status === 'success'}
             onChange={(value) => updateScore(activeEntry.id, category.id, value)}
           />
         ))}

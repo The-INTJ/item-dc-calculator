@@ -80,6 +80,7 @@ export function matchupWriteMethods(requireDb: () => AdminFirestore): MatchupWri
         const snap = await transaction.get(ref);
         if (!snap.exists) throw new Error('Matchup not found');
         const data = snap.data() as Record<string, unknown>;
+        if (matchupId.startsWith('table-') && data.roundId === 'table' && data.phase === 'scored') throw new Error('Judging is closed.');
         const entries = ((data.entries as Entry[] | undefined) ?? []).map((e) => ({ ...e }));
         const idx = entries.findIndex((e) => e.id === entryId);
         if (idx === -1) throw new Error('Entry not found on matchup');

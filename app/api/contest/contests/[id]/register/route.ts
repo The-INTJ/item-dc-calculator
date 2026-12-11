@@ -30,7 +30,7 @@ export async function POST(request: Request, { params }: RouteParams) {
 
   const registration = await provider.contestants.register(contest.id, userId, displayName, contact);
   if (!registration.success) {
-    return jsonError(registration.error ?? 'Failed to register contestant', 500);
+    return jsonError(registration.error ?? 'Failed to register contestant', registration.error === 'Registration is closed.' ? 409 : 500);
   }
 
   return jsonSuccess({ registered: true, contestantId: registration.data });

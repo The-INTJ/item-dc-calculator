@@ -28,6 +28,7 @@ export interface ProviderResult<T> {
  */
 export interface ContestsProvider {
   // Read operations
+  getById(id: string): Promise<ProviderResult<Contest | null>>;
   list(): Promise<ProviderResult<Contest[]>>;
   getBySlug(slug: string): Promise<ProviderResult<Contest | null>>;
   getDefault(): Promise<ProviderResult<Contest | null>>;

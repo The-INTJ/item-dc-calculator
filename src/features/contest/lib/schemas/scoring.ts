@@ -63,9 +63,9 @@ export const SubmitBallotBodySchema = z
       )
       .min(1)
       .max(4)
-      .openapi({ description: 'One element per matchup entry the voter is scoring' }),
+      .openapi({ description: 'One score per distinct entry on this ballot. Simultaneous scorecards have exactly one entry.' }),
   })
   .openapi('SubmitBallotBody', {
     description:
-      "A voter's complete ballot for one matchup. Committed atomically — if the matchup closes mid-submit, the whole ballot is rejected (no partial ballots).",
+      "A voter's ballot for a matchup or simultaneous scorecard. The write checks that judging is still open and commits atomically.",
   });

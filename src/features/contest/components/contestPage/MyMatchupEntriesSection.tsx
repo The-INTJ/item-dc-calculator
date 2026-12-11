@@ -22,6 +22,7 @@ export function MyMatchupEntriesSection({
   entryLabel,
 }: MyMatchupEntriesSectionProps) {
   const lower = entryLabel.toLowerCase();
+  const simultaneous = contest.scoringMode === 'simultaneous';
 
   return (
     <>
@@ -32,13 +33,13 @@ export function MyMatchupEntriesSection({
               ? `1 ${lower} needs a name.`
               : `${pendingEntryCount} ${lower}s need names.`}
           </strong>
-          <span>Scroll down to fill in your matchup entries.</span>
+          <span>{simultaneous ? 'Add its name below so judges can find it.' : 'Scroll down to fill in your matchup entries.'}</span>
         </aside>
       )}
 
       {entries.length > 0 && (
-        <section className="matchup-entry-section" aria-label="Your matchup entries">
-          <h2>Your matchup {entries.length === 1 ? lower : `${lower}s`}</h2>
+        <section className="matchup-entry-section" aria-label={simultaneous ? `Your ${lower}` : 'Your matchup entries'}>
+          <h2>{simultaneous ? 'Your' : 'Your matchup'} {entries.length === 1 ? lower : `${lower}s`}</h2>
           <div className="matchup-entry-section__list">
             {entries.map(({ matchup, entry }) => (
               <MatchupEntryNameForm

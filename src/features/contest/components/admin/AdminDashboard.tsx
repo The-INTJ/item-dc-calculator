@@ -9,7 +9,6 @@ import { useState } from 'react';
 import { Button } from '@/components/ui';
 import { useAuth } from '../../contexts/auth/AuthContext';
 import { useContestStore } from '../../contexts/contest/ContestContext';
-import type { Contest } from '../../contexts/contest/contestTypes';
 import { ContestDetails } from './ContestDetails';
 import { AdminContestSidebar } from './AdminContestSidebar';
 import { AdminGateNotice, resolveAdminGate } from './adminDashboardGate';
@@ -25,25 +24,19 @@ export function AdminDashboard() {
     upsertContest,
   } = useContestStore();
   const [sidebarCollapsed, setSidebarCollapsed] = useState(true);
-  const { selectedContest, setSelectedContest, selectContest } = useSelectedAdminContest(contests);
+  const { selectedContest, selectContest } = useSelectedAdminContest(contests);
 
   const gate = resolveAdminGate({ authLoading, isAuthenticated, role, loading, error });
   if (gate) {
     return <AdminGateNotice state={gate} onRetry={refresh} />;
   }
 
-  const handleContestUpdated = (contest: Contest) => {
-    upsertContest(contest);
-    setSelectedContest(contest);
-    refresh();
-  };
-
   return (
     <div className="admin-dashboard">
       <header className="admin-dashboard__header">
         <h1>Admin Dashboard</h1>
         <p>
-          Manage contests, rounds, entries, and voters.
+          Manage contests, entries, judging, and results.
           Select a contest to view its details.
         </p>
         <Button onClick={refresh} variant="secondary">
@@ -65,7 +58,7 @@ export function AdminDashboard() {
             <ContestDetails
               key={selectedContest.id}
               contest={selectedContest}
-              onContestUpdated={handleContestUpdated}
+              onContestUpdated={upsertContest}
             />
           ) : (
             <div className="admin-placeholder">

@@ -59,7 +59,7 @@ describe('buildHomepageView', () => {
       contestName: 'Mixology Test 1',
       ctaLabel: 'Go to Mixology Test 1',
       ctaHref: '/contest/contest-1',
-      roundCount: 0,
+      formatLabel: '0 rounds',
       entryCount: 0,
     });
   });

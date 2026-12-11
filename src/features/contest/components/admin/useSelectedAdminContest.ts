@@ -13,29 +13,18 @@ import {
  * re-points at the freshest copy whenever the list refreshes underneath it.
  */
 export function useSelectedAdminContest(contests: Contest[]) {
-  const [selectedContest, setSelectedContest] = useState<Contest | null>(null);
+  const [selectedId, setSelectedId] = useState<string | null>(null);
   const lastAdminContest = useLastAdminContest();
-
+  const selectedContest = contests.find((c) => c.id === selectedId)
+    ?? contests.find((c) => c.id === lastAdminContest?.id) ?? contests[0] ?? null;
   useEffect(() => {
-    if (selectedContest || contests.length === 0) return;
-    const remembered = lastAdminContest
-      ? contests.find((c) => c.id === lastAdminContest.id)
-      : null;
-    setSelectedContest(remembered ?? contests[0]);
-  }, [contests, selectedContest, lastAdminContest]);
-
-  useEffect(() => {
-    if (!selectedContest) return;
-    const latest = contests.find((contest) => contest.id === selectedContest.id);
-    if (latest && latest !== selectedContest) {
-      setSelectedContest(latest);
-    }
-  }, [contests, selectedContest]);
+    if (selectedContest && selectedContest.id !== selectedId) setSelectedId(selectedContest.id);
+  }, [selectedContest, selectedId]);
 
   const selectContest = (contest: Contest) => {
-    setSelectedContest(contest);
+    setSelectedId(contest.id);
     setLastAdminContest({ id: contest.id, name: contest.name });
   };
 
-  return { selectedContest, setSelectedContest, selectContest };
+  return { selectedContest, selectContest };
 }

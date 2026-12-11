@@ -10,11 +10,16 @@ interface RouteParams {
 
 export async function GET(request: Request, { params }: RouteParams) {
   const { id } = await params;
-  const { contest, error } = await getContestByParam(id);
+  const { provider, contest, error } = await getContestByParam(id);
   if (!contest) {
     return jsonError(error ?? 'Contest not found', 404);
   }
 
+  if (new URL(request.url).searchParams.get('include') === 'scorecards') {
+    const cards = await provider.matchups.listByContest(contest.id);
+    if (!cards.success) return jsonError(cards.error ?? 'Could not load scorecards', 500);
+    return jsonSuccess({ contest, scorecards: cards.data ?? [] });
+  }
   return jsonSuccess(contest);
 }
 
@@ -40,7 +45,7 @@ export async function PATCH(request: Request, { params }: RouteParams) {
   }
 
   const result = await provider.contests.update(contest.id, body.data);
-  return fromProviderResult(result, { failureStatus: 404 });
+  return fromProviderResult(result, { failureStatus: result.error === 'Contest not found' ? 404 : 409 });
 }
 
 const DEPRECATED_CONTEST_FIELDS = [

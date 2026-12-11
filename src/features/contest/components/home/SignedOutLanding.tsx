@@ -10,7 +10,7 @@ export default function SignedOutLanding() {
       <section className="contest-hero">
         <h1>Contest App</h1>
         <p>
-          A contest-first experience for voting, scoring, and tracking contest matchups.
+          Score entries and follow the results as they come in.
           Sign in or create a profile to start rating entries right away.
         </p>
         <div className="contest-actions">

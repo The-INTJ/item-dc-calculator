@@ -57,9 +57,12 @@ export async function DELETE(request: Request, { params }: RouteParams) {
   // Cascade semantics: removes their matchup entries (2-entry matchups
   // collapse to a scored bye), recomputes winners, purges votes on their
   // entries. Votes they cast on other entries and their Voter record remain.
-  const result = await provider.contestants.removeCascade(contest.id, contestantId);
+  const simultaneous = contest.scoringMode === 'simultaneous';
+  const result = simultaneous
+    ? await provider.contestants.delete(contest.id, contestantId)
+    : await provider.contestants.removeCascade(contest.id, contestantId);
   if (!result.success) {
-    return jsonError(result.error ?? 'Contestant not found', 404);
+    return jsonError(result.error ?? 'Could not remove contestant', simultaneous ? 409 : 404);
   }
 
   return new NextResponse(null, { status: 204 });

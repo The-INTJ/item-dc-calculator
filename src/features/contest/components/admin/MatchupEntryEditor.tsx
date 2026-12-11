@@ -10,11 +10,15 @@ export function MatchupEntryEditor({
   matchup,
   entry,
   roundLabel,
+  tableEntryLabel,
+  readOnly,
   onSubmit,
 }: {
   matchup: Matchup;
   entry: Entry;
   roundLabel: string;
+  tableEntryLabel?: string;
+  readOnly?: boolean;
   onSubmit: (name: string) => Promise<boolean>;
 }) {
   const [draft, setDraft] = useState(entry.name ?? '');
@@ -36,12 +40,13 @@ export function MatchupEntryEditor({
         value={draft}
         onChange={(event) => setDraft(event.target.value)}
         onBlur={() => void commit()}
-        placeholder="Entry name (e.g. drink name)"
-        disabled={busy}
+        aria-label={tableEntryLabel ? `${tableEntryLabel} name` : 'Entry name'}
+        placeholder={tableEntryLabel ? `${tableEntryLabel} name` : 'Entry name (e.g. drink name)'}
+        disabled={busy || readOnly}
       />
-      <span className="admin-entry-row__placement">
+      {!tableEntryLabel && <span className="admin-entry-row__placement">
         {roundLabel} · Matchup {matchup.slotIndex + 1}
-      </span>
+      </span>}
     </li>
   );
 }

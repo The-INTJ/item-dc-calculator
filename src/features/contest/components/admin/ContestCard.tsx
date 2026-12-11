@@ -1,6 +1,7 @@
 'use client';
 
 import type { Contest } from '../../contexts/contest/contestTypes';
+import { contestFormatLabel } from '../../lib/domain/simultaneousJudging';
 
 interface ContestCardProps {
   contest: Contest;
@@ -9,7 +10,6 @@ interface ContestCardProps {
 }
 
 export function ContestCard({ contest, onSelect, isSelected }: ContestCardProps) {
-  const roundCount = contest.rounds?.length ?? 0;
   const contestantCount = contest.contestants?.length ?? 0;
   const voterCount = contest.voters?.length ?? 0;
 
@@ -21,7 +21,7 @@ export function ContestCard({ contest, onSelect, isSelected }: ContestCardProps)
     >
       <div className="admin-contest-card__header">
         <h3 className="admin-contest-card__name">{contest.name}</h3>
-        <span className="admin-contest-card__phase">{roundCount} rounds</span>
+        <span className="admin-contest-card__phase">{contestFormatLabel(contest)}</span>
       </div>
       <p className="admin-contest-card__location">{contest.location ?? 'No location set'}</p>
       <div className="admin-contest-card__stats">

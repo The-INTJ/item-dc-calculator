@@ -3,6 +3,7 @@
 import { getEffectiveConfig } from '../domain/validation';
 import { getEntriesInMatchup } from '../domain/matchupGetters';
 import { buildEntrySummaries } from '../presentation/uiMappings';
+import { unnamedTableEntry } from '../domain/entryLabels';
 import type { Contest, Matchup } from '../../contexts/contest/contestTypes';
 
 /**
@@ -22,7 +23,9 @@ export function deriveBallotSubject(
   const contestantsById = new Map(
     (contest?.contestants ?? []).map((c) => [c.id, c]),
   );
-  const drinks = buildEntrySummaries(entries, contestantsById, config);
+  const drinks = buildEntrySummaries(entries, contestantsById, config).map((entry) =>
+    contest?.scoringMode === 'simultaneous' && !entry.name
+      ? { ...entry, displayName: unnamedTableEntry(entry.creatorName, config) } : entry);
   const myContestantId = userId
     ? contest?.contestants.find((c) => c.userId === userId)?.id ?? null
     : null;

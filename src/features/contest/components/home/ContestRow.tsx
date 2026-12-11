@@ -16,7 +16,7 @@ export default function ContestRow({ row }: ContestRowProps) {
         <span className="contest-list-row__body">
           <span className="contest-list-row__name">{row.name}</span>
           <span className="contest-list-row__meta">
-            {row.roundCount} {row.roundCount === 1 ? 'round' : 'rounds'} / {row.contestantCount} {row.contestantLabel}
+            {row.formatLabel} / {row.contestantCount} {row.contestantLabel}
           </span>
         </span>
         {row.statusBadge && (

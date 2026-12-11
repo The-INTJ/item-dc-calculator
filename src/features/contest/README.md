@@ -4,9 +4,23 @@ This is the active product area.
 
 ## Hosting a Gingerbread Birthday
 
-In **Admin → Create New Contest**, give the party a name and choose **Gingerbread Birthday**
-under **Contest Template**. Open the birthday party and copy its link. Guests enter a name on
+In **Admin → Create New Contest**, give the party a name, choose its **Scoring mode**, and pick
+**Gingerbread Birthday** under **Contest Template**. Open the birthday party and copy its link. Guests enter a name on
 their own phone. Everyone can judge. Guests with a house also tap **Be a Baker**.
+
+### Simultaneous judging
+
+Choose **Simultaneous** to put every house on one table. Bakers can name their houses as soon
+as they register. A host can also add a contestant and enter the house name in **Participants**.
+Choose **Open judging** when the table is ready. Guests pick houses in any order and submit a
+separate scorecard for each. They can edit a saved card until judging closes. Submitting their own
+house records the category maximums. A late baker can join while judging is open.
+
+Open **Display mode** on the TV to see houses and scorecard counts arrive live. Choose **Close
+judging and reveal results** to rank the houses by average. Ties share a place and houses with
+no scores are unranked. **Reopen judging** accepts corrections and keeps all existing scorecards.
+
+### Bracketed judging
 
 Add three rounds for eight houses or four for nine or ten. Once the bakers have joined,
 seed the first round. Bakers name their houses on their phones. Select **Judging** on a

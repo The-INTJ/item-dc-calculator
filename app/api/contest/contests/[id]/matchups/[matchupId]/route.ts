@@ -36,6 +36,7 @@ export async function PATCH(request: Request, { params }: RouteParams) {
     return jsonError(error ?? 'Contest not found', 404);
   }
 
+  if (contest.scoringMode === 'simultaneous') return jsonError('Open or close judging for the whole table.', 409);
   const body = await parseBody(request, UpdateMatchupBodySchema);
   if (!body.ok) {
     return body.response;
@@ -72,6 +73,7 @@ export async function DELETE(request: Request, { params }: RouteParams) {
     return jsonError(error ?? 'Contest not found', 404);
   }
 
+  if (contest.scoringMode === 'simultaneous') return jsonError('Manage scorecards from the contestant roster.', 409);
   const result = await provider.matchups.delete(contest.id, matchupId);
   if (!result.success) {
     return jsonError(result.error ?? 'Matchup not found', 404);

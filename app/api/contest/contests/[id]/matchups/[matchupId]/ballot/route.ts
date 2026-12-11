@@ -5,6 +5,7 @@ import { SubmitBallotBodySchema } from '@/contest/lib/schemas';
 import { MATCHUP_CLOSED, SCORE_INVALID } from '@/contest/lib/domain/errorCodes';
 import { validateBallotScores } from './ballot-scores';
 import { ballotLog } from './ballot-telemetry';
+import { tableSelfVote } from '@/contest/lib/domain/autoVote';
 
 interface RouteParams {
   params: Promise<{ id: string; matchupId: string }>;
@@ -48,6 +49,9 @@ export async function POST(request: Request, { params }: RouteParams) {
   }
 
   const entryIds = new Set(matchup.entries.map((e) => e.id));
+  if (new Set(body.scores.map((s) => s.entryId)).size !== body.scores.length) {
+    return jsonError('Submit one score per entry.', 400, SCORE_INVALID);
+  }
   for (const score of body.scores) {
     if (!entryIds.has(score.entryId)) {
       return jsonError('Entry is not part of this matchup.', 400);
@@ -65,7 +69,8 @@ export async function POST(request: Request, { params }: RouteParams) {
     ballotLog.validationRejected(target, validation.failures);
     return jsonError(validation.failures.join(' '), 400, SCORE_INVALID);
   }
-  const validatedScores = validation.scores;
+  const selfVote = tableSelfVote(contest, matchup, userId);
+  const validatedScores = selfVote ? [selfVote] : validation.scores;
 
   const voters = contest.voters ?? [];
   if (!voters.some((voter) => voter.id === userId)) {

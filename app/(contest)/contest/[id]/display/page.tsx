@@ -8,9 +8,9 @@ export default async function ContestDisplayPage({ params }: { params: Promise<{
   const { id } = await params;
   const { contest } = await getContestByParam(id);
   if (!contest) notFound();
-  const { id: contestId, name, slug, config, rounds } = contest;
+  const { id: contestId, name, slug, config, rounds, scoringMode, judgingPhase } = contest;
   return <LiveDisplay initialContest={{
-    id: contestId, name, slug, config, rounds, voters: [],
+    id: contestId, name, slug, config, rounds, scoringMode, judgingPhase, voters: [],
     contestants: contest.contestants.map(({ id, displayName }) => ({ id, displayName })),
   }} />;
 }

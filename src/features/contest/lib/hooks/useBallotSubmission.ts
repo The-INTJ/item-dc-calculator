@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import type { Contest, Matchup, ScoreBreakdown, UserRole } from '../../contexts/contest/contestTypes';
+import type { Contest, Matchup, ScoreBreakdown, ScoreEntry, UserRole } from '../../contexts/contest/contestTypes';
 import type { BallotSubject } from './ballot-subject';
 import { assembleBallot } from './ballotAssembly';
 import { MATCHUP_CLOSED } from '../domain/errorCodes';
@@ -26,6 +26,7 @@ interface BallotSubmissionArgs {
   userId: string | undefined;
   userName: string;
   userRole: UserRole;
+  onSubmitted?: (scores: ScoreEntry[]) => void;
 }
 
 /** Sending the ballot, and the status that submit produces. */
@@ -37,6 +38,7 @@ export function useBallotSubmission({
   userId,
   userName,
   userRole,
+  onSubmitted,
 }: BallotSubmissionArgs) {
   const [status, setStatus] = useState<SubmitStatus>('idle');
   const [message, setMessage] = useState<string | null>(null);
@@ -54,7 +56,7 @@ export function useBallotSubmission({
   const submit = async () => {
     const { config, categoryIds, entries, selfEntryId } = subject;
     if (!contest?.id || !matchup?.id || !userId || !config) {
-      fail('No active matchup or session.');
+      fail('Open a scorecard and join the contest before submitting.');
       return;
     }
 
@@ -62,7 +64,7 @@ export function useBallotSubmission({
     // closed — skip the network round-trip entirely.
     if (matchup.phase !== 'shake') {
       setStatus('closed');
-      setMessage(VOTING_CLOSED_MESSAGE);
+      setMessage(contest.scoringMode === 'simultaneous' ? 'Judging has closed. The final standings are ready.' : VOTING_CLOSED_MESSAGE);
       return;
     }
 
@@ -114,6 +116,7 @@ export function useBallotSubmission({
     }
 
     votingLog.submitSuccess(target, allVotes.length);
+    onSubmitted?.(result.data?.scores ?? []);
     setStatus('success');
     setMessage('Scores submitted!');
   };
