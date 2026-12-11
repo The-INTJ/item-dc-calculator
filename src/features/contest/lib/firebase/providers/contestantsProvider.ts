@@ -7,7 +7,7 @@
  */
 
 import type { Contestant, ContestantsProvider, ProviderResult } from '../../backend/types';
-import { success, error } from '../../backend/providerUtils';
+import { success, error, generateId, withDb } from '../../backend/providerUtils';
 import { createArrayEntityOperations } from '../arrayEntityAdapter';
 import type { FirestoreAdapter } from '../firestoreAdapter';
 
@@ -21,6 +21,22 @@ export function createFirebaseContestantsProvider(adapter: FirestoreAdapter): Co
   });
 
   return {
+    register(contestId, userId, displayName, contact) {
+      const newId = generateId('contestant');
+      return withDb(adapter, () => adapter.mutateContest(contestId, (contest) => {
+        const existing = contest.contestants.find((person) => person.userId === userId);
+        const contestant = { ...existing, id: existing?.id ?? newId, userId, displayName, ...(contact && { contact }) };
+        const contestants = existing
+          ? contest.contestants.map((person) => person.id === existing.id ? contestant : person)
+          : [...contest.contestants, contestant];
+        const voter = contest.voters.find((person) => person.id === userId);
+        const competitor = { ...voter, id: userId, displayName, role: 'competitor' as const };
+        const voters = voter
+          ? contest.voters.map((person) => person.id === userId ? competitor : person)
+          : [...contest.voters, competitor];
+        return { updates: { contestants, voters }, value: contestant.id };
+      }));
+    },
     listByContest: operations.list,
     getById: operations.getById,
     create: operations.create,

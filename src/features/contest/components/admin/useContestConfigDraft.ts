@@ -7,6 +7,7 @@ import type {
   ContestConfigItem,
 } from '../../contexts/contest/contestTypes';
 import { contestApi } from '../../lib/api/contestApi';
+import { gingerbreadBirthday } from '../../lib/domain/gingerbreadBirthday';
 import {
   buildContestConfigFromDraft,
   buildContestConfigFromTemplate,
@@ -57,10 +58,10 @@ function buildConfigFromDraftState(state: ConfigDraftState) {
  * template once it arrives.
  */
 function useConfigTemplates() {
-  const [configs, setConfigs] = useState<ContestConfigItem[]>([]);
+  const [configs, setConfigs] = useState<ContestConfigItem[]>([gingerbreadBirthday]);
   const [configsLoading, setConfigsLoading] = useState(true);
   const [configsError, setConfigsError] = useState<string | null>(null);
-  const [selectedTemplate, setSelectedTemplate] = useState('');
+  const [selectedTemplate, setSelectedTemplate] = useState(gingerbreadBirthday.id);
 
   useEffect(() => {
     async function fetchConfigs() {
@@ -71,11 +72,10 @@ function useConfigTemplates() {
         return;
       }
 
-      const nextConfigs = result.data ?? [];
+      const saved = (result.data ?? []).filter((config) => config.id !== gingerbreadBirthday.id);
+      const nextConfigs = [...saved, gingerbreadBirthday];
       setConfigs(nextConfigs);
-      if (nextConfigs.length > 0) {
-        setSelectedTemplate(nextConfigs[0].id);
-      }
+      setSelectedTemplate(nextConfigs[0].id);
       setConfigsLoading(false);
     }
 
@@ -123,12 +123,7 @@ export function useContestConfigDraft() {
 
   const saveTemplateIfRequested = async (config: ContestConfig) => {
     if (configMode !== 'custom' || !saveAsTemplate) return;
-    const configResult = await contestApi.createConfig({
-      topic: config.topic,
-      attributes: config.attributes,
-      entryLabel: config.entryLabel,
-      entryLabelPlural: config.entryLabelPlural,
-    });
+    const configResult = await contestApi.createConfig(config);
 
     if (!configResult.success) {
       throw new Error(configResult.error ?? 'Failed to save config as template');

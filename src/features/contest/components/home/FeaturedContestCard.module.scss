@@ -9,6 +9,11 @@
   flex-direction: column;
   gap: 0.75rem;
   padding: var(--pad-card);
+
+  &[data-bakery-featured] {
+    background: linear-gradient(90deg, #fffbef 34%, #fffbefe8 64%, #fffbef30),
+      #d3e3cd url('/contest/gingerbread/birthday-cookie-cottage.webp') right center / auto 100% no-repeat;
+  }
 }
 
 .eyebrow {

@@ -1,5 +1,6 @@
 import type { UserProfile } from '../../contexts/auth/types';
 import type { Contest, UserRole } from '../../contexts/contest/contestTypes';
+import { getContestantLabel, getContestantLabelPlural } from '../domain/contestLabels';
 
 export type HomepageContestStatus = 'active' | 'pending' | 'closed';
 
@@ -17,6 +18,8 @@ export interface HomepageLiveBanner {
 }
 
 export interface HomepageContestRow {
+  birthday: boolean;
+  contestantLabel: string;
   id: string;
   name: string;
   href: string;
@@ -109,6 +112,9 @@ export function buildHomepageView({
       name: contest.name,
       href: `/contest/${contest.id}`,
       initials: initials(contest.name),
+      birthday: contest.config?.theme === 'gingerbread',
+      contestantLabel: (contest.contestants?.length === 1
+        ? getContestantLabel(contest.config) : getContestantLabelPlural(contest.config)).toLowerCase(),
       roundCount: contest.rounds?.length ?? 0,
       contestantCount: contest.contestants?.length ?? 0,
       statusBadge: isAdmin

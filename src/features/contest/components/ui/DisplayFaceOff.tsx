@@ -74,7 +74,7 @@ export function DisplayFaceOff({
   const mode = model.featuredMatchupMode;
   const title =
     mode === 'shake' && matchup
-      ? `Game ${matchup.slotIndex + 1} is active`
+      ? surface.kind === 'gingerbread' ? 'The final bake' : `Game ${matchup.slotIndex + 1} is active`
       : surface.standbySpotlightLabel;
   const label = mode === 'shake' ? surface.activeSpotlightLabel : surface.standbySpotlightLabel;
 

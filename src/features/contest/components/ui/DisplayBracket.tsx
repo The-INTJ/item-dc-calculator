@@ -15,6 +15,7 @@ import { DisplayFaceOff } from './DisplayFaceOff';
 import { DisplayTicker } from './DisplayTicker';
 import { MaterialSymbol } from './MaterialSymbol';
 import { formatLabel } from './displayLabels';
+import { bakeryPhases } from '@/contest/lib/domain/matchupPhases';
 
 export { computeConnectorPaths, type ConnectorPath } from './bracketConnectors';
 
@@ -75,7 +76,7 @@ function BubbleField({ surface }: { surface: ContestDisplaySurface }) {
   );
 }
 
-function ChampionBanner({ champion }: { champion: DisplayChampion }) {
+function ChampionBanner({ champion, bakery }: { champion: DisplayChampion; bakery: boolean }) {
   return (
     <section
       className="contest-display__champion"
@@ -84,10 +85,10 @@ function ChampionBanner({ champion }: { champion: DisplayChampion }) {
     >
       <p className="contest-display__champion-eyebrow">
         <MaterialSymbol
-          name="emoji_events"
+          name={bakery ? 'cake' : 'emoji_events'}
           className="contest-display__champion-icon"
         />
-        Champion · {champion.finalRoundName}
+        {bakery ? 'Birthday champion' : 'Champion'} · {champion.finalRoundName}
       </p>
       <h2 className="contest-display__champion-name">
         {champion.contestant.name}
@@ -107,6 +108,9 @@ function ChampionBanner({ champion }: { champion: DisplayChampion }) {
 
 export function DisplayBracket({ model }: DisplayBracketProps) {
   const surface = getContestDisplaySurface(model.contestKind);
+  const bakery = surface.kind === 'gingerbread';
+  const phase = bakery ? bakeryPhases[model.phase] : formatLabel(model.phase);
+  const roundCount = `${model.totalRounds} ${model.totalRounds === 1 ? 'round' : 'rounds'}`;
   // The face-off swap happens only for a true 1-matchup, non-bye final (the
   // model decides); the sliced prefix keeps roundIndex aligned for connectors.
   const faceOffRound = model.faceOffRoundId
@@ -137,8 +141,8 @@ export function DisplayBracket({ model }: DisplayBracketProps) {
           <h1 className="contest-display__title">{model.contestName}</h1>
           <p className="contest-display__meta">
             {model.champion
-              ? `Tournament complete / ${model.totalRounds} rounds / Final results`
-              : `${formatLabel(model.phase)} phase / ${model.totalRounds} rounds / Live updates`}
+              ? `Tournament complete / ${roundCount} / Final results`
+              : `${phase} phase / ${roundCount} / Live updates`}
           </p>
         </div>
         <DisplayTicker model={model} surface={surface} />
@@ -148,7 +152,7 @@ export function DisplayBracket({ model }: DisplayBracketProps) {
         <p className="contest-display__empty">No rounds have been created yet.</p>
       ) : (
         <>
-          {model.champion && <ChampionBanner champion={model.champion} />}
+          {model.champion && <ChampionBanner champion={model.champion} bakery={bakery} />}
           {bracketRounds.length > 0 && (
             <BracketCanvas
               rounds={bracketRounds}
@@ -169,7 +173,7 @@ export function DisplayBracket({ model }: DisplayBracketProps) {
         </span>
         <span>
           {model.champion
-            ? `${model.champion.contestant.name} took the title. Last call.`
+            ? bakery ? `${model.champion.contestant.name} takes the birthday crown. Happy birthday!` : `${model.champion.contestant.name} took the title. Last call.`
             : model.activeShakeMatchup
               ? `${model.activeRoundName ?? 'Round'} is live. ${surface.feedActiveMessage}`
               : surface.feedStandbyMessage}

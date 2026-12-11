@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import type {
   Contestant,
+  ContestConfig,
   Entry,
   Matchup,
   MatchupPhase,
@@ -10,21 +11,30 @@ import type {
 import { getEntryScore } from '../../lib/domain/contestGetters';
 import {
   MATCHUP_PHASE_VALUES,
+  bakeryPhases,
   matchupPhaseLabels,
 } from '../../lib/domain/matchupPhases';
 import { getEntryDisplayName } from '../../lib/domain/entryLabels';
 import { resolveMatchupWinner } from '../../lib/domain/winnerResolution';
 
-function formatEntryDisplay(entry: Entry, contestant: Contestant | null): string {
+function formatEntryDisplay(entry: Entry, contestant: Contestant | null, config?: ContestConfig): string {
   const drink = entry.name?.trim();
   const name = contestant?.displayName ?? 'TBD';
   if (drink) return `${name}: ${drink}`;
-  return `${name} — ${getEntryDisplayName(entry, contestant) ?? 'no entry yet'}`;
+  return getEntryDisplayName(entry, contestant, config) ?? name;
 }
 
 function getLeadingEntryId(entries: Entry[]): string | null {
   const resolution = resolveMatchupWinner({ entries });
   return resolution.ok ? resolution.winnerEntryId : null;
+}
+
+function matchupSummary(entries: Entry[], contestants: Map<string, Contestant>, maxScore: number, config?: ContestConfig) {
+  return entries.map((entry) => {
+    const label = formatEntryDisplay(entry, contestants.get(entry.contestantId) ?? null, config);
+    const score = getEntryScore(entry);
+    return score === null ? label : `${label} (${score}/${maxScore})`;
+  }).join(' vs ');
 }
 
 type MatchupUpdateHandler = (updates: Partial<Matchup>) => void | Promise<unknown>;
@@ -76,11 +86,13 @@ function useMatchupWinnerControls(matchup: Matchup, onMatchupUpdate: MatchupUpda
 }
 
 function MatchupPhaseButtons({
+  phaseLabels = matchupPhaseLabels,
   matchupNumber,
   currentPhase,
   isBusy,
   onPhase,
 }: {
+  phaseLabels?: Record<MatchupPhase, string>;
   matchupNumber: number;
   currentPhase: MatchupPhase;
   isBusy: boolean;
@@ -98,10 +110,10 @@ function MatchupPhaseButtons({
             className={`admin-phase-button admin-phase-button--compact ${isCurrent ? 'admin-phase-button--active' : ''}`}
             onClick={() => void onPhase(phaseOption)}
             disabled={disabled}
-            aria-label={`Mark matchup ${matchupNumber} as ${matchupPhaseLabels[phaseOption]}`}
+            aria-label={`Mark matchup ${matchupNumber} as ${phaseLabels[phaseOption]}`}
             aria-pressed={isCurrent}
           >
-            <span className="admin-phase-button__label">{matchupPhaseLabels[phaseOption]}</span>
+            <span className="admin-phase-button__label">{phaseLabels[phaseOption]}</span>
           </button>
         );
       })}
@@ -110,6 +122,7 @@ function MatchupPhaseButtons({
 }
 
 interface MatchupRowProps {
+  config?: ContestConfig;
   matchup: Matchup;
   maxScore: number;
   contestantsById: Map<string, Contestant>;
@@ -118,6 +131,7 @@ interface MatchupRowProps {
 }
 
 export function MatchupRow({
+  config,
   matchup,
   maxScore,
   contestantsById,
@@ -141,12 +155,7 @@ export function MatchupRow({
           {isBye && <span className="admin-round-bye-badge"> Bye</span>}
         </strong>
         <span className="admin-round-entry__name">
-          {entries.map((entry, i) => {
-            const label = formatEntryDisplay(entry, contestantsById.get(entry.contestantId) ?? null);
-            const score = getEntryScore(entry);
-            const scoreSuffix = score !== null ? ` (${score}/${maxScore})` : '';
-            return `${i === 0 ? '' : ' vs '}${label}${scoreSuffix}`;
-          }).join('')}
+          {matchupSummary(entries, contestantsById, maxScore, config)}
         </span>
         {!isBye && !allEntriesNamed && (
           <p className="admin-detail-meta" role="status">
@@ -167,12 +176,13 @@ export function MatchupRow({
               <option value="">Select winner</option>
               {entries.map((entry) => (
                 <option key={entry.id} value={entry.id}>
-                  {formatEntryDisplay(entry, contestantsById.get(entry.contestantId) ?? null)}
+                  {formatEntryDisplay(entry, contestantsById.get(entry.contestantId) ?? null, config)}
                 </option>
               ))}
             </select>
           </label>
           <MatchupPhaseButtons
+            phaseLabels={config?.theme === 'gingerbread' ? bakeryPhases : undefined}
             matchupNumber={matchupNumber}
             currentPhase={matchup.phase}
             isBusy={isBusy}

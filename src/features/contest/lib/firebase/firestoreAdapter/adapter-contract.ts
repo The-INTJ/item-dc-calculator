@@ -15,6 +15,10 @@ export interface FirestoreAdapter {
   listContests(): Promise<Contest[]>;
   createContest(id: string, data: Omit<Contest, 'id'>): Promise<void>;
   updateContest(contestId: string, updates: Partial<Contest>): Promise<void>;
+  mutateContest<T>(contestId: string, change: (contest: Contest) => {
+    updates?: Partial<Contest>;
+    value: T;
+  }): Promise<T>;
   deleteContest(contestId: string): Promise<void>;
 
   // ---- Configs ----

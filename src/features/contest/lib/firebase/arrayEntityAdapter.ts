@@ -6,7 +6,7 @@
  */
 
 import type { Contest, ProviderResult } from '../backend/types';
-import { generateId, success, error } from '../backend/providerUtils';
+import { generateId, success, error, withDb } from '../backend/providerUtils';
 import type { FirestoreAdapter } from './firestoreAdapter';
 
 /**
@@ -63,39 +63,31 @@ export function createArrayEntityOperations<T extends { id: string }>(
     },
 
     async create(contestId: string, input: Omit<T, 'id'> & { id?: string }): Promise<ProviderResult<T>> {
-      const contest = await adapter.getContest(contestId);
-      if (!contest) return error('Contest not found');
-
       const newItem = { ...input, id: input.id ?? generateId(idPrefix) } as T;
-      const newArray = [...getArray(contest), newItem];
-
-      await adapter.updateContest(contestId, setArray(newArray));
-      return success(newItem);
+      return withDb(adapter, () => adapter.mutateContest(contestId, (contest) => {
+        const items = getArray(contest);
+        const existing = items.find((item) => item.id === newItem.id);
+        if (existing) return { value: existing };
+        return { updates: setArray([...items, newItem]), value: newItem };
+      }));
     },
 
     async update(contestId: string, entityId: string, updates: Partial<T>): Promise<ProviderResult<T>> {
-      const contest = await adapter.getContest(contestId);
-      if (!contest) return error('Contest not found');
-
-      const array = getArray(contest);
-      const idx = array.findIndex((e) => e.id === entityId);
-      if (idx === -1) return error(`${entityName} not found`);
-
-      const updatedItem = { ...array[idx], ...updates };
-      const newArray = [...array];
-      newArray[idx] = updatedItem;
-
-      await adapter.updateContest(contestId, setArray(newArray));
-      return success(updatedItem);
+      return withDb(adapter, () => adapter.mutateContest(contestId, (contest) => {
+        const items = [...getArray(contest)];
+        const index = items.findIndex((item) => item.id === entityId);
+        if (index === -1) throw new Error(`${entityName} not found`);
+        const updated = { ...items[index], ...updates };
+        items[index] = updated;
+        return { updates: setArray(items), value: updated };
+      }));
     },
 
     async delete(contestId: string, entityId: string): Promise<ProviderResult<void>> {
-      const contest = await adapter.getContest(contestId);
-      if (!contest) return error('Contest not found');
-
-      const newArray = getArray(contest).filter((e) => e.id !== entityId);
-      await adapter.updateContest(contestId, setArray(newArray));
-      return success(undefined);
+      return withDb(adapter, () => adapter.mutateContest(contestId, (contest) => ({
+        updates: setArray(getArray(contest).filter((item) => item.id !== entityId)),
+        value: undefined,
+      })));
     },
   };
 }

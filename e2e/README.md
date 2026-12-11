@@ -73,6 +73,13 @@ Seeded accounts are defined in `scripts/seed-emulator.mjs`:
 
 ## Fixtures
 
+`gingerbread-party.spec.ts` creates a Gingerbread Birthday through host setup, then
+rehearses 8-, 9-, and 10-person parties in separate browser contexts. Guests register
+concurrently, enter house names, and submit each matchup together. The spec checks exact
+vote counts and sums, edits after reload, automatic byes, advancement, and the TV winner.
+`mobile-gingerbread.spec.ts` covers the party link, judging guide, keyboard-accessible
+ballot, reduced motion, and the return trip from display mode.
+
 - `fixtures/auth.ts` — extends Playwright's `test` with `adminPage`,
   `voterPage`, and `voter1Page` through `voter5Page` — each a fresh `Page` in its own
   pre-authenticated `BrowserContext`.

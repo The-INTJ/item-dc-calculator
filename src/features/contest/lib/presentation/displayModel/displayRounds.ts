@@ -22,6 +22,7 @@ function buildDisplayContestant(
   contestantsById: Map<string, Contestant>,
   fallbackId: string,
   winnerEntryId: string | null,
+  config?: Contest['config'],
 ): DisplayContestant {
   const score = entry ? getEntryScore(entry) : null;
   const id = entry?.id ?? fallbackId;
@@ -31,7 +32,7 @@ function buildDisplayContestant(
     ? contestant?.displayName
       ? `${drinkName} — ${contestant.displayName}`
       : drinkName
-    : getEntryDisplayName(entry, contestant) ?? 'TBD';
+    : getEntryDisplayName(entry, contestant, config) ?? 'TBD';
   const scoreSignature = entry
     ? `${entry.id}:${entry.sumScore ?? 0}:${entry.voteCount ?? 0}`
     : `${fallbackId}:empty`;
@@ -123,12 +124,14 @@ export function buildDisplayRounds(
           contestantsById,
           `${round.id}-${slotIndex}-a`,
           winnerId,
+          contest.config,
         ),
         contestantB: buildDisplayContestant(
           contestantBEntry,
           contestantsById,
           `${round.id}-${slotIndex}-b`,
           winnerId,
+          contest.config,
         ),
         winnerId: winnerId ?? null,
         sourceMatchups,

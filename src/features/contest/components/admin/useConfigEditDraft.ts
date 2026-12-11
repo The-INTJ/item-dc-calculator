@@ -9,7 +9,7 @@ import {
   type ContestConfigDraft,
 } from '../../lib/domain/contestConfigDraft';
 
-export type ConfigTextField = keyof Omit<ContestConfigDraft, 'attributes'>;
+export type ConfigTextField = keyof Omit<ContestConfigDraft, 'attributes' | 'theme'>;
 
 /**
  * The in-progress edit of an existing contest's scoring configuration. Held

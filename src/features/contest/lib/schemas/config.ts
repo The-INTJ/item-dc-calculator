@@ -14,6 +14,7 @@ export const AttributeConfigSchema = z
 
 export const ContestConfigSchema = z
   .object({
+    theme: z.literal('gingerbread').optional(),
     topic: z.string().openapi({ example: 'Mixology' }),
     entryLabel: z.string().optional().openapi({ example: 'Drink' }),
     entryLabelPlural: z.string().optional().openapi({ example: 'Drinks' }),

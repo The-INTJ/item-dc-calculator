@@ -89,6 +89,12 @@
       "ContestConfig": {
         "type": "object",
         "properties": {
+          "theme": {
+            "type": "string",
+            "enum": [
+              "gingerbread"
+            ]
+          },
           "topic": {
             "type": "string",
             "example": "Mixology"
@@ -160,6 +166,12 @@
       "UpdateContestConfigBody": {
         "type": "object",
         "properties": {
+          "theme": {
+            "type": "string",
+            "enum": [
+              "gingerbread"
+            ]
+          },
           "topic": {
             "type": "string",
             "example": "Mixology"

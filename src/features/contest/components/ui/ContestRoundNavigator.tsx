@@ -91,17 +91,15 @@ export function ContestRoundNavigator({
       )}
 
       {viewedRound && (
-        <article
+        <div
           id={`contest-round-panel-${viewedRound.id}`}
-          className={`contest-rounds__hero contest-rounds__hero--${viewedRound.status}${
-            viewedRound.status === 'active' ? ' contest-rounds__hero--active' : ''
-          }`}
-          role="tabpanel"
-          aria-labelledby={`contest-round-tab-${viewedRound.id}`}
+          className={`contest-rounds__hero contest-rounds__hero--${viewedRound.status}`}
+          role={rounds.length > 1 ? 'tabpanel' : 'region'}
+          aria-labelledby={rounds.length > 1 ? `contest-round-tab-${viewedRound.id}` : `contest-round-title-${viewedRound.id}`}
         >
           <header className="contest-rounds__hero-header">
             <p className="contest-rounds__eyebrow">{statusLabel(viewedRound.status)}</p>
-            <h2 className="contest-rounds__hero-title">{viewedRound.name}</h2>
+            <h2 className="contest-rounds__hero-title" id={`contest-round-title-${viewedRound.id}`}>{viewedRound.name}</h2>
           </header>
 
           {viewedRound.matchups.length === 0 ? (
@@ -138,7 +136,7 @@ export function ContestRoundNavigator({
               participationKnown={participationKnown}
             />
           )}
-        </article>
+        </div>
       )}
     </section>
   );

@@ -18,11 +18,19 @@ export function ContestantCta({
   entryLabel,
 }: ContestantCtaProps) {
   const [registering, setRegistering] = useState(false);
+  const [error, setError] = useState('');
 
   const handleClick = async () => {
     setRegistering(true);
-    await contestApi.registerAsContestant(contestId, userDisplayName);
-    setRegistering(false);
+    setError('');
+    try {
+      const result = await contestApi.registerAsContestant(contestId, userDisplayName);
+      if (!result.success) setError(result.error ?? 'Could not register. Please try again.');
+    } catch {
+      setError('Could not connect. Please try registering again.');
+    } finally {
+      setRegistering(false);
+    }
   };
 
   return (
@@ -37,6 +45,7 @@ export function ContestantCta({
       >
         {registering ? 'Registering...' : `Be a ${contestantLabel}`}
       </Button>
+      {error && <p role="alert">{error}</p>}
     </section>
   );
 }

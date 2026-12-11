@@ -56,7 +56,7 @@ export function buildBracketRoundsFromContest(
       ? contestant?.displayName
         ? `${drink} — ${contestant.displayName}`
         : drink
-      : getEntryDisplayName(entry, contestant) ?? 'TBD';
+      : getEntryDisplayName(entry, contestant, contest.config) ?? 'TBD';
     return { id: entry.id, name: label, score: getEntryScore(entry) };
   }
 

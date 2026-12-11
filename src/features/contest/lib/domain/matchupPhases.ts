@@ -2,6 +2,12 @@ import type { MatchupPhase } from '../../contexts/contest/contestTypes';
 
 export const MATCHUP_PHASE_VALUES: MatchupPhase[] = ['set', 'shake', 'scored'];
 
+export const bakeryPhases: Record<MatchupPhase, string> = {
+  set: 'Decorating',
+  shake: 'Judging',
+  scored: 'Awarded',
+};
+
 export const matchupPhaseLabels: Record<MatchupPhase, string> = {
   set: 'Set',
   shake: 'Shake',

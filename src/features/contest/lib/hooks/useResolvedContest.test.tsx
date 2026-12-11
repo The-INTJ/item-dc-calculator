@@ -62,6 +62,14 @@ describe('useResolvedContest', () => {
     expect(result.current.matchups).toBe(firstMatchups);
   });
 
+  it('subscribes immediately to the contest resolved by the server while the catalogue is loading', () => {
+    useContestStoreMock.mockReturnValue({ contests: [], matchupsByContestId: {}, loading: true });
+    const { result } = renderHook(() => useResolvedContest('bracket-bash', contest));
+    expect(result.current.contest).toEqual(contest);
+    expect(result.current.status).toBe('ready');
+    expect(useMatchupsSubscriptionMock).toHaveBeenCalledWith(contest.id);
+  });
+
   it('returns loading while the contest store is still fetching', () => {
     useContestStoreMock.mockReturnValue({
       contests: [],

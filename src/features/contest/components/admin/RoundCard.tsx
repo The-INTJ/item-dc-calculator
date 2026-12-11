@@ -67,6 +67,7 @@ function RoundMatchupsSection({
             <MatchupRow
               key={matchup.id}
               matchup={matchup}
+              config={contest.config}
               maxScore={maxScore}
               contestantsById={contestantsById}
               onMatchupUpdate={(updates) => updateMatchup(contest.id, matchup.id, updates)}

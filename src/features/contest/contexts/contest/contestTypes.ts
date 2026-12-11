@@ -42,6 +42,8 @@ export interface AttributeConfig {
  * Allows different contest types (mixology, chili, cosplay, etc.)
  */
 export interface ContestConfig {
+  /** Optional built-in art direction, independent of editable contest labels. */
+  theme?: 'gingerbread';
   /** The type of contest (e.g., "Mixology", "Chili", "Cosplay") */
   topic: string;
   /** Scoring dimensions for this contest type */

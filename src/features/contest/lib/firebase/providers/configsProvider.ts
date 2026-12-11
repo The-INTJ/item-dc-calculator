@@ -25,22 +25,9 @@ export function createFirebaseConfigsProvider(adapter: FirestoreAdapter): Config
         }
 
         const id = config.id || generateId('config');
-        const newConfig: ContestConfigItem = {
-          id,
-          topic: config.topic,
-          attributes: config.attributes,
-          entryLabel: config.entryLabel,
-          entryLabelPlural: config.entryLabelPlural,
-        };
-
-        await adapter.createConfig(id, {
-          topic: newConfig.topic,
-          attributes: newConfig.attributes,
-          entryLabel: newConfig.entryLabel,
-          entryLabelPlural: newConfig.entryLabelPlural,
-        });
-
-        return newConfig;
+        const { id: _id, ...data } = config;
+        await adapter.createConfig(id, data);
+        return { ...data, id };
       });
     },
 

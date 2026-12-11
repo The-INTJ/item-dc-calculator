@@ -1,4 +1,4 @@
-import type { Contestant, Entry } from '../../contexts/contest/contestTypes';
+import type { Contestant, ContestConfig, Entry } from '../../contexts/contest/contestTypes';
 
 /**
  * Teasing placeholder shown wherever an entry's name is missing during voting
@@ -6,7 +6,11 @@ import type { Contestant, Entry } from '../../contexts/contest/contestTypes';
  * Embedding the contestant's display name nudges them — and the audience —
  * without blocking the round from starting.
  */
-export function getMissingEntryQuip(contestantName: string | null): string {
+export function getMissingEntryQuip(contestantName: string | null, config?: ContestConfig): string {
+  if (config?.theme === 'gingerbread') {
+    const label = (config.entryLabel || 'House').toLowerCase();
+    return contestantName ? `${contestantName}’s ${label}` : `Unnamed ${label}`;
+  }
   const name = contestantName?.trim() || 'This contestant';
   return `${name} must not be creative — there's no drink name yet!`;
 }
@@ -19,9 +23,10 @@ export function getMissingEntryQuip(contestantName: string | null): string {
 export function getEntryDisplayName(
   entry: Entry | null | undefined,
   contestant: Contestant | null | undefined,
+  config?: ContestConfig,
 ): string | null {
   const drink = entry?.name?.trim();
   if (drink) return drink;
   if (!entry) return null;
-  return getMissingEntryQuip(contestant?.displayName ?? null);
+  return getMissingEntryQuip(contestant?.displayName ?? null, config);
 }

@@ -25,7 +25,7 @@ test('admin can open /admin via the nav bar link', async ({ adminPage }) => {
   // the NavBar "Admin" link, which only renders for the admin role.
   await adminPage.goto('/contests');
 
-  const adminLink = adminPage.getByRole('link', { name: 'Admin' });
+  const adminLink = adminPage.getByRole('navigation').getByRole('link', { name: 'Admin', exact: true });
   await expect(adminLink).toBeVisible();
 
   await adminLink.click();
@@ -46,7 +46,7 @@ test('non-admin voter does not see the admin link', async ({ voter1Page }) => {
   await voter1Page.goto('/contests');
   // The page must actually render (not a blank shell) before we assert absence.
   await expect(voter1Page.getByRole('link', { name: 'Account' })).toBeVisible();
-  await expect(voter1Page.getByRole('link', { name: 'Admin' })).toHaveCount(0);
+  await expect(voter1Page.getByRole('navigation').getByRole('link', { name: 'Admin', exact: true })).toHaveCount(0);
 });
 
 test('non-admin voter deep-linking /admin is redirected away from /admin', async ({

@@ -13,6 +13,8 @@ import { VoteModal } from '@/contest/components/ui/VoteModal';
 import { ContestDetailHeader } from '@/contest/components/contestPage/ContestDetailHeader';
 import { MyMatchupEntriesSection } from '@/contest/components/contestPage/MyMatchupEntriesSection';
 import { ContestantRoster } from '@/contest/components/contestPage/ContestantRoster';
+import { GingerbreadJudgingCard } from '@/contest/components/gingerbread/GingerbreadJudgingCard';
+import { PartyGuestForm } from '@/contest/components/gingerbread/PartyGuestForm';
 import { useResolvedContest } from '@/contest/lib/hooks/useResolvedContest';
 import { getContestantLabel, getEntryLabel } from '@/contest/lib/domain/contestLabels';
 import { getUserContestRole } from '@/contest/lib/domain/userContestState';
@@ -24,8 +26,8 @@ interface ContestPageClientProps {
 }
 
 export default function ContestPageClient({ contestId, initialContest }: ContestPageClientProps) {
-  const { session } = useAuth();
-  const { contest: liveContest, matchups } = useResolvedContest(contestId);
+  const { session, loading: authLoading } = useAuth();
+  const { contest: liveContest, matchups } = useResolvedContest(contestId, initialContest);
   const contest = liveContest ?? initialContest;
 
   const { rounds, activeRoundId, viewedRoundId, viewRound } = useViewedRound(contest, matchups);
@@ -57,10 +59,11 @@ export default function ContestPageClient({ contestId, initialContest }: Contest
     : null;
 
   return (
-    <div className="contest-detail-page">
+    <div className="contest-detail-page" data-bakery={contest.config?.theme === 'gingerbread' || undefined}>
       <ContestDetailHeader contest={contest} contestId={contestId} />
+      {contest.config?.theme === 'gingerbread' && !session && !authLoading && <PartyGuestForm />}
 
-      <ContestRoundNavigator
+      {(contest.config?.theme !== 'gingerbread' || userId) && <ContestRoundNavigator
         rounds={rounds}
         activeRoundId={activeRoundId}
         viewedRoundId={viewedRoundId}
@@ -68,7 +71,7 @@ export default function ContestPageClient({ contestId, initialContest }: Contest
         participationKnown={Boolean(userId)}
         onViewRound={viewRound}
         onVoteMatchup={setSelectedMatchupId}
-      />
+      />}
 
       {showContestantButton && userId && (
         <ContestantCta
@@ -93,6 +96,7 @@ export default function ContestPageClient({ contestId, initialContest }: Contest
       />
 
       <ContestantRoster contest={contest} contestantLabel={contestantLabel} />
+      {contest.config?.theme === 'gingerbread' && <GingerbreadJudgingCard config={contest.config} />}
 
       {selectedMatchup && (
         <VoteModal

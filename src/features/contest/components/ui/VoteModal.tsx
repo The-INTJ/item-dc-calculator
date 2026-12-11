@@ -6,6 +6,7 @@ import type { Contest, Matchup } from '../../contexts/contest/contestTypes';
 import { getRoundLabel } from '../../lib/domain/contestGetters';
 import { useMatchupVoting } from '../../lib/hooks/useMatchupVoting';
 import { VoteSheetBody } from './voteSheet';
+import { getEntryLabelPlural } from '../../lib/domain/contestLabels';
 
 interface VoteModalProps {
   open: boolean;
@@ -21,6 +22,7 @@ export function VoteModal({ open, onClose, onSubmitted, contest, matchup }: Vote
   const fullScreen = useMediaQuery(theme.breakpoints.down('sm'));
   const voting = useMatchupVoting(contest, matchup);
   const { status, isMatchupOpen } = voting;
+  const isBakery = contest.config?.theme === 'gingerbread';
 
   // The matchup closed while the modal was open (live phase flip via the
   // realtime subscription), or a submit raced the close and was rejected.
@@ -39,6 +41,7 @@ export function VoteModal({ open, onClose, onSubmitted, contest, matchup }: Vote
       open={open}
       onClose={onClose}
       className="vote-sheet"
+      data-bakery={isBakery || undefined}
       fullWidth
       maxWidth="sm"
       fullScreen={fullScreen}
@@ -52,14 +55,14 @@ export function VoteModal({ open, onClose, onSubmitted, contest, matchup }: Vote
       <header className="vote-sheet__header">
         <div>
           <p className="eyebrow vote-sheet__eyebrow">{roundName} / Live</p>
-          <h2 id="vote-sheet-title">Score entries</h2>
+          <h2 id="vote-sheet-title">{isBakery ? `Score ${getEntryLabelPlural(contest.config).toLowerCase()}` : 'Score entries'}</h2>
         </div>
         <button type="button" className="vote-sheet__close" onClick={onClose} aria-label="Close">
           X
         </button>
       </header>
 
-      <VoteSheetBody voting={voting} matchupId={matchup.id} votingClosed={votingClosed} />
+      <VoteSheetBody voting={voting} matchupId={matchup.id} votingClosed={votingClosed} bakery={isBakery} />
     </Dialog>
   );
 }
