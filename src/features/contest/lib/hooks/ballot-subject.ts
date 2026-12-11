@@ -22,7 +22,7 @@ export function deriveBallotSubject(
   const contestantsById = new Map(
     (contest?.contestants ?? []).map((c) => [c.id, c]),
   );
-  const drinks = buildEntrySummaries(entries, contestantsById);
+  const drinks = buildEntrySummaries(entries, contestantsById, config);
   const myContestantId = userId
     ? contest?.contestants.find((c) => c.userId === userId)?.id ?? null
     : null;

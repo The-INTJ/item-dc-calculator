@@ -1,5 +1,6 @@
 import type { BackendProvider, MatchupCreateInput } from '@/contest/lib/backend/types';
-import type { Matchup } from '@/contest/contexts/contest/contestTypes';
+import type { Entry, Matchup } from '@/contest/contexts/contest/contestTypes';
+import { prepareNewMatchup } from '@/contest/lib/firebase/firestoreAdapter/matchup-entries';
 
 export type SeedSlot = [string, string] | [string];
 
@@ -7,12 +8,20 @@ export type SeedSlot = [string, string] | [string];
  * A one-contestant slot is a bye: it is created already `scored` so the
  * bracket can advance past it without anyone voting.
  */
-export function buildSeedInputs(roundId: string, slots: SeedSlot[]): MatchupCreateInput[] {
-  return slots.map((slot, slotIndex) =>
-    slot.length === 1
-      ? { roundId, slotIndex, contestantIds: [slot[0]], phase: 'scored' }
-      : { roundId, slotIndex, contestantIds: [slot[0], slot[1]], phase: 'set' },
-  );
+export function buildSeedInputs(roundId: string, slots: SeedSlot[], houses?: Entry[]): MatchupCreateInput[] {
+  return slots.map((contestantIds, slotIndex) => {
+    const input: MatchupCreateInput = { roundId, slotIndex, contestantIds, phase: contestantIds.length === 1 ? 'scored' : 'set' };
+    if (!houses) return input;
+
+    // Each baker brings one house to the party. Only the name and description
+    // travel with it. The next round has fresh entry IDs and fresh ballots.
+    const { id, entries, rest } = prepareNewMatchup(input);
+    const nextEntries = entries.map((entry, side) => {
+      const house = houses[slotIndex * 2 + side];
+      return { ...entry, name: house.name, ...(house.description && { description: house.description }) };
+    });
+    return { ...rest, id, entries: nextEntries };
+  });
 }
 
 /** Re-seeding replaces a round outright, so any prior matchups go first. */

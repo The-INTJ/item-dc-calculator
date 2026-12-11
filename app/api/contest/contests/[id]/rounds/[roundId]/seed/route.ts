@@ -2,7 +2,7 @@ import { jsonError, jsonSuccess, parseBody } from '../../../../../_lib/http';
 import { getContestByParam } from '@/contest/lib/backend/serverProvider';
 import { requireAdmin } from '../../../../../_lib/requireAdmin';
 import { SeedRoundBodySchema } from '@/contest/lib/schemas';
-import type { Contest } from '@/contest/contexts/contest/contestTypes';
+import type { Contest, Entry } from '@/contest/contexts/contest/contestTypes';
 import { pairWithByes } from '@/contest/lib/domain/bracketMath';
 import { resolveMatchupWinner } from '@/contest/lib/domain/winnerResolution';
 import {
@@ -67,7 +67,7 @@ export async function POST(request: Request, { params }: RouteParams) {
 
   const createdResult = await provider.matchups.batchCreate(
     contest.id,
-    buildSeedInputs(roundId, resolved.slots),
+    buildSeedInputs(roundId, resolved.slots, contest.config?.theme === 'gingerbread' ? resolved.winningEntries : undefined),
   );
   if (!createdResult.success || !createdResult.data) {
     return jsonError(createdResult.error ?? 'Failed to create matchups', 500);
@@ -84,7 +84,7 @@ export async function POST(request: Request, { params }: RouteParams) {
 }
 
 type ResolveResult =
-  | { ok: true; slots: SeedSlot[] }
+  | { ok: true; slots: SeedSlot[]; winningEntries?: Entry[] }
   | { ok: false; error: string; status: number };
 
 async function resolveSeedSlots(args: {
@@ -126,7 +126,7 @@ async function resolveSeedSlots(args: {
     return { ok: false, status: 400, error: 'Previous round has no matchups.' };
   }
 
-  const winnerContestantByMatchupId = new Map<string, string>();
+  const winningEntries: Entry[] = [];
   const problems: string[] = [];
 
   for (const matchup of prevMatchups) {
@@ -157,7 +157,7 @@ async function resolveSeedSlots(args: {
       continue;
     }
 
-    winnerContestantByMatchupId.set(matchup.id, winnerEntry.contestantId);
+    winningEntries.push(winnerEntry);
   }
 
   if (problems.length > 0) {
@@ -170,11 +170,11 @@ async function resolveSeedSlots(args: {
     };
   }
 
-  const winners = prevMatchups.map((m) => winnerContestantByMatchupId.get(m.id) as string);
+  const winners = winningEntries.map((entry) => entry.contestantId);
   const { pairs, byeId } = pairWithByes(winners);
   const slots: SeedSlot[] = [...pairs];
   if (byeId) slots.push([byeId]);
-  return { ok: true, slots };
+  return { ok: true, slots, winningEntries };
 }
 
 /** Human-readable messages for winner-resolution failures at seed time. */

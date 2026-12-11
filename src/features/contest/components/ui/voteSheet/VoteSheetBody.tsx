@@ -8,6 +8,7 @@ import { VoteCategorySlider } from './VoteCategorySlider';
 import { VoteSubmitBar } from './VoteSubmitBar';
 
 interface VoteSheetBodyProps {
+  bakery: boolean;
   voting: ReturnType<typeof useMatchupVoting>;
   matchupId: string;
   votingClosed: boolean;
@@ -18,7 +19,7 @@ interface VoteSheetBodyProps {
  * Owns which entry is showing — the modal above it only cares whether the
  * ballot landed.
  */
-export function VoteSheetBody({ voting, matchupId, votingClosed }: VoteSheetBodyProps) {
+export function VoteSheetBody({ voting, matchupId, votingClosed, bakery }: VoteSheetBodyProps) {
   const { drinks, categories, scores, updateScore, submit, status, message, isSubmitting, selfEntryId } = voting;
   const [activeEntryIndex, setActiveEntryIndex] = useState(0);
 
@@ -81,6 +82,7 @@ export function VoteSheetBody({ voting, matchupId, votingClosed }: VoteSheetBody
         {categories.map((category) => (
           <VoteCategorySlider
             key={category.id}
+            bakery={bakery}
             category={category}
             entryId={activeEntry.id}
             value={isSelfEntry ? category.max ?? 10 : activeScores[category.id] ?? category.min ?? 0}
@@ -91,7 +93,7 @@ export function VoteSheetBody({ voting, matchupId, votingClosed }: VoteSheetBody
       </div>
 
       {message && status !== 'closed' && (
-        <p className={`contest-vote-actions__message contest-vote-actions__message--${status}`}>
+        <p role="status" className={`contest-vote-actions__message contest-vote-actions__message--${status}`}>
           {message}
         </p>
       )}

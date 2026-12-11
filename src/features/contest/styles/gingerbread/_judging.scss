@@ -1,0 +1,48 @@
+.bakery-judging-card {
+  background: var(--icing);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--r-card);
+  padding: 1rem 1.2rem;
+  summary {
+    color: var(--pine);
+    cursor: pointer;
+    font: 600 1.4rem/1.4 var(--bakery-type);
+  }
+  summary span { color: var(--text-muted); font: 500 0.8125rem/1.4 system-ui; margin-left: 0.5rem; }
+  ul { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); list-style: none; margin: 1rem 0 0; padding: 1rem 0 0; border-top: 1px dashed var(--border-default); }
+  li { align-items: flex-start; display: flex; gap: 0.65rem; }
+  p, small { color: var(--text-muted); font-size: 0.83rem; line-height: 1.45; margin: 0.2rem 0; }
+  small { color: var(--pine); font-weight: 600; }
+}
+.bakery-preview {
+  background: var(--pine);
+  border-radius: var(--r-card);
+  padding: 1rem;
+  > .bakery-kicker { color: var(--icing); margin-bottom: 0.7rem; }
+}
+.vote-sheet[data-bakery] {
+  .vote-sheet__paper { border-top: 5px solid var(--jam); }
+  .vote-sheet__header h2 { font: 600 1.8rem/1.15 var(--bakery-type); }
+  .vote-sheet__entry-chip--active { background: var(--pine); border-color: var(--pine); }
+  .vote-sheet__entry-card { background: #f7eddc; }
+  .vote-sheet__entry-art { background: url('/contest/gingerbread/birthday-cottage.webp') center / cover; }
+  .vote-sheet__scores { gap: 0.6rem; padding-inline: 1.25rem; }
+  .contest-vote-slider { border-bottom: 1px dashed var(--border-subtle); gap: 0.3rem; padding: 0.5rem 0; }
+  .contest-vote-slider__label { align-items: center; display: inline-flex; font-weight: 700; gap: 0.4rem; }
+  .contest-vote-slider__label .bakery-stamp { height: 1.8rem; width: 1.8rem; }
+  .contest-vote-slider__field .MuiSlider-rail { background: #c9b599; }
+  .contest-vote-slider__field .MuiSlider-thumb {
+    background: repeating-conic-gradient(#fff8e7 0 33deg, var(--jam) 34deg 60deg);
+    border: 2px solid var(--icing);
+    box-shadow: 0 0 0 1px var(--jam);
+  }
+  .contest-vote-slider__field .MuiSlider-thumb.Mui-focusVisible { outline: 3px solid var(--pine); outline-offset: 3px; }
+  .bakery-score-hint { color: var(--text-muted); font-size: 0.8rem; line-height: 1.35; margin: 0; }
+  .contest-vote-actions__message--success { animation: bakery-stamp-in 360ms ease-out both; }
+  .vote-sheet__submit-bar { padding-bottom: max(0.75rem, env(safe-area-inset-bottom)); }
+}
+@keyframes bakery-stamp-in {
+  0% { opacity: 0; transform: translateY(-0.25rem) rotate(-2deg) scale(1.04); }
+  70% { transform: rotate(0.5deg) scale(0.99); }
+  100% { opacity: 1; transform: none; }
+}

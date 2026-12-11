@@ -5,6 +5,7 @@ import type {
 } from '../../contexts/contest/contestTypes';
 
 export interface ContestConfigDraft {
+  theme?: ContestConfig['theme'];
   topic: string;
   entryLabel: string;
   entryLabelPlural: string;
@@ -41,6 +42,7 @@ export function createEmptyAttribute(): AttributeConfig {
 
 export function createContestConfigDraft(config?: ContestConfig | null): ContestConfigDraft {
   return {
+    ...(config?.theme && { theme: config.theme }),
     topic: config?.topic ?? '',
     entryLabel: config?.entryLabel ?? '',
     entryLabelPlural: config?.entryLabelPlural ?? '',
@@ -63,6 +65,7 @@ function normalizeAttribute(attribute: AttributeConfig): AttributeConfig {
 
 export function buildContestConfigFromDraft(draft: ContestConfigDraft): ContestConfig {
   return {
+    ...(draft.theme && { theme: draft.theme }),
     topic: draft.topic.trim(),
     entryLabel: draft.entryLabel.trim() || undefined,
     entryLabelPlural: draft.entryLabelPlural.trim() || undefined,
@@ -78,6 +81,7 @@ export function buildContestConfigFromTemplate(
 ): ContestConfig {
   return {
     topic: template.topic,
+    ...(template.theme && { theme: template.theme }),
     entryLabel: overrides.entryLabel.trim() || template.entryLabel,
     entryLabelPlural: overrides.entryLabelPlural.trim() || template.entryLabelPlural,
     contestantLabel: overrides.contestantLabel.trim() || template.contestantLabel,

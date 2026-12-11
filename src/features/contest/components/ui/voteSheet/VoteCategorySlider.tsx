@@ -1,9 +1,11 @@
 'use client';
 
 import { Slider } from '@mui/material';
+import { BakeryStamp } from '../../gingerbread/BakeryStamp';
 import type { AttributeConfig } from '../../../contexts/contest/contestTypes';
 
 interface VoteCategorySliderProps {
+  bakery: boolean;
   category: AttributeConfig;
   entryId: string;
   value: number;
@@ -13,6 +15,7 @@ interface VoteCategorySliderProps {
 
 /** One scoring category, from its floor to its ceiling. */
 export function VoteCategorySlider({
+  bakery,
   category,
   entryId,
   value,
@@ -27,6 +30,7 @@ export function VoteCategorySlider({
     <div className="contest-vote-slider">
       <div className="contest-vote-slider__label-row">
         <label className="contest-vote-slider__label" htmlFor={fieldId}>
+          {bakery && <BakeryStamp shape={category.id} />}
           {category.label}
         </label>
         <span className="contest-vote-slider__value">
@@ -34,8 +38,9 @@ export function VoteCategorySlider({
           <span> / {max}</span>
         </span>
       </div>
+      {bakery && category.description && <p className="bakery-score-hint" id={`${fieldId}-hint`}>{category.description}</p>}
       <Slider
-        id={fieldId}
+        slotProps={{ input: { id: fieldId, 'aria-describedby': bakery && category.description ? `${fieldId}-hint` : undefined } }}
         className="contest-vote-slider__field"
         min={min}
         max={max}

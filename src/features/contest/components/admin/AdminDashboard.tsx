@@ -22,7 +22,7 @@ export function AdminDashboard() {
     loading,
     error,
     refresh,
-    updateContest,
+    upsertContest,
   } = useContestStore();
   const [sidebarCollapsed, setSidebarCollapsed] = useState(true);
   const { selectedContest, setSelectedContest, selectContest } = useSelectedAdminContest(contests);
@@ -33,7 +33,7 @@ export function AdminDashboard() {
   }
 
   const handleContestUpdated = (contest: Contest) => {
-    updateContest(contest.id, contest);
+    upsertContest(contest);
     setSelectedContest(contest);
     refresh();
   };
@@ -63,6 +63,7 @@ export function AdminDashboard() {
         <main className="admin-main">
           {selectedContest ? (
             <ContestDetails
+              key={selectedContest.id}
               contest={selectedContest}
               onContestUpdated={handleContestUpdated}
             />

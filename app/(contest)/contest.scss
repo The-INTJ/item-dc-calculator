@@ -22,6 +22,9 @@
 @use '../../src/features/contest/styles/display-styles';
 @use '../../src/features/contest/styles/vote-styles';
 @use '../../src/features/contest/styles/matchup-entry-form';
+@use '../../src/features/contest/styles/gingerbread/party';
+@use '../../src/features/contest/styles/gingerbread/judging';
+@use '../../src/features/contest/styles/gingerbread/display';
 
 // Page-specific styles (still in app folder)
 @use './account/account-styles';

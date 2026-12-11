@@ -6,7 +6,7 @@ import type { FirestoreAdapter } from '../firestoreAdapter';
 
 type ContestMethods = Pick<
   FirestoreAdapter,
-  'getContest' | 'getContestBySlug' | 'getDefaultContest' | 'listContests' | 'createContest' | 'updateContest' | 'deleteContest'
+  'getContest' | 'getContestBySlug' | 'getDefaultContest' | 'listContests' | 'createContest' | 'updateContest' | 'mutateContest' | 'deleteContest'
 >;
 
 // ---- Contests ----
@@ -76,6 +76,18 @@ export function contestMethods(
     async deleteContest(contestId): Promise<void> {
       const db = requireDb();
       await db.collection(CONTESTS_COLLECTION).doc(contestId).delete();
+    },
+
+    async mutateContest(contestId, change) {
+      const db = requireDb();
+      const ref = db.collection(CONTESTS_COLLECTION).doc(contestId);
+      return db.runTransaction(async (tx) => {
+        const snap = await tx.get(ref);
+        if (!snap.exists) throw new Error('Contest not found');
+        const { updates, value } = change(normalizeContest(snap.id, snap.data()!));
+        if (updates) tx.update(ref, { ...updates, updatedAt: FieldValue.serverTimestamp() });
+        return value;
+      });
     },
   };
 }

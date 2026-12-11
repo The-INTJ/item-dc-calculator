@@ -12,6 +12,7 @@ import { ContestIdentityFields, useContestIdentity } from './ContestIdentityFiel
 import { useContestConfigDraft } from './useContestConfigDraft';
 import { useContestStore } from '../../contexts/contest/ContestContext';
 import { contestApi } from '../../lib/api/contestApi';
+import { setLastAdminContest } from '../../lib/hooks/useLastAdminContest';
 
 interface ContestSetupFormProps {
   onSuccess?: () => void;
@@ -73,6 +74,7 @@ export function ContestSetupForm({ onSuccess }: ContestSetupFormProps) {
     try {
       const created = await createContestFromDraft(identity.name, identity.slug, draft);
       upsertContest(created);
+      setLastAdminContest({ id: created.id, name: created.name });
       onSuccess?.();
       router.push('/admin');
     } catch (submitError) {

@@ -38,7 +38,10 @@ export function DisplayTicker({
     ? model.rounds.findIndex((round) => round.id === activeRound.id)
     : -1;
   const nextRound = activeRoundIndex >= 0 ? model.rounds[activeRoundIndex + 1] ?? null : null;
-  const nextMatchup = firstMatchup(nextRound);
+  const bakery = surface.kind === 'gingerbread';
+  const queued = bakery && activeRound?.matchups.find((m) => m.phase === 'set' && !m.isBye && m.id !== model.featuredMatchup?.id);
+  const nextMatchup = queued || firstMatchup(nextRound);
+  const crownNext = bakery && model.isFinalRoundActive && !nextMatchup;
 
   return model.champion ? (
     <div className="contest-display__ticker">
@@ -94,10 +97,10 @@ export function DisplayTicker({
         <strong className="contest-display__value">
           {nextMatchup
             ? nextMatchup.contestantA.name
-            : model.nextRoundName ?? 'No next round queued'}
+            : crownNext ? 'Birthday crown' : model.nextRoundName ?? 'No next round queued'}
         </strong>
         <span className="contest-display__panel-sub">
-          {nextMatchup ? `vs ${nextMatchup.contestantB.name}` : 'Awaiting bracket advance'}
+          {nextMatchup ? `vs ${nextMatchup.contestantB.name}` : crownNext ? 'Awarded when judging closes' : 'Awaiting bracket advance'}
         </span>
       </section>
     </div>

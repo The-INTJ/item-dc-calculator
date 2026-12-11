@@ -1,6 +1,6 @@
 import type { ContestConfig } from '../../contexts/contest/contestTypes';
 
-export type ContestDisplayKind = 'generic' | 'mixology';
+export type ContestDisplayKind = 'generic' | 'mixology' | 'gingerbread';
 
 export interface ContestDisplaySurface {
   kind: ContestDisplayKind;
@@ -65,7 +65,26 @@ const MIXOLOGY_SURFACE: ContestDisplaySurface = {
   ],
 };
 
+const GINGERBREAD_SURFACE: ContestDisplaySurface = {
+  kind: 'gingerbread',
+  rootClassName: 'contest-display--gingerbread',
+  eyebrowIcon: 'cake',
+  nowPanelLabel: 'At the judging table',
+  standbyPanelLabel: 'On the cooling rack',
+  nextPanelLabel: 'Next batch',
+  feedLabel: 'Bakery bulletin',
+  feedActiveMessage: 'Watch the scores as the guests weigh in.',
+  feedStandbyMessage: 'The host will open the next judging card.',
+  activeSpotlightLabel: 'Judging is open',
+  standbySpotlightLabel: 'Waiting for judging',
+  centerIcon: 'cookie',
+  contestantIcon: 'cottage',
+  sideIcons: ['cottage', 'cookie', 'cake', 'bakery_dining', 'star', 'celebration'],
+  rainIcons: ['cookie', 'ac_unit', 'star', 'cake'],
+};
+
 export function normalizeContestKind(config?: ContestConfig): ContestDisplayKind {
+  if (config?.theme === 'gingerbread') return 'gingerbread';
   const topic = config?.topic ?? '';
   const entryLabel = config?.entryLabel ?? '';
   const entryLabelPlural = config?.entryLabelPlural ?? '';
@@ -85,5 +104,6 @@ export function normalizeContestKind(config?: ContestConfig): ContestDisplayKind
 }
 
 export function getContestDisplaySurface(kind: ContestDisplayKind): ContestDisplaySurface {
+  if (kind === 'gingerbread') return GINGERBREAD_SURFACE;
   return kind === 'mixology' ? MIXOLOGY_SURFACE : GENERIC_SURFACE;
 }

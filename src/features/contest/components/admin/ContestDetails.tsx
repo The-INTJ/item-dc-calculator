@@ -4,7 +4,8 @@ import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import type { Contest, ContestConfig } from '../../contexts/contest/contestTypes';
 import { useContestStore } from '../../contexts/contest/ContestContext';
-import { useMatchupsSubscription } from '../../lib/realtime';
+import { useContestSubscription, useMatchupsSubscription } from '../../lib/realtime';
+import Link from 'next/link';
 import { contestApi } from '../../lib/api/contestApi';
 import { getRoundLabel } from '../../lib/domain/contestGetters';
 import { getEffectiveConfig } from '../../lib/domain/validation';
@@ -22,6 +23,7 @@ interface ContestDetailsProps {
 export function ContestDetails({ contest, onContestUpdated }: ContestDetailsProps) {
   const router = useRouter();
   const { deleteContest, matchupsByContestId } = useContestStore();
+  useContestSubscription(contest.id);
   useMatchupsSubscription(contest.id);
   const matchups = matchupsByContestId[contest.id] ?? [];
 
@@ -66,10 +68,11 @@ export function ContestDetails({ contest, onContestUpdated }: ContestDetailsProp
   };
 
   return (
-    <div className="admin-contest-details">
+    <div className="admin-contest-details" data-bakery={config.theme === 'gingerbread' || undefined}>
       <header className="admin-contest-details__header">
         <div>
           <h2>{contest.name}</h2>
+          {config.theme === 'gingerbread' && <Link href={`/contest/${contest.id}`}>Open birthday party</Link>}
           <p className="admin-detail-meta">
             {contest.location ?? 'No location'} - {activeRoundLabel}
           </p>

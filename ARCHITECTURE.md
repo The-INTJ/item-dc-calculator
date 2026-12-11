@@ -258,9 +258,11 @@ What should stay true:
 ## Live display surface registry
 
 Display mode uses `src/features/contest/lib/presentation/displaySurface.ts` to map a contest
-configuration to a presentation surface. The first custom surface is `mixology`, selected from
-config topic/entry/contestant labels such as Mixology, Drink, Cocktail, or Mixologist. Unknown
-contest types fall back to the generic broadcast surface. These surfaces control display copy,
+configuration to a presentation surface. The Gingerbread Birthday setup template sets
+`config.theme` to `gingerbread` on the contest. Its guest invitation, ballot, and live display
+use that field even after the host edits the labels. Mixology is selected from config labels
+such as Mixology, Drink, Cocktail, or Mixologist. Other contests use the generic broadcast surface.
+These surfaces control display copy,
 Material Symbols icon choices, and TV-only decoration; score data still comes from cached entry
 aggregates in the display model.
 

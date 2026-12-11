@@ -69,11 +69,12 @@ export async function POST(request: Request, { params }: RouteParams) {
 
   const voters = contest.voters ?? [];
   if (!voters.some((voter) => voter.id === userId)) {
-    await provider.voters.create(contest.id, {
+    const joined = await provider.voters.create(contest.id, {
       id: userId,
       displayName: body.userName?.trim() || auth.user.displayName || 'Guest',
       role: body.userRole ?? auth.user.role ?? 'voter',
     });
+    if (!joined.success) return jsonError(joined.error ?? 'Could not add voter', 500);
   }
 
   const submitResult = await provider.scores.submitBallot(contest.id, {

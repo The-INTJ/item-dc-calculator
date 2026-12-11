@@ -1,28 +1,16 @@
-'use client';
+import { notFound } from 'next/navigation';
+import { getContestByParam } from '@/contest/lib/backend/serverProvider';
+import { LiveDisplay } from './LiveDisplay';
 
-import { useParams } from 'next/navigation';
-import { ContestDisplay } from '@/contest/components/ui/ContestDisplay';
-import { useResolvedContest } from '@/contest/lib/hooks/useResolvedContest';
+export const dynamic = 'force-dynamic';
 
-export default function ContestDisplayPage() {
-  const { id } = useParams<{ id: string }>();
-  const { contest, matchups, status } = useResolvedContest(id);
-
-  if (status === 'loading') {
-    return (
-      <div className="contest-display-page contest-display-page__state">
-        <div className="contest-display-page__card">Loading display...</div>
-      </div>
-    );
-  }
-
-  if (!contest) {
-    return (
-      <div className="contest-display-page contest-display-page__state">
-        <div className="contest-display-page__card">Contest not found.</div>
-      </div>
-    );
-  }
-
-  return <ContestDisplay contest={contest} matchups={matchups} />;
+export default async function ContestDisplayPage({ params }: { params: Promise<{ id: string }> }) {
+  const { id } = await params;
+  const { contest } = await getContestByParam(id);
+  if (!contest) notFound();
+  const { id: contestId, name, slug, config, rounds } = contest;
+  return <LiveDisplay initialContest={{
+    id: contestId, name, slug, config, rounds, voters: [],
+    contestants: contest.contestants.map(({ id, displayName }) => ({ id, displayName })),
+  }} />;
 }

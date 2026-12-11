@@ -1,0 +1,154 @@
+// Opt in per contest. The ballot is a MUI portal, so it carries its own marker.
+[data-bakery], [data-bakery-featured] {
+  --pine: #184c3d;
+  --jam: #9d3240;
+  --biscuit: #ebd1a5;
+  --icing: #fffbef;
+  --cocoa: #38241f;
+  --bakery-type: 'Fraunces', Georgia, serif;
+  --text-strong: var(--cocoa);
+  --text-default: #46332a;
+  --text-muted: #6c584c;
+  --text-subtle: #725e50;
+  --text-special: var(--jam);
+  --text-success: var(--pine);
+  --text-link: var(--pine);
+  --bg-surface: var(--icing);
+  --bg-surface-sunken: #f7ecd7;
+  --border-subtle: #dfcfb3;
+  --border-default: #baa27f;
+  --border-focus: var(--pine);
+  --c-cyan-500: var(--pine);
+  --c-cyan-600: #28614f;
+  --status-scoring-text: var(--pine);
+  --action-primary-bg: var(--pine);
+  --action-primary-bg-hover: #10382d;
+  --action-accent-bg: var(--jam);
+  --action-accent-bg-hover: #812737;
+  --r-card: 14px;
+  color: var(--text-default);
+}
+
+.contest-app:has(.contest-detail-page[data-bakery]) {
+  background: repeating-linear-gradient(90deg, transparent 0 11px, #b7986b0d 11px 12px), #f5eddf;
+  min-height: 100dvh;
+  .site-header { background: #183f33; }
+  .site-header__logo { background: #f4dbab; color: #24483b; }
+  .auth-banner { display: none; } // The invite has a guest form and the nav still has account access.
+}
+.contest-detail-page[data-bakery] { gap: 1.25rem; max-width: 60rem; }
+.bakery-invitation {
+  background: var(--pine);
+  border-radius: 18px;
+  color: var(--icing);
+  display: grid;
+  grid-template-columns: 1.12fr 1fr;
+  isolation: isolate;
+  overflow: hidden;
+  position: relative;
+  &::after {
+    background: radial-gradient(circle at 50% 0, transparent 5px, #f5eddf 5.7px) 0 0 / 18px 9px repeat-x;
+    bottom: -1px;
+    content: '';
+    height: 9px;
+    inset-inline: 0;
+    pointer-events: none;
+    position: absolute;
+  }
+}
+.bakery-invitation__copy {
+  align-self: center;
+  min-width: 0;
+  padding: clamp(1.5rem, 4vw, 3.5rem);
+  h1 {
+    color: var(--icing);
+    font: 600 clamp(2.45rem, 5vw, 4.4rem)/1.02 var(--bakery-type);
+    letter-spacing: -0.045em;
+    margin: 0.75rem 0;
+    overflow-wrap: anywhere;
+    text-wrap: balance;
+  }
+}
+.bakery-invitation__photo { align-self: stretch; height: 100%; min-height: 16rem; object-fit: cover; width: 100%; }
+.bakery-kicker {
+  align-items: center;
+  display: flex;
+  font-size: 0.76rem;
+  font-weight: 700;
+  gap: 0.55rem;
+  letter-spacing: 0.13em;
+  margin: 0;
+  text-transform: uppercase;
+}
+.bakery-invitation .bakery-kicker { color: #f7daa4; }
+.bakery-kicker .bakery-stamp { animation: bakery-candle-greeting 900ms ease-out both; transform-origin: 50% 85%; }
+@keyframes bakery-candle-greeting {
+  0% { transform: rotate(-16deg) scale(0.86); }
+  40% { transform: rotate(9deg) scale(1.08); }
+  70% { transform: rotate(-4deg); }
+  100% { transform: none; }
+}
+.bakery-stamp { color: #fff1d5; flex-shrink: 0; height: 2rem; width: 2rem; }
+.bakery-invitation__counts { color: #ebe4ce; font-size: 0.94rem; margin: 0; }
+.bakery-invitation__counts span { color: var(--biscuit); margin-inline: 0.35rem; }
+.bakery-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.55rem;
+  margin-top: 1.25rem;
+  :is(a, button) {
+    align-items: center;
+    background: var(--icing);
+    border: 1px solid var(--icing);
+    border-radius: 7px;
+    color: var(--pine);
+    display: inline-flex;
+    font-size: 0.85rem;
+    font-weight: 650;
+    gap: 0.4rem;
+    min-height: 44px;
+    padding: 0.5rem 0.8rem;
+    text-decoration: none;
+  }
+  button { background: transparent; border-color: #95afa0; color: var(--icing); }
+  :is(a, button):hover { background: #fae0ae; color: var(--cocoa); }
+}
+.bakery-copy-link { display: grid; gap: 0.25rem; margin-top: 0.5rem; }
+.bakery-sr-only { clip-path: inset(50%); height: 1px; overflow: hidden; position: absolute; width: 1px; }
+.bakery-guest {
+  background: var(--icing);
+  border: 1px solid var(--border-default);
+  border-left: 5px solid var(--jam);
+  border-radius: var(--r-card);
+  padding: 1.25rem;
+  h2 { font: 600 1.6rem/1.15 var(--bakery-type); margin: 0 0 0.8rem; }
+  label { display: block; font-size: 0.875rem; font-weight: 650; margin-bottom: 0.25rem; }
+  > div { display: flex; flex-wrap: wrap; gap: 0.65rem; }
+  input { border: 1px solid var(--border-default); border-radius: 6px; flex: 1 1 10rem; min-height: 44px; min-width: 0; padding: 0.5rem; }
+  [role='alert'] { color: var(--jam); }
+}
+[data-bakery] :is(.contest-rounds__hero-title, .contest-entry-preview__header h2) { font-family: var(--bakery-type); }
+[data-bakery] :is(.contest-rounds, .contest-rounds__hero, .contest-rounds__matchups, .contest-rounds__matchup) {
+  grid-template-columns: minmax(0, 1fr);
+  min-width: 0;
+}
+[data-bakery] .contest-rounds__matchup-name { min-width: 0; overflow-wrap: anywhere; white-space: normal; }
+[data-bakery] .contest-entry-preview__list { grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr)); }
+[data-bakery] .contest-entry-row__image, .contest-list-row[data-bakery] .contest-list-row__avatar {
+  background: var(--pine);
+  border-radius: 50%;
+}
+[data-bakery] .contest-entry-row__image {
+  background: repeating-conic-gradient(from 10deg, #fff3da 0 35deg, var(--jam) 35deg 60deg);
+  border: 3px solid var(--icing);
+  box-shadow: 0 0 0 1px var(--border-subtle);
+}
+[data-bakery-featured] {
+  background: linear-gradient(90deg, #fffbef 34%, #fffbefe8 64%, #fffbef30), url('/contest/gingerbread/birthday-cottage.webp') right center / auto 100% no-repeat;
+}
+[data-bakery] :focus-visible { outline: 3px solid #b57a19; outline-offset: 2px; }
+@media (max-width: 620px) {
+  .bakery-invitation { grid-template-columns: 1fr; }
+  .bakery-invitation__copy { padding: 1.35rem; }
+  .bakery-invitation__photo { aspect-ratio: 2.6; height: auto; min-height: 0; object-position: center 39%; }
+}

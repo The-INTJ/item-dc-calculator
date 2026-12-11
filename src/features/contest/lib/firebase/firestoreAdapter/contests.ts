@@ -9,6 +9,7 @@ import {
   query,
   where,
   serverTimestamp,
+  runTransaction,
   type Firestore,
 } from 'firebase/firestore';
 import type { Contest } from '../../../contexts/contest/contestTypes';
@@ -18,7 +19,7 @@ import type { FirestoreAdapter } from './adapter-contract';
 
 type ContestMethods = Pick<
   FirestoreAdapter,
-  'getContest' | 'getContestBySlug' | 'getDefaultContest' | 'listContests' | 'createContest' | 'updateContest' | 'deleteContest'
+  'getContest' | 'getContestBySlug' | 'getDefaultContest' | 'listContests' | 'createContest' | 'updateContest' | 'mutateContest' | 'deleteContest'
 >;
 
 // ---- Contests ----
@@ -90,6 +91,18 @@ export function contestMethods(
     async deleteContest(contestId): Promise<void> {
       const db = requireDb();
       await deleteDoc(doc(db, CONTESTS_COLLECTION, contestId));
+    },
+
+    async mutateContest(contestId, change) {
+      const db = requireDb();
+      const ref = doc(db, CONTESTS_COLLECTION, contestId);
+      return runTransaction(db, async (tx) => {
+        const snap = await tx.get(ref);
+        if (!snap.exists()) throw new Error('Contest not found');
+        const { updates, value } = change(normalizeContest(snap.id, snap.data()));
+        if (updates) tx.update(ref, { ...updates, updatedAt: serverTimestamp() });
+        return value;
+      });
     },
   };
 }

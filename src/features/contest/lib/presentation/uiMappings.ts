@@ -1,4 +1,4 @@
-import type { Contestant, Entry } from '../../contexts/contest/contestTypes';
+import type { Contestant, ContestConfig, Entry } from '../../contexts/contest/contestTypes';
 import { getMissingEntryQuip } from '../domain/entryLabels';
 
 export interface EntrySummary {
@@ -19,13 +19,13 @@ export interface VoteTotals {
   userHasVoted: boolean;
 }
 
-export function buildEntrySummary(entry: Entry, contestant: Contestant | null): EntrySummary {
+export function buildEntrySummary(entry: Entry, contestant: Contestant | null, config?: ContestConfig): EntrySummary {
   const trimmed = entry.name?.trim() || null;
   const creatorName = contestant?.displayName ?? 'Unknown';
   return {
     id: entry.id,
     name: trimmed,
-    displayName: trimmed ?? getMissingEntryQuip(contestant?.displayName ?? null),
+    displayName: trimmed ?? getMissingEntryQuip(contestant?.displayName ?? null, config),
     creatorName,
     contestantId: entry.contestantId,
   };
@@ -34,6 +34,7 @@ export function buildEntrySummary(entry: Entry, contestant: Contestant | null): 
 export function buildEntrySummaries(
   entries: Entry[],
   contestantsById: Map<string, Contestant>,
+  config?: ContestConfig,
 ): EntrySummary[] {
-  return entries.map((entry) => buildEntrySummary(entry, contestantsById.get(entry.contestantId) ?? null));
+  return entries.map((entry) => buildEntrySummary(entry, contestantsById.get(entry.contestantId) ?? null, config));
 }

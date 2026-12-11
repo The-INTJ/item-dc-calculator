@@ -30,7 +30,9 @@ export function AdminContestRounds({
   const { addRound } = useContestStore();
 
   const rounds = contest.rounds ?? [];
-  const maxScore = config.attributes.reduce((sum, a) => sum + (a.max ?? 10), 0);
+  const maxScore = config.attributes.length
+    ? config.attributes.reduce((sum, a) => sum + (a.max ?? 10), 0) / config.attributes.length
+    : 0;
 
   const contestantsById = useMemo(
     () => new Map(contest.contestants.map((c) => [c.id, c])),

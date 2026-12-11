@@ -1,27 +1,29 @@
 'use client';
 
 import type { Contest } from '../../contexts/contest/contestTypes';
+import { getContestantLabelPlural } from '../../lib/domain/contestLabels';
 
 interface ContestantRosterProps {
   contest: Contest;
   contestantLabel: string;
 }
 
-/** A first look at who is competing — capped, since the bracket is the real view. */
+/** Show every birthday baker, or a short roster preview for other contests. */
 export function ContestantRoster({ contest, contestantLabel }: ContestantRosterProps) {
   const contestantCount = contest.contestants?.length ?? 0;
+  const plural = getContestantLabelPlural(contest.config);
 
   return (
     <section className="contest-entry-preview" aria-label={`${contestantLabel} preview`}>
       <div className="contest-entry-preview__header">
-        <h2>{contestantCount === 1 ? contestantLabel : `${contestantLabel}s`}</h2>
+        <h2>{contestantCount === 1 ? contestantLabel : plural}</h2>
         <span className="muted">{contestantCount}</span>
       </div>
       {contest.contestants.length === 0 ? (
-        <p className="contest-empty">No {contestantLabel.toLowerCase()}s have registered yet.</p>
+        <p className="contest-empty">No {plural.toLowerCase()} have registered yet.</p>
       ) : (
         <div className="contest-entry-preview__list">
-          {contest.contestants.slice(0, 6).map((c) => (
+          {(contest.config?.theme === 'gingerbread' ? contest.contestants : contest.contestants.slice(0, 6)).map((c) => (
             <div key={c.id} className="contest-entry-row">
               <span className="contest-entry-row__image" aria-hidden="true" />
               <span className="contest-entry-row__body">
