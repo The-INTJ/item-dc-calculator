@@ -6,7 +6,7 @@ import { categories, type PartyGuest } from './gingerbreadParty';
 export async function fillBirthdayBallot(guest: PartyGuest, matchup: Matchup, revise = false) {
   const { page } = guest;
   await page.getByRole('button', { name: new RegExp(`^Vote matchup ${matchup.slotIndex + 1}:`) }).click();
-  const dialog = page.getByRole('dialog', { name: 'Score houses' });
+  const dialog = page.getByRole('dialog', { name: 'Score builds' });
   await expect(dialog).toBeVisible();
   for (const [side, entry] of matchup.entries.entries()) {
     const self = guest.contestantId === entry.contestantId;

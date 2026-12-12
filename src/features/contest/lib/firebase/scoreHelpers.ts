@@ -1,4 +1,20 @@
-import type { ScoreBreakdown, ScoreEntry } from '../../contexts/contest/contestTypes';
+import type { Entry, ScoreBreakdown, ScoreEntry } from '../../contexts/contest/contestTypes';
+
+/** Apply a new vote, replacement, or removal to all entry aggregates together. */
+export function applyVoteChange(entry: Entry, previous?: ScoreBreakdown, next?: ScoreBreakdown) {
+  const count = entry.voteCount ?? 0;
+  entry.voteCount = Math.max(0, count + Number(Boolean(next)) - Number(Boolean(previous)));
+  const delta = computeVoteTotal(next ?? {}) - computeVoteTotal(previous ?? {});
+  entry.sumScore = (entry.sumScore ?? 0) + delta;
+
+  // A partial total would mislabel a winner. Older entries use their saved ballots at reveal.
+  if (!entry.categoryTotals && count > 0) return;
+  const totals = { ...entry.categoryTotals };
+  for (const key of Object.keys({ ...previous, ...next })) {
+    totals[key] = (totals[key] ?? 0) + (next?.[key] ?? 0) - (previous?.[key] ?? 0);
+  }
+  entry.categoryTotals = totals;
+}
 
 export function computeVoteTotal(breakdown: ScoreBreakdown): number {
   const values = Object.values(breakdown).filter(

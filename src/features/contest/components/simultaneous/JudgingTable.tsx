@@ -16,6 +16,9 @@ export function JudgingTable({ contest, cards, ballots, onScore }: Props) {
   const label = getEntryLabel(contest.config).toLowerCase();
   const plural = getEntryLabelPlural(contest.config).toLowerCase();
   const phase = contest.judgingPhase ?? 'setup';
+  if (phase === 'closed' && contest.config?.theme === 'gingerbread') {
+    return <p role="status">Gathering the awards…</p>;
+  }
   const done = rows.filter((row) => row.card && ballots.votedMatchupIds.has(row.card.id)).length;
   return (
     <section className="judging-table" aria-labelledby="judging-table-title">

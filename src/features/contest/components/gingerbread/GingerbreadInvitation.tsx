@@ -7,6 +7,7 @@ import type { Contest } from '@/contest/contexts/contest/contestTypes';
 import { getContestantLabel, getContestantLabelPlural } from '@/contest/lib/domain/contestLabels';
 import { MaterialSymbol } from '../ui/MaterialSymbol';
 import { BakeryStamp } from './BakeryStamp';
+import { unlockSound } from '../../lib/gingerbreadSounds';
 import { contestFormatLabel } from '@/contest/lib/domain/simultaneousJudging';
 
 export function GingerbreadInvitation({ contest }: { contest: Contest }) {
@@ -31,7 +32,7 @@ export function GingerbreadInvitation({ contest }: { contest: Contest }) {
         <h1>{contest.name}</h1>
         <p className="bakery-invitation__counts">{bakers} {bakerLabel.toLowerCase()} <span>·</span> {contestFormatLabel(contest)}</p>
         <div className="bakery-links">
-          <Link href={`${partyPath}/display`}><MaterialSymbol name="live_tv" /> Display mode</Link>
+          <Link href={`${partyPath}/display`} onClick={unlockSound}><MaterialSymbol name="live_tv" /> Display mode</Link>
           <button type="button" onClick={copyInvite}>
             <MaterialSymbol name="link" /> {copyState === 'copied' ? 'Link copied' : 'Copy party link'}
           </button>

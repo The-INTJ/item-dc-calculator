@@ -1,7 +1,7 @@
 import { doc, runTransaction, serverTimestamp, type Firestore } from 'firebase/firestore';
 import type { ScoreBreakdown, ScoreEntry } from '../../../contexts/contest/contestTypes';
 import { CONTESTS_COLLECTION, VOTES_SUBCOLLECTION } from '../collection-names';
-import { computeVoteTotal, docToScoreEntry } from '../scoreHelpers';
+import { applyVoteChange, docToScoreEntry } from '../scoreHelpers';
 import type { FirestoreAdapter } from './adapter-contract';
 import { adjustMatchupEntryTally } from './matchup-entry-tally';
 
@@ -38,20 +38,19 @@ export function scoreMutationMethods(requireDb: () => Firestore): ScoreMutationM
 
         const oldBreakdown = (existingData.breakdown ?? {}) as ScoreBreakdown;
         const newBreakdown = mergeBreakdown(oldBreakdown, updates.breakdown);
-        const delta = computeVoteTotal(newBreakdown) - computeVoteTotal(oldBreakdown);
 
         const voteUpdate: Record<string, unknown> = {
           breakdown: newBreakdown,
           updatedAt: serverTimestamp(),
         };
         if (updates.notes !== undefined) voteUpdate.notes = updates.notes;
-        transaction.set(voteRef, voteUpdate, { merge: true });
 
         if (matchupId) {
           await adjustMatchupEntryTally(db, transaction, { contestId, matchupId, entryId }, (entry) => {
-            entry.sumScore = (entry.sumScore ?? 0) + delta;
+            applyVoteChange(entry, oldBreakdown, newBreakdown);
           });
         }
+        transaction.set(voteRef, voteUpdate, { merge: true });
 
         return docToScoreEntry(scoreId, {
           ...existingData,
@@ -73,12 +72,11 @@ export function scoreMutationMethods(requireDb: () => Firestore): ScoreMutationM
         const voteData = voteSnap.data();
         const entryId = voteData.entryId as string;
         const matchupId = voteData.matchupId as string | undefined;
-        const oldTotal = computeVoteTotal((voteData.breakdown ?? {}) as ScoreBreakdown);
+        const oldBreakdown = (voteData.breakdown ?? {}) as ScoreBreakdown;
 
         if (matchupId) {
           await adjustMatchupEntryTally(db, transaction, { contestId, matchupId, entryId }, (entry) => {
-            entry.sumScore = (entry.sumScore ?? 0) - oldTotal;
-            entry.voteCount = Math.max(0, (entry.voteCount ?? 0) - 1);
+            applyVoteChange(entry, oldBreakdown);
           });
         }
 

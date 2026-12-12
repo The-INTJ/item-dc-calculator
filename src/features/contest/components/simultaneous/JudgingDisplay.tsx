@@ -4,6 +4,7 @@ import { getEntryLabelPlural } from '../../lib/domain/contestLabels';
 import { judgingLabels } from '../../lib/domain/simultaneousJudging';
 import { buildJudgingTable, formatAverage } from '../../lib/presentation/judgingTable';
 import { BakeryStamp } from '../gingerbread/BakeryStamp';
+import { DisplaySounds } from '../gingerbread/DisplaySounds';
 import { MaterialSymbol } from '../ui/MaterialSymbol';
 
 export function JudgingDisplay({ contest, cards }: { contest: Contest; cards: Matchup[] }) {
@@ -25,6 +26,7 @@ export function JudgingDisplay({ contest, cards }: { contest: Contest; cards: Ma
           <p>{phase === 'setup' ? `Meet the ${plural.toLowerCase()} as they arrive.` : phase === 'open'
             ? 'Choose any scorecard on your phone. Every entry is open.' : 'Judging is complete.'}</p>
         </div>
+        {bakery && <DisplaySounds contest={contest} cards={cards} />}
         <Link href={`/contest/${encodeURIComponent(contest.id)}`} className="judging-display__join">
           <MaterialSymbol name="smartphone" /> {phase === 'closed' ? 'Open contest' : 'Open scorecards'}
         </Link>
@@ -42,7 +44,7 @@ export function JudgingDisplay({ contest, cards }: { contest: Contest; cards: Ma
             <div className="judging-display__mark">{final && rank ? <strong>#{rank}</strong>
               : bakery ? <BakeryStamp shape="construction" /> : <MaterialSymbol name="ballot" />}</div>
             <div><h3>{title}</h3><p>by {creator}</p></div>
-            <div className="judging-display__tally">
+            <div className="judging-display__tally" key={votes}>
               {final ? <strong>{average === null ? 'Unscored' : `${formatAverage(average)} avg`}</strong>
                 : phase === 'setup' ? 'On the table' : `${votes} ${votes === 1 ? 'scorecard' : 'scorecards'}`}
             </div>

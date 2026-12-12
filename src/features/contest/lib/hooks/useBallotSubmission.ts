@@ -64,7 +64,7 @@ export function useBallotSubmission({
     // closed — skip the network round-trip entirely.
     if (matchup.phase !== 'shake') {
       setStatus('closed');
-      setMessage(contest.scoringMode === 'simultaneous' ? 'Judging has closed. The final standings are ready.' : VOTING_CLOSED_MESSAGE);
+      setMessage(contest.scoringMode === 'simultaneous' ? 'Judging has closed. Close this scorecard to see the results.' : VOTING_CLOSED_MESSAGE);
       return;
     }
 

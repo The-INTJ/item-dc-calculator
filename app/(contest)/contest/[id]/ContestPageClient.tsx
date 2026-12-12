@@ -15,6 +15,8 @@ import { ContestDetailHeader } from '@/contest/components/contestPage/ContestDet
 import { MyMatchupEntriesSection } from '@/contest/components/contestPage/MyMatchupEntriesSection';
 import { ContestantRoster } from '@/contest/components/contestPage/ContestantRoster';
 import { GingerbreadJudgingCard } from '@/contest/components/gingerbread/GingerbreadJudgingCard';
+import { GingerbreadAwards } from '@/contest/components/gingerbread/GingerbreadAwards';
+import { gingerbreadFinal } from '@/contest/lib/presentation/gingerbreadAwards';
 import { PartyGuestForm } from '@/contest/components/gingerbread/PartyGuestForm';
 import { useResolvedContest } from '@/contest/lib/hooks/useResolvedContest';
 import { useJudgingTableRecovery } from '@/contest/lib/realtime/useJudgingTableRecovery';
@@ -37,6 +39,7 @@ export default function ContestPageClient({ contestId, initialContest }: Contest
   const closeBallot = useCallback(() => setSelectedMatchupId(null), []);
   const simultaneous = contest.scoringMode === 'simultaneous';
   const birthday = contest.config?.theme === 'gingerbread';
+  const final = gingerbreadFinal(contest, matchups);
 
   useEffect(() => {
     setRecentContest({ id: contest.id, name: contest.name });
@@ -49,7 +52,7 @@ export default function ContestPageClient({ contestId, initialContest }: Contest
   const ballots = useUserVotesForContest(contest.id, userId);
   const contestantLabel = getContestantLabel(contest.config);
   const entryLabel = getEntryLabel(contest.config);
-  const showContestantButton = userId && contestRole !== 'contestant' && (!simultaneous || contest.judgingPhase !== 'closed');
+  const showContestantButton = userId && !final && contestRole !== 'contestant' && (!simultaneous || contest.judgingPhase !== 'closed');
 
   const { entries: myMatchupEntries, pendingEntryCount } = useMyMatchupEntries(
     contest,
@@ -64,10 +67,11 @@ export default function ContestPageClient({ contestId, initialContest }: Contest
   return (
     <div className="contest-detail-page" data-bakery={contest.config?.theme === 'gingerbread' || undefined}>
       <ContestDetailHeader contest={contest} contestId={contestId} />
-      {(birthday || simultaneous) && !session && !authLoading && <PartyGuestForm birthday={birthday} results={simultaneous && contest.judgingPhase === 'closed'} />}
+      {(birthday || simultaneous) && !session && !authLoading && <PartyGuestForm birthday={birthday} results={Boolean(final) || contest.judgingPhase === 'closed'} />}
 
-      {simultaneous && userId && <JudgingTable contest={contest} cards={matchups} ballots={ballots} onScore={setSelectedMatchupId} />}
-      {!simultaneous && (!birthday || userId) && <ContestRoundNavigator
+      {final && userId && <GingerbreadAwards key={contest.id} contest={contest} final={final} />}
+      {!final && simultaneous && userId && <JudgingTable contest={contest} cards={matchups} ballots={ballots} onScore={setSelectedMatchupId} />}
+      {!final && !simultaneous && (!birthday || userId) && <ContestRoundNavigator
         rounds={rounds}
         activeRoundId={activeRoundId}
         viewedRoundId={viewedRoundId}
@@ -100,7 +104,7 @@ export default function ContestPageClient({ contestId, initialContest }: Contest
         entryLabel={entryLabel}
       />
 
-      <ContestantRoster contest={contest} contestantLabel={contestantLabel} />
+      {!final && <ContestantRoster contest={contest} contestantLabel={contestantLabel} />}
       {contest.config?.theme === 'gingerbread' && <GingerbreadJudgingCard config={contest.config} />}
 
       {selectedMatchup && (

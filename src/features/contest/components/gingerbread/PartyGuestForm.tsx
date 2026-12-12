@@ -2,6 +2,7 @@
 
 import { useState, type FormEvent } from 'react';
 import { useAuth } from '@/contest/contexts/auth/AuthContext';
+import { playCue, unlockSound } from '../../lib/gingerbreadSounds';
 
 /** Join in place so a guest opening a shared party or display link stays at this contest. */
 export function PartyGuestForm({ display = false, birthday = true, results = false }: { display?: boolean; birthday?: boolean; results?: boolean }) {
@@ -17,10 +18,12 @@ export function PartyGuestForm({ display = false, birthday = true, results = fal
       setError('Enter a name to join.');
       return;
     }
+    if (birthday) unlockSound();
     setBusy(true);
     setError('');
     try {
       const result = await startGuestSession(name.trim());
+      if (result.success && birthday) playCue('welcome');
       if (!result.success) setError(result.error ?? 'Please try joining again.');
     } catch {
       setError('Could not connect. Please try again.');
@@ -31,7 +34,7 @@ export function PartyGuestForm({ display = false, birthday = true, results = fal
 
   return (
     <form className="bakery-guest" onSubmit={join}>
-      <h2>{display ? 'Open the live display' : results ? 'See the final standings' : 'Join the judging table'}</h2>
+      <h2>{display ? 'Open the live display' : results ? 'See the results' : 'Join the judging table'}</h2>
       <label htmlFor="party-guest-name">{display ? 'Name for this screen' : 'Your name'}</label>
       <div><input id="party-guest-name" autoComplete={display ? 'off' : 'given-name'} value={name}
         onChange={(event) => setName(event.target.value)} disabled={busy} required />

@@ -1,7 +1,7 @@
 import { expect, type Browser, type Page } from '@playwright/test';
 import type { Matchup, ScoringMode } from '@/contest/contexts/contest/contestTypes';
 
-export const categories = ['Cookie Construction', 'Icing Artistry', 'Candy Creativity', 'Birthday Spirit'];
+export const categories = ['Cookie Construction', 'Icing Artistry', 'Candy Creativity', 'Story & Theme'];
 const houses = ['Teacup Cottage', 'Peppermint Post', 'Cinnamon Mill', 'Snowdrop Inn', 'Sugar Chalet',
   'Gumdrop Hall', 'Clove Cottage', 'Maple Manor', 'Toffee Tower', 'Marzipan Mill'];
 
@@ -14,6 +14,8 @@ export async function createBirthdayParty(host: Page, roundCount: number, scorin
   await host.getByLabel('Contest Template').selectOption({ label: 'Gingerbread Birthday' });
   if (scoringMode === 'simultaneous') await host.getByRole('radio', { name: /^Simultaneous/ }).check();
   for (const category of categories) await expect(host.getByText(category, { exact: true })).toBeVisible();
+  await expect(host.getByText('How clear is the concept, and how fully did they commit to it?')).toBeVisible();
+  await expect(host.locator('.bakery-judging-card svg')).toHaveCount(4);
   await host.getByRole('button', { name: 'Create Contest', exact: true }).click();
   const party = host.getByRole('link', { name: 'Open birthday party' });
   await expect(party).toBeVisible();
@@ -65,7 +67,7 @@ export async function seedBirthdayRound(host: Page, n: number): Promise<Matchup[
 export async function nameHouses(guests: PartyGuest[], matchups: Matchup[]) {
   await Promise.all(matchups.filter((m) => m.entries.length === 2).flatMap((matchup) => matchup.entries.map(async (entry) => {
     const baker = guests.find((guest) => guest.contestantId === entry.contestantId)!;
-    const input = baker.page.getByLabel('House name');
+    const input = baker.page.getByLabel('Build name');
     if (entry.name) {
       await expect(input).toHaveValue(baker.house);
     } else {

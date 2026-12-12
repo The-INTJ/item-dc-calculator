@@ -7,6 +7,8 @@ import { getRoundLabel } from '../../lib/domain/contestGetters';
 import { useMatchupVoting } from '../../lib/hooks/useMatchupVoting';
 import { VoteSheetBody } from './voteSheet';
 import { getEntryLabel, getEntryLabelPlural } from '../../lib/domain/contestLabels';
+import { SoundToggle } from '../gingerbread/SoundToggle';
+import { playCue } from '../../lib/gingerbreadSounds';
 
 interface VoteModalProps {
   open: boolean;
@@ -30,6 +32,10 @@ export function VoteModal({ open, onClose, onSubmitted, contest, matchup, savedS
   // realtime subscription), or a submit raced the close and was rejected.
   // Keep the "Scores submitted!" confirmation when the vote landed in time.
   const votingClosed = (!isMatchupOpen || status === 'closed') && status !== 'success';
+
+  useEffect(() => {
+    if (isBakery && status === 'success') playCue('saved');
+  }, [isBakery, status]);
 
   useEffect(() => {
     if (!open || status !== 'success') return;
@@ -59,6 +65,7 @@ export function VoteModal({ open, onClose, onSubmitted, contest, matchup, savedS
           <h2 id="vote-sheet-title">{simultaneous ? `Score this ${getEntryLabel(contest.config).toLowerCase()}`
             : isBakery ? `Score ${getEntryLabelPlural(contest.config).toLowerCase()}` : 'Score entries'}</h2>
         </div>
+        {isBakery && <SoundToggle compact />}
         <button type="button" className="vote-sheet__close" onClick={onClose} aria-label="Close">
           X
         </button>

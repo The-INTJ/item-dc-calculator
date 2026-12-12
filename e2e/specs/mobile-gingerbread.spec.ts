@@ -32,20 +32,35 @@ test('a phone guest joins by slug, scores with the keyboard, and returns from th
   await expectFits(page);
 
   await page.getByRole('button', { name: /^Vote matchup/ }).click();
-  const dialog = page.getByRole('dialog', { name: 'Score houses' });
+  const dialog = page.getByRole('dialog', { name: 'Score builds' });
   await expect(dialog.getByRole('slider')).toHaveCount(4);
   const first = dialog.getByRole('slider', { name: 'Cookie Construction' });
   await first.press('End');
   await expect(first).toHaveValue('10');
-  await expect(first).toHaveAccessibleDescription(/walls, roofline/);
+  await expect(first).toHaveAccessibleDescription(/how well the build stands/);
+  await expect(dialog.getByRole('slider', { name: 'Story & Theme' })).toHaveAccessibleDescription(
+    'How clear is the concept, and how fully did they commit to it?',
+  );
+  await expect(dialog.locator('.bakery-stamp')).toHaveCount(4);
+  const audioAvailable = await page.evaluate(() => typeof window.AudioContext === 'function');
+  const mute = dialog.getByRole('button', { name: 'Mute sounds' });
+  const enable = dialog.getByRole('button', { name: 'Enable sounds' });
+  if (audioAvailable) await mute.click();
+  else await expect(dialog.locator('.bakery-sound')).toHaveCount(0);
   await expect(dialog.getByText('Candlewick Cottage', { exact: true })).toBeVisible();
   await dialog.getByRole('button', { name: 'Next entry' }).click();
   await dialog.getByRole('slider', { name: 'Icing Artistry' }).press('Home');
+  if (audioAvailable) await expect(enable).toBeVisible();
   await dialog.getByRole('button', { name: 'Submit scores' }).click();
   await expect(dialog).toBeHidden({ timeout: 20_000 });
   await page.reload();
   await page.getByText('Change vote', { exact: true }).click();
   await expect(first).toHaveValue('10');
+  if (audioAvailable) {
+    await first.press('ArrowLeft');
+    await enable.click();
+    await expect(mute).toBeVisible();
+  }
   await dialog.getByRole('button', { name: 'Next entry' }).click();
   await expect(dialog.getByRole('slider', { name: 'Icing Artistry' })).toHaveValue('0');
   await dialog.getByRole('button', { name: 'Close' }).click();

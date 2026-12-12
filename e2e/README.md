@@ -74,15 +74,19 @@ Seeded accounts are defined in `scripts/seed-emulator.mjs`:
 ## Fixtures
 
 `simultaneous-judging.spec.ts` creates simultaneous parties with 8, 9, and 10 separate guests.
-It checks independent and concurrent house ballots, exact persisted vote counts and sums, editing
-after reload, the TV reveal, tied winners, and reopening with a ballot still on screen.
+It checks independent and concurrent ballots, exact persisted vote counts and sums, editing
+after reload, the TV reveal, ties, and reopening with a ballot still on screen.
+
+`gingerbread-awards.spec.ts` starts eight bakers and two voters. One voter enters a build
+after voting. A new guest joins and enters during judging. It verifies saved scores, the
+four individual awards, the three-place countdown and replay, and phone and TV agreement.
 
 `gingerbread-party.spec.ts` creates a Gingerbread Birthday through host setup, then
 rehearses 8-, 9-, and 10-person parties in separate browser contexts. Guests register
-concurrently, enter house names, and submit each matchup together. The spec checks exact
+concurrently, enter build names, and submit each matchup together. The spec checks exact
 vote counts and sums, edits after reload, automatic byes, advancement, and the TV winner.
 `mobile-gingerbread.spec.ts` covers the party link, judging guide, keyboard-accessible
-ballot, reduced motion, and the return trip from display mode.
+ballot, mute and re-enable controls, reduced motion, and the return trip from display mode.
 
 - `fixtures/auth.ts` — extends Playwright's `test` with `adminPage`,
   `voterPage`, and `voter1Page` through `voter5Page` — each a fresh `Page` in its own

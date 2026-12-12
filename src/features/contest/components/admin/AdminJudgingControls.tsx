@@ -16,6 +16,7 @@ export function AdminJudgingControls({ contest, onUpdate }: { contest: Contest; 
   const simultaneous = contest.scoringMode === 'simultaneous';
   const canChoose = canChooseScoringMode(contest);
   const plural = getEntryLabelPlural(contest.config).toLowerCase();
+  const bakery = contest.config?.theme === 'gingerbread';
 
   async function save(updates: Partial<Contest>) {
     setPending(updates);
@@ -33,8 +34,9 @@ export function AdminJudgingControls({ contest, onUpdate }: { contest: Contest; 
       {simultaneous && <>
         <header><h3>Judging table</h3><strong>{judgingLabels[phase]}</strong></header>
         <p>{phase === 'setup' ? `Add the ${plural} below or invite guests to enter their own. Open judging when the table is ready.`
-          : phase === 'open' ? 'Guests can score in any order. Close judging to reveal the final standings.'
-          : 'The final standings are on the display. Reopen judging to accept more scores.'}</p>
+          : phase === 'open' ? 'Guests can score in any order. Close judging to reveal the results.'
+          : 'Results are on the display. Reopen judging to accept more scores.'}</p>
+        {bakery && <p>The display reveals one winner per category, then counts down the overall top three.</p>}
         <div className="table-admin__actions">
           <button type="button" className="button-primary" disabled={busy || !contest.contestants.length}
             onClick={() => void save({ judgingPhase: phase === 'open' ? 'closed' : 'open' })}>

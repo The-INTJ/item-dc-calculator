@@ -1,4 +1,5 @@
 import type { Contest, Voter } from '../../contexts/contest/contestTypes';
+import { gingerbreadSetupConfig } from './gingerbreadBirthday';
 
 /**
  * Coerce a raw Firestore contest document into the Contest shape used by the app.
@@ -15,10 +16,12 @@ import type { Contest, Voter } from '../../contexts/contest/contestTypes';
  */
 export function normalizeContest(id: string, data: Record<string, unknown>): Contest {
   const { createdAt: _c, updatedAt: _u, ...rest } = data;
-  return {
+  const contest = {
     ...rest,
     id,
     contestants: (rest.contestants ?? []) as Contest['contestants'],
     voters: (rest.voters ?? rest.judges ?? []) as Voter[],
   } as Contest;
+  if (contest.config) contest.config = gingerbreadSetupConfig(contest);
+  return contest;
 }
