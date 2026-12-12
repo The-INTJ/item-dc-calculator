@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { useAuth } from '@/contest/contexts/auth/AuthContext';
 import { setRecentContest } from '@/contest/lib/hooks/useRecentContest';
 import { markContestVisited } from '@/contest/lib/hooks/useVisitedContests';
@@ -8,6 +8,7 @@ import { useUserVotesForContest } from '@/contest/lib/hooks/useUserVotesForConte
 import { useViewedRound } from '@/contest/lib/hooks/useViewedRound';
 import { useMyMatchupEntries } from '@/contest/lib/hooks/useMyMatchupEntries';
 import { ContestRoundNavigator } from '@/contest/components/ui/ContestRoundNavigator';
+import { JudgingTable } from '@/contest/components/simultaneous/JudgingTable';
 import { ContestantCta } from '@/contest/components/ui/ContestantCta';
 import { VoteModal } from '@/contest/components/ui/VoteModal';
 import { ContestDetailHeader } from '@/contest/components/contestPage/ContestDetailHeader';
@@ -16,6 +17,7 @@ import { ContestantRoster } from '@/contest/components/contestPage/ContestantRos
 import { GingerbreadJudgingCard } from '@/contest/components/gingerbread/GingerbreadJudgingCard';
 import { PartyGuestForm } from '@/contest/components/gingerbread/PartyGuestForm';
 import { useResolvedContest } from '@/contest/lib/hooks/useResolvedContest';
+import { useJudgingTableRecovery } from '@/contest/lib/realtime/useJudgingTableRecovery';
 import { getContestantLabel, getEntryLabel } from '@/contest/lib/domain/contestLabels';
 import { getUserContestRole } from '@/contest/lib/domain/userContestState';
 import type { Contest } from '@/contest/contexts/contest/contestTypes';
@@ -32,6 +34,9 @@ export default function ContestPageClient({ contestId, initialContest }: Contest
 
   const { rounds, activeRoundId, viewedRoundId, viewRound } = useViewedRound(contest, matchups);
   const [selectedMatchupId, setSelectedMatchupId] = useState<string | null>(null);
+  const closeBallot = useCallback(() => setSelectedMatchupId(null), []);
+  const simultaneous = contest.scoringMode === 'simultaneous';
+  const birthday = contest.config?.theme === 'gingerbread';
 
   useEffect(() => {
     setRecentContest({ id: contest.id, name: contest.name });
@@ -39,14 +44,12 @@ export default function ContestPageClient({ contestId, initialContest }: Contest
   }, [contest.id, contest.name]);
 
   const userId = session?.firebaseUid ?? session?.sessionId ?? null;
+  useJudgingTableRecovery(contest, matchups, Boolean(userId));
   const contestRole = getUserContestRole(userId, contest);
-  const { votedMatchupIds, refresh: refreshVotedMatchups } = useUserVotesForContest(
-    contest.id,
-    userId,
-  );
+  const ballots = useUserVotesForContest(contest.id, userId);
   const contestantLabel = getContestantLabel(contest.config);
   const entryLabel = getEntryLabel(contest.config);
-  const showContestantButton = userId && contestRole !== 'contestant';
+  const showContestantButton = userId && contestRole !== 'contestant' && (!simultaneous || contest.judgingPhase !== 'closed');
 
   const { entries: myMatchupEntries, pendingEntryCount } = useMyMatchupEntries(
     contest,
@@ -61,13 +64,14 @@ export default function ContestPageClient({ contestId, initialContest }: Contest
   return (
     <div className="contest-detail-page" data-bakery={contest.config?.theme === 'gingerbread' || undefined}>
       <ContestDetailHeader contest={contest} contestId={contestId} />
-      {contest.config?.theme === 'gingerbread' && !session && !authLoading && <PartyGuestForm />}
+      {(birthday || simultaneous) && !session && !authLoading && <PartyGuestForm birthday={birthday} results={simultaneous && contest.judgingPhase === 'closed'} />}
 
-      {(contest.config?.theme !== 'gingerbread' || userId) && <ContestRoundNavigator
+      {simultaneous && userId && <JudgingTable contest={contest} cards={matchups} ballots={ballots} onScore={setSelectedMatchupId} />}
+      {!simultaneous && (!birthday || userId) && <ContestRoundNavigator
         rounds={rounds}
         activeRoundId={activeRoundId}
         viewedRoundId={viewedRoundId}
-        votedMatchupIds={votedMatchupIds}
+        votedMatchupIds={ballots.votedMatchupIds}
         participationKnown={Boolean(userId)}
         onViewRound={viewRound}
         onVoteMatchup={setSelectedMatchupId}
@@ -79,6 +83,7 @@ export default function ContestPageClient({ contestId, initialContest }: Contest
           userDisplayName={session?.profile.displayName ?? 'Guest'}
           contestantLabel={contestantLabel}
           entryLabel={entryLabel}
+          simultaneous={simultaneous}
         />
       )}
 
@@ -100,9 +105,11 @@ export default function ContestPageClient({ contestId, initialContest }: Contest
 
       {selectedMatchup && (
         <VoteModal
+          key={selectedMatchup.id}
           open
-          onClose={() => setSelectedMatchupId(null)}
-          onSubmitted={refreshVotedMatchups}
+          onClose={closeBallot}
+          onSubmitted={ballots.record}
+          savedScores={simultaneous ? ballots.scores : undefined}
           contest={contest}
           matchup={selectedMatchup}
         />

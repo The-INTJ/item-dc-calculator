@@ -8,18 +8,14 @@ import type { ContestsProvider, Contest, ProviderResult } from '../../backend/ty
 import { generateId, withDb } from '../../backend/providerUtils';
 import type { FirestoreAdapter } from '../firestoreAdapter';
 
-/** Input shape from the API when creating a contest */
-interface ContestCreateInput {
-  name: string;
-  slug: string;
-  config: Contest['config'];
-}
-
 /**
  * Creates the Firebase contests provider.
  */
 export function createFirebaseContestsProvider(adapter: FirestoreAdapter): ContestsProvider {
   return {
+    getById(id) {
+      return withDb(adapter, () => adapter.getContest(id));
+    },
     list(): Promise<ProviderResult<Contest[]>> {
       return withDb(adapter, () => adapter.listContests());
     },
@@ -35,13 +31,13 @@ export function createFirebaseContestsProvider(adapter: FirestoreAdapter): Conte
     create(input): Promise<ProviderResult<Contest>> {
       return withDb(adapter, async () => {
         const id = generateId('contest');
-        const typedInput = input as ContestCreateInput;
-
         const newContest: Contest = {
           id,
-          name: typedInput.name,
-          slug: typedInput.slug,
-          config: typedInput.config,
+          name: input.name,
+          slug: input.slug,
+          scoringMode: input.scoringMode ?? 'bracketed',
+          ...(input.scoringMode === 'simultaneous' && { judgingPhase: 'setup' }),
+          ...(input.config && { config: input.config }),
           contestants: [],
           voters: [],
         };
@@ -52,14 +48,10 @@ export function createFirebaseContestsProvider(adapter: FirestoreAdapter): Conte
     },
 
     update(id, updates): Promise<ProviderResult<Contest>> {
-      return withDb(adapter, async () => {
-        const existing = await adapter.getContest(id);
-        if (!existing) throw new Error('Contest not found');
-
-        await adapter.updateContest(id, updates);
-        const updated = await adapter.getContest(id);
-        return updated!;
-      });
+      return withDb(adapter, () => adapter.mutateContest(id, (contest) => ({
+        updates,
+        value: { ...contest, ...updates },
+      })));
     },
 
     delete(id): Promise<ProviderResult<void>> {

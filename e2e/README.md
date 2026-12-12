@@ -73,6 +73,10 @@ Seeded accounts are defined in `scripts/seed-emulator.mjs`:
 
 ## Fixtures
 
+`simultaneous-judging.spec.ts` creates simultaneous parties with 8, 9, and 10 separate guests.
+It checks independent and concurrent house ballots, exact persisted vote counts and sums, editing
+after reload, the TV reveal, tied winners, and reopening with a ballot still on screen.
+
 `gingerbread-party.spec.ts` creates a Gingerbread Birthday through host setup, then
 rehearses 8-, 9-, and 10-person parties in separate browser contexts. Guests register
 concurrently, enter house names, and submit each matchup together. The spec checks exact

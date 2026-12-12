@@ -329,13 +329,13 @@
             },
             "minItems": 1,
             "maxItems": 4,
-            "description": "One element per matchup entry the voter is scoring"
+            "description": "One score per distinct entry on this ballot. Simultaneous scorecards have exactly one entry."
           }
         },
         "required": [
           "scores"
         ],
-        "description": "A voter's complete ballot for one matchup. Committed atomically — if the matchup closes mid-submit, the whole ballot is rejected (no partial ballots)."
+        "description": "A voter's ballot for a matchup or simultaneous scorecard. The write checks that judging is still open and commits atomically."
       },
       "Voter": {
         "type": "object",
@@ -547,7 +547,7 @@
             "items": {
               "$ref": "#/components/schemas/Entry"
             },
-            "description": "Per-contestant entries inline on this matchup (length 2 for 1v1)."
+            "description": "Inline entries. A bracket has opponents or one bye. A simultaneous scorecard holds one entry."
           },
           "phase": {
             "$ref": "#/components/schemas/MatchupPhase"
@@ -579,7 +579,7 @@
           "entries",
           "phase"
         ],
-        "description": "A first-class matchup between contestants within a round."
+        "description": "A bracket matchup or a single-entry scorecard at a simultaneous judging table."
       },
       "CreateMatchupBody": {
         "type": "object",
@@ -630,7 +630,7 @@
             "items": {
               "$ref": "#/components/schemas/Entry"
             },
-            "description": "Per-contestant entries inline on this matchup (length 2 for 1v1)."
+            "description": "Inline entries. A bracket has opponents or one bye. A simultaneous scorecard holds one entry."
           },
           "phase": {
             "$ref": "#/components/schemas/MatchupPhase"
@@ -727,6 +727,23 @@
             "type": "string",
             "example": "summer-mixoff-2024"
           },
+          "scoringMode": {
+            "type": "string",
+            "enum": [
+              "bracketed",
+              "simultaneous"
+            ],
+            "description": "Select at setup. Omitted on legacy bracketed contests."
+          },
+          "judgingPhase": {
+            "type": "string",
+            "enum": [
+              "setup",
+              "open",
+              "closed"
+            ],
+            "description": "Simultaneous contests start in setup. Opening or closing changes every scorecard atomically."
+          },
           "config": {
             "$ref": "#/components/schemas/ContestConfig"
           },
@@ -780,6 +797,14 @@
             "type": "string",
             "example": "summer-mixoff-2024"
           },
+          "scoringMode": {
+            "type": "string",
+            "enum": [
+              "bracketed",
+              "simultaneous"
+            ],
+            "description": "Select at setup. Omitted on legacy bracketed contests."
+          },
           "config": {
             "$ref": "#/components/schemas/ContestConfig"
           },
@@ -821,6 +846,23 @@
           "slug": {
             "type": "string",
             "example": "summer-mixoff-2024"
+          },
+          "scoringMode": {
+            "type": "string",
+            "enum": [
+              "bracketed",
+              "simultaneous"
+            ],
+            "description": "Select at setup. Omitted on legacy bracketed contests."
+          },
+          "judgingPhase": {
+            "type": "string",
+            "enum": [
+              "setup",
+              "open",
+              "closed"
+            ],
+            "description": "Simultaneous contests start in setup. Opening or closing changes every scorecard atomically."
           },
           "config": {
             "$ref": "#/components/schemas/ContestConfig"
@@ -1065,7 +1107,7 @@
       },
       "post": {
         "summary": "Create a contest",
-        "description": "Creates a new contest.",
+        "description": "Creates a contest with a scoring configuration and a bracketed or simultaneous format. The default format is bracketed.",
         "tags": [
           "Contests"
         ],
@@ -1188,17 +1230,51 @@
       ],
       "get": {
         "summary": "Get a contest",
-        "description": "Returns a single contest by ID or slug.",
+        "description": "Returns a single contest by ID or slug. Include scorecards to read the roster and current judging cards together.",
         "tags": [
           "Contests"
         ],
+        "parameters": [
+          {
+            "name": "include",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "scorecards"
+              ]
+            }
+          }
+        ],
         "responses": {
           "200": {
-            "description": "Contest details",
+            "description": "Contest details, or the contest and its scorecards when requested",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Contest"
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/Contest"
+                    },
+                    {
+                      "type": "object",
+                      "required": [
+                        "contest",
+                        "scorecards"
+                      ],
+                      "properties": {
+                        "contest": {
+                          "$ref": "#/components/schemas/Contest"
+                        },
+                        "scorecards": {
+                          "type": "array",
+                          "items": {
+                            "$ref": "#/components/schemas/Matchup"
+                          }
+                        }
+                      }
+                    }
+                  ]
                 }
               }
             }
@@ -1217,7 +1293,7 @@
       },
       "patch": {
         "summary": "Update a contest",
-        "description": "Updates an existing contest. Admin only.",
+        "description": "Updates a contest. Hosts can choose the format during setup. In simultaneous mode changing judgingPhase opens, closes, or reopens every scorecard in the same transaction.",
         "tags": [
           "Contests"
         ],
@@ -1295,6 +1371,16 @@
           },
           "404": {
             "description": "Contest not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Scoring mode or judging phase conflicts with the current contest state",
             "content": {
               "application/json": {
                 "schema": {
@@ -1906,7 +1992,7 @@
       ],
       "post": {
         "summary": "Register as a contestant",
-        "description": "Registers the authenticated user as a competitor in the contest. Optionally creates an entry. The userId is derived from the verified Bearer token, not the request body.",
+        "description": "Registers the authenticated user as a contestant. In simultaneous mode registration also creates their scorecard and remains available until judging closes.",
         "tags": [
           "Contests"
         ],
@@ -1968,6 +2054,16 @@
           },
           "404": {
             "description": "Contest not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Judging has closed",
             "content": {
               "application/json": {
                 "schema": {
@@ -2103,6 +2199,16 @@
                 }
               }
             }
+          },
+          "409": {
+            "description": "Simultaneous scorecards are created by registration",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
           }
         }
       }
@@ -2217,6 +2323,16 @@
                 }
               }
             }
+          },
+          "409": {
+            "description": "Simultaneous scorecards change phase together",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
           }
         }
       },
@@ -2253,6 +2369,16 @@
                 }
               }
             }
+          },
+          "409": {
+            "description": "Simultaneous scorecards are removed with their contestant",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
           }
         }
       }
@@ -2280,7 +2406,7 @@
       ],
       "post": {
         "summary": "Submit an atomic matchup ballot",
-        "description": "Submits the caller's complete ballot for a matchup — one breakdown per entry — in a single transaction. The matchup phase is re-checked inside the transaction, so a ballot racing a round close either fully lands or is fully rejected with MATCHUP_CLOSED; partial ballots cannot occur. Breakdowns are validated against the contest config, partial re-votes merge onto the caller's existing votes, and unknown voters are auto-registered. This is the endpoint the vote modal uses.",
+        "description": "Saves the authenticated voter’s ballot in one transaction. A bracket ballot scores the entries in one matchup. A simultaneous ballot scores one entry and can be edited independently. The transaction checks that judging is open before applying the vote and its aggregate.",
         "tags": [
           "Scores"
         ],
@@ -2511,6 +2637,16 @@
                 }
               }
             }
+          },
+          "409": {
+            "description": "Judging has closed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
           }
         }
       }
@@ -2629,7 +2765,7 @@
       },
       "delete": {
         "summary": "Remove a contestant (cascade)",
-        "description": "Removes the contestant AND their tournament participation: their entries are stripped from every matchup (a 2-entry matchup collapses to a scored bye whose remaining entry auto-advances; a matchup left empty is deleted), winners are recomputed where they had won, and votes cast ON their entries are purged. Votes they cast on other entries and their Voter record are kept. Admin only.",
+        "description": "Removes a contestant and their entries. Bracket matchups are recalculated after removal. In simultaneous contests an entry can be removed during setup. Votes the contestant cast on other entries are kept.",
         "tags": [
           "Contestants"
         ],
@@ -2654,6 +2790,16 @@
           },
           "404": {
             "description": "Contest or contestant not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Simultaneous judging has already begun",
             "content": {
               "application/json": {
                 "schema": {

@@ -11,10 +11,13 @@ import {
   serverTimestamp,
   runTransaction,
   type Firestore,
+  type DocumentReference,
+  type Transaction,
 } from 'firebase/firestore';
 import type { Contest } from '../../../contexts/contest/contestTypes';
 import { normalizeContest } from '../../domain/normalizeContest';
-import { CONTESTS_COLLECTION } from '../collection-names';
+import { CONTESTS_COLLECTION, MATCHUPS_SUBCOLLECTION } from '../collection-names';
+import { planScorecardWrites } from '../../domain/simultaneousJudging';
 import type { FirestoreAdapter } from './adapter-contract';
 
 type ContestMethods = Pick<
@@ -22,7 +25,15 @@ type ContestMethods = Pick<
   'getContest' | 'getContestBySlug' | 'getDefaultContest' | 'listContests' | 'createContest' | 'updateContest' | 'mutateContest' | 'deleteContest'
 >;
 
-// ---- Contests ----
+function writeContestChanges(tx: Transaction, ref: DocumentReference, contest: Contest, updates: Partial<Contest>) {
+  const cards = collection(ref, MATCHUPS_SUBCOLLECTION);
+  for (const write of planScorecardWrites(contest, updates)) {
+    if (write.kind === 'add') tx.set(doc(cards, write.card.id), write.card);
+    if (write.kind === 'phase') tx.update(doc(cards, write.id), { phase: write.phase });
+    if (write.kind === 'remove') tx.delete(doc(cards, write.id));
+  }
+  tx.update(ref, { ...updates, updatedAt: serverTimestamp() });
+}
 
 export function contestMethods(
   getDb: () => Firestore | null,
@@ -99,8 +110,9 @@ export function contestMethods(
       return runTransaction(db, async (tx) => {
         const snap = await tx.get(ref);
         if (!snap.exists()) throw new Error('Contest not found');
-        const { updates, value } = change(normalizeContest(snap.id, snap.data()));
-        if (updates) tx.update(ref, { ...updates, updatedAt: serverTimestamp() });
+        const contest = normalizeContest(snap.id, snap.data());
+        const { updates, value } = change(contest);
+        if (updates) writeContestChanges(tx, ref, contest, updates);
         return value;
       });
     },

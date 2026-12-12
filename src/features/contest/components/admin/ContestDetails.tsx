@@ -14,6 +14,8 @@ import { AdminContestRounds } from './AdminContestRounds';
 import { ContestConfigEditor } from './ContestConfigEditor';
 import { useContestScores } from './useContestScores';
 import { useSelectedRound } from './useSelectedRound';
+import { AdminJudgingControls } from './AdminJudgingControls';
+import { useJudgingTableRecovery } from '../../lib/realtime/useJudgingTableRecovery';
 
 interface ContestDetailsProps {
   contest: Contest;
@@ -26,6 +28,7 @@ export function ContestDetails({ contest, onContestUpdated }: ContestDetailsProp
   useContestSubscription(contest.id);
   useMatchupsSubscription(contest.id);
   const matchups = matchupsByContestId[contest.id] ?? [];
+  useJudgingTableRecovery(contest, matchups, true);
 
   const [isDeleting, setIsDeleting] = useState(false);
   const [deleteError, setDeleteError] = useState<string | null>(null);
@@ -36,9 +39,8 @@ export function ContestDetails({ contest, onContestUpdated }: ContestDetailsProp
 
   const activeRoundLabel = getRoundLabel(contest, activeRoundId);
   const config = getEffectiveConfig(contest);
-  const hasScores = matchups.some((m) =>
-    m.entries.some((e) => (e.voteCount ?? 0) > 0),
-  );
+  const simultaneous = contest.scoringMode === 'simultaneous';
+  const hasScores = matchups.some((m) => m.entries.some((e) => (e.voteCount ?? 0) > 0));
 
   const handleSaveConfig = async (nextConfig: ContestConfig) => {
     const result = await contestApi.updateContestConfig(contest.id, nextConfig);
@@ -50,7 +52,7 @@ export function ContestDetails({ contest, onContestUpdated }: ContestDetailsProp
 
   const handleDeleteContest = async () => {
     const confirmed = window.confirm(
-      `Are you sure you want to delete "${contest.name}"?\n\nThis will permanently delete:\n- All rounds\n- All entries\n- All scores\n\nThis action cannot be undone.`,
+      `Delete "${contest.name}" and remove access to its entries and scores? This action cannot be undone.`,
     );
     if (!confirmed) return;
 
@@ -72,9 +74,9 @@ export function ContestDetails({ contest, onContestUpdated }: ContestDetailsProp
       <header className="admin-contest-details__header">
         <div>
           <h2>{contest.name}</h2>
-          {config.theme === 'gingerbread' && <Link href={`/contest/${contest.id}`}>Open birthday party</Link>}
+          <Link href={`/contest/${contest.id}`}>{config.theme === 'gingerbread' ? 'Open birthday party' : 'Open contest'}</Link>
           <p className="admin-detail-meta">
-            {contest.location ?? 'No location'} - {activeRoundLabel}
+            {contest.location ?? 'No location'} · {simultaneous ? 'Simultaneous judging' : activeRoundLabel}
           </p>
         </div>
         <button
@@ -93,19 +95,20 @@ export function ContestDetails({ contest, onContestUpdated }: ContestDetailsProp
         </div>
       ) : null}
 
-      {!hasScores && (
+      <AdminJudgingControls contest={contest} onUpdate={onContestUpdated} />
+      {!hasScores && (!simultaneous || (contest.judgingPhase ?? 'setup') === 'setup') && (
         <details className="admin-config-disclosure">
           <summary className="admin-config-disclosure__summary">Scoring setup</summary>
           <ContestConfigEditor contest={contest} onSave={handleSaveConfig} />
         </details>
       )}
-      <AdminContestRounds
+      {!simultaneous && <AdminContestRounds
         contest={contest}
         config={config}
         matchups={matchups}
         selectedRoundId={selectedRoundId}
         onSelectRound={setSelectedRoundId}
-      />
+      />}
       <AdminContestants contest={contest} matchups={matchups} contestScores={contestScores} />
     </div>
   );

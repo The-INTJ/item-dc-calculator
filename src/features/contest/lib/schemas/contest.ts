@@ -10,6 +10,12 @@ export const ContestSchema = z
     id: z.string().openapi({ example: 'contest-1' }),
     name: z.string().openapi({ example: 'Summer Mixoff 2024' }),
     slug: z.string().openapi({ example: 'summer-mixoff-2024' }),
+    scoringMode: z.enum(['bracketed', 'simultaneous']).optional().openapi({
+      description: 'Select at setup. Omitted on legacy bracketed contests.',
+    }),
+    judgingPhase: z.enum(['setup', 'open', 'closed']).optional().openapi({
+      description: 'Simultaneous contests start in setup. Opening or closing changes every scorecard atomically.',
+    }),
     config: ContestConfigSchema.optional(),
     location: z.string().optional(),
     startTime: z.string().optional(),
@@ -23,6 +29,7 @@ export const ContestSchema = z
 
 export const CreateContestBodySchema = ContestSchema.omit({
   id: true,
+  judgingPhase: true,
   contestants: true,
   voters: true,
 }).openapi('CreateContestBody');

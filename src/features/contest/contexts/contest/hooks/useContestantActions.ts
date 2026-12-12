@@ -21,7 +21,8 @@ export function useContestantActions(
         updateState((prev) => ({
           ...prev,
           contests: prev.contests.map((c) =>
-            c.id === contestId ? { ...c, contestants: [...(c.contestants ?? []), created] } : c,
+            c.id === contestId && !c.contestants.some((item) => item.id === created.id)
+              ? { ...c, contestants: [...c.contestants, created] } : c,
           ),
         }));
         return created;

@@ -23,9 +23,11 @@ export interface ParticipantDetails {
   totalRounds: number;
   /** Distinct rounds this participant voted in; null when no account is linked. */
   votedRoundCount: number | null;
+  tableParticipation?: string;
 }
 
 export function participationLabel(participant: ParticipantDetails): string {
+  if (participant.tableParticipation) return participant.tableParticipation;
   if (participant.votedRoundCount === null) return 'No account linked';
   return `Voted ${participant.votedRoundCount}/${participant.totalRounds} rounds`;
 }
@@ -63,8 +65,15 @@ export function buildParticipants(
   rounds: NonNullable<Contest['rounds']>,
   matchups: Matchup[],
   contestScores: ScoreEntry[],
+  simultaneous = false,
 ): ParticipantDetails[] {
   const list: ParticipantDetails[] = [];
+  function tableParticipation(userId?: string) {
+    if (!simultaneous) return undefined;
+    if (!userId) return 'No account linked';
+    const count = new Set(contestScores.filter((s) => s.userId === userId).map((s) => s.entryId)).size;
+    return `${count} of ${contestants.length} scored`;
+  }
 
   // Build contestant entries first (they're the per-matchup competitors)
   for (const c of contestants) {
@@ -73,6 +82,7 @@ export function buildParticipants(
       id: c.id,
       contestantId: c.id,
       displayName: c.displayName,
+      tableParticipation: tableParticipation(c.userId),
       role: linkedVoter?.role ?? 'competitor',
       entries: entriesByContestantId.get(c.id) ?? [],
       totalRounds: rounds.length,
@@ -88,6 +98,7 @@ export function buildParticipants(
       id: voter.id,
       contestantId: null,
       displayName: voter.displayName,
+      tableParticipation: tableParticipation(voter.id),
       role: voter.role,
       entries: [],
       totalRounds: rounds.length,

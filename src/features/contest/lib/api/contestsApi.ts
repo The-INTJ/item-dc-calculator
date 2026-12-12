@@ -2,6 +2,7 @@ import type {
   Contest,
   ContestConfig,
   ContestConfigItem,
+  Matchup,
 } from '../../contexts/contest/contestTypes';
 import type { ProviderResult } from '../backend/types';
 import { fetchProviderResult } from './fetchWithAuth';
@@ -19,6 +20,11 @@ export const contestsApi = {
 
   async getContest(id: string): Promise<ProviderResult<Contest>> {
     return fetchProviderResult<Contest>(`${API}/contests/${encodeURIComponent(id)}`);
+  },
+
+  getJudgingTable(id: string) {
+    return fetchProviderResult<{ contest: Contest; scorecards: Matchup[] }>(
+      `${API}/contests/${encodeURIComponent(id)}?include=scorecards`, { cache: 'no-store' });
   },
 
   async createContest(

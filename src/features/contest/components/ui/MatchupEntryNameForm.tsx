@@ -25,6 +25,7 @@ export function MatchupEntryNameForm({ contest, matchup, entry }: MatchupEntryNa
   const roundLabel = getRoundLabel(contest, matchup.roundId);
   const matchupNumber = matchup.slotIndex + 1;
   const entryLabel = contest.config?.entryLabel ?? 'entry';
+  const simultaneous = contest.scoringMode === 'simultaneous';
 
   const submit = async () => {
     const trimmed = draft.trim();
@@ -47,10 +48,10 @@ export function MatchupEntryNameForm({ contest, matchup, entry }: MatchupEntryNa
   };
 
   return (
-    <div className="matchup-entry-form" aria-label={`Your ${entryLabel} for matchup ${matchupNumber}`}>
+    <div className="matchup-entry-form" aria-label={simultaneous ? `Name your ${entryLabel}` : `Your ${entryLabel} for matchup ${matchupNumber}`}>
       <header className="matchup-entry-form__header">
-        <p className="eyebrow">{roundLabel} · Matchup {matchupNumber}</p>
-        <h3>You're facing {opponentName} — what's your {entryLabel.toLowerCase()} called?</h3>
+        {!simultaneous && <p className="eyebrow">{roundLabel} · Matchup {matchupNumber}</p>}
+        <h3>{simultaneous ? `What’s your ${entryLabel.toLowerCase()} called?` : `You're facing ${opponentName} — what's your ${entryLabel.toLowerCase()} called?`}</h3>
       </header>
       <label className="matchup-entry-form__label">
         <span>{entryLabel} name</span>

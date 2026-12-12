@@ -1,4 +1,9 @@
 import type { Contestant, ContestConfig, Entry } from '../../contexts/contest/contestTypes';
+import { getEntryLabel } from './contestLabels';
+
+export function unnamedTableEntry(name: string, config?: ContestConfig) {
+  return `${name}’s ${getEntryLabel(config).toLowerCase()}`;
+}
 
 /**
  * Teasing placeholder shown wherever an entry's name is missing during voting

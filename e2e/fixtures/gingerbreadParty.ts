@@ -1,5 +1,5 @@
 import { expect, type Browser, type Page } from '@playwright/test';
-import type { Matchup } from '@/contest/contexts/contest/contestTypes';
+import type { Matchup, ScoringMode } from '@/contest/contexts/contest/contestTypes';
 
 export const categories = ['Cookie Construction', 'Icing Artistry', 'Candy Creativity', 'Birthday Spirit'];
 const houses = ['Teacup Cottage', 'Peppermint Post', 'Cinnamon Mill', 'Snowdrop Inn', 'Sugar Chalet',
@@ -7,11 +7,12 @@ const houses = ['Teacup Cottage', 'Peppermint Post', 'Cinnamon Mill', 'Snowdrop 
 
 export interface PartyGuest { page: Page; name: string; house: string; contestantId?: string }
 
-export async function createBirthdayParty(host: Page, roundCount: number) {
+export async function createBirthdayParty(host: Page, roundCount: number, scoringMode: ScoringMode = 'bracketed') {
   await host.goto('/admin/contest-setup');
   await host.getByLabel('Contest Name').fill('The Gingerbread Jubilee');
   await host.getByLabel('URL Slug').fill(`jubilee-${Date.now()}`);
   await host.getByLabel('Contest Template').selectOption({ label: 'Gingerbread Birthday' });
+  if (scoringMode === 'simultaneous') await host.getByRole('radio', { name: /^Simultaneous/ }).check();
   for (const category of categories) await expect(host.getByText(category, { exact: true })).toBeVisible();
   await host.getByRole('button', { name: 'Create Contest', exact: true }).click();
   const party = host.getByRole('link', { name: 'Open birthday party' });

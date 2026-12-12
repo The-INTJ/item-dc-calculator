@@ -11,6 +11,7 @@ import {
   type ParticipantDetails,
 } from './participantDetails';
 import { useContestantActions } from './useContestantActions';
+import { getEntryLabel } from '../../lib/domain/contestLabels';
 
 interface AdminContestantsProps {
   contest: Contest;
@@ -33,6 +34,8 @@ export function AdminContestants({ contest, matchups, contestScores }: AdminCont
   const rounds = contest.rounds ?? [];
   const contestants = contest.contestants ?? [];
   const voters = contest.voters ?? [];
+  const simultaneous = contest.scoringMode === 'simultaneous';
+  const setup = (contest.judgingPhase ?? 'setup') === 'setup';
   const firstRoundSeeded = rounds.length > 0 && matchups.some((m) => m.roundId === rounds[0].id);
 
   const entriesByContestantId = useMemo(
@@ -42,8 +45,8 @@ export function AdminContestants({ contest, matchups, contestScores }: AdminCont
 
   const participants = useMemo<ParticipantDetails[]>(
     () =>
-      buildParticipants(contestants, voters, entriesByContestantId, rounds, matchups, contestScores),
-    [contestants, voters, entriesByContestantId, rounds, matchups, contestScores],
+      buildParticipants(contestants, voters, entriesByContestantId, rounds, matchups, contestScores, simultaneous),
+    [contestants, voters, entriesByContestantId, rounds, matchups, contestScores, simultaneous],
   );
 
   return (
@@ -64,25 +67,28 @@ export function AdminContestants({ contest, matchups, contestScores }: AdminCont
             <ContestantCard
               key={participant.id}
               participant={participant}
+              tableEntryLabel={simultaneous ? getEntryLabel(contest.config) : undefined}
+              readOnly={simultaneous && contest.judgingPhase === 'closed'}
               rounds={rounds}
               expanded={expandedIds.has(participant.id)}
               onToggle={() => toggleExpanded(participant.id)}
               onSetEntryName={handleSetEntryName}
               onRemoveContestant={
-                participant.contestantId ? () => setPendingRemoval(participant) : null
+                participant.contestantId && (!simultaneous || setup) ? () => setPendingRemoval(participant) : null
               }
             />
           ))}
         </ul>
       )}
 
-      <AddContestantForm firstRoundSeeded={firstRoundSeeded} onSubmit={handleAddContestant} />
+      {(!simultaneous || contest.judgingPhase !== 'closed') &&
+        <AddContestantForm firstRoundSeeded={firstRoundSeeded} onSubmit={handleAddContestant} />}
 
       <ConfirmDialog
         open={pendingRemoval !== null}
         title="Remove contestant?"
         message={
-          pendingRemoval
+          pendingRemoval && simultaneous ? `Remove ${pendingRemoval.displayName} and their scorecard from the judging table?` : pendingRemoval
             ? `Removes ${pendingRemoval.displayName}'s ${pendingRemoval.entries.length === 1 ? 'entry' : 'entries'} from ${pendingRemoval.entries.length} matchup${pendingRemoval.entries.length === 1 ? '' : 's'} and recalculates winners (an abandoned opponent auto-advances as a bye). Votes they cast on other entries are kept. This cannot be undone.`
             : ''
         }

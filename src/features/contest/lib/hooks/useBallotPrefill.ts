@@ -13,6 +13,7 @@ import { contestApi } from '../api/contestApi';
 type ScoreByEntryId = Record<string, Record<string, number>>;
 
 interface BallotPrefillArgs {
+  savedScores?: ScoreEntry[];
   contest: Contest | null;
   subject: BallotSubject;
   userId: string | undefined;
@@ -29,6 +30,7 @@ interface BallotPrefillArgs {
  * user's existing votes for this matchup once they arrive.
  */
 export function useBallotPrefill({
+  savedScores,
   contest,
   subject,
   userId,
@@ -37,7 +39,7 @@ export function useBallotPrefill({
   hasUserEditedRef,
   onReset,
 }: BallotPrefillArgs) {
-  const { categoryIds, entries, config, categoryKey, entryKey, matchupId } = subject;
+  const { categories, categoryIds, entries, config, categoryKey, entryKey, matchupId } = subject;
 
   useEffect(() => {
     if (authLoading) return;
@@ -49,7 +51,16 @@ export function useBallotPrefill({
     }
 
     hasUserEditedRef.current = false;
-    const defaults = buildScoreDefaults(entryIds, categoryIds);
+    const startingValues = Object.fromEntries(categories.map((category) => [
+      category.id, Math.max(category.min ?? 0, Math.min(category.max ?? 10, 5)),
+    ]));
+    const defaults = buildScoreDefaults(entryIds, categoryIds, startingValues);
+    if (savedScores) {
+      const previous = savedScores.filter((score) => score.matchupId === matchupId && entryIds.includes(score.entryId));
+      setScores(mergeScoreMaps(defaults, buildScoresFromEntries(previous, categoryIds, config)));
+      onReset();
+      return;
+    }
     setScores(defaults);
 
     if (contest?.id && userId) {

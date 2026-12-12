@@ -9,11 +9,11 @@ export function isBreakdownKey(value: string, config?: ContestConfig): boolean {
 export function buildScoreDefaults(
   drinkIds: string[],
   categoryIds: string[],
-  defaultValue = 5
+  defaultValue: number | Record<string, number> = 5
 ): Record<string, Record<string, number>> {
   return drinkIds.reduce<Record<string, Record<string, number>>>((acc, drinkId) => {
     acc[drinkId] = categoryIds.reduce<Record<string, number>>((categoriesAcc, categoryId) => {
-      categoriesAcc[categoryId] = defaultValue;
+      categoriesAcc[categoryId] = typeof defaultValue === 'number' ? defaultValue : defaultValue[categoryId] ?? 5;
       return categoriesAcc;
     }, {});
     return acc;

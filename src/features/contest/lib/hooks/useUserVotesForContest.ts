@@ -1,13 +1,8 @@
 'use client';
 
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { contestApi } from '../api/contestApi';
-
-interface UseUserVotesForContestResult {
-  votedMatchupIds: Set<string>;
-  refresh: () => void;
-  loading: boolean;
-}
+import type { ScoreEntry } from '../../contexts/contest/contestTypes';
 
 /**
  * Loads the score entries the current user has submitted for a contest and
@@ -18,43 +13,43 @@ interface UseUserVotesForContestResult {
 export function useUserVotesForContest(
   contestId: string | null,
   userId: string | null,
-): UseUserVotesForContestResult {
-  const [votedMatchupIds, setVotedMatchupIds] = useState<Set<string>>(() => new Set());
-  const [loading, setLoading] = useState(false);
+) {
+  const [saved, setSaved] = useState<{ contestId: string; userId: string; scores: ScoreEntry[] } | null>(null);
+  const [error, setError] = useState(false);
   const [tick, setTick] = useState(0);
 
   const refresh = useCallback(() => {
     setTick((t) => t + 1);
   }, []);
 
+  const record = useCallback((entries: ScoreEntry[]) => {
+    setSaved((previous) => {
+      if (!previous || previous.contestId !== contestId || previous.userId !== userId) return previous;
+      const byId = new Map(previous.scores.map((score) => [score.id, score]));
+      entries.forEach((entry) => byId.set(entry.id, entry));
+      return { ...previous, scores: Array.from(byId.values()) };
+    });
+    refresh();
+  }, [contestId, userId, refresh]);
+
   useEffect(() => {
-    if (!contestId || !userId) {
-      setVotedMatchupIds(new Set());
-      return;
-    }
+    if (!contestId || !userId) return;
 
     let cancelled = false;
-    setLoading(true);
+    setError(false);
 
     contestApi
       .getScoresForUser(contestId, userId)
       .then((result) => {
         if (cancelled) return;
         if (!result.success || !result.data) {
-          setVotedMatchupIds(new Set());
+          setError(true);
           return;
         }
-        const next = new Set<string>();
-        for (const score of result.data) {
-          if (score.matchupId) next.add(score.matchupId);
-        }
-        setVotedMatchupIds(next);
+        setSaved({ contestId, userId, scores: result.data });
       })
       .catch(() => {
-        if (!cancelled) setVotedMatchupIds(new Set());
-      })
-      .finally(() => {
-        if (!cancelled) setLoading(false);
+        if (!cancelled) setError(true);
       });
 
     return () => {
@@ -62,5 +57,7 @@ export function useUserVotesForContest(
     };
   }, [contestId, userId, tick]);
 
-  return { votedMatchupIds, refresh, loading };
+  const scores = saved && saved.contestId === contestId && saved.userId === userId ? saved.scores : undefined;
+  const votedMatchupIds = useMemo(() => new Set(scores?.map((score) => score.matchupId)), [scores]);
+  return { scores, votedMatchupIds, refresh, record, error };
 }

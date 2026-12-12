@@ -9,6 +9,7 @@ interface ContestantCtaProps {
   userDisplayName: string;
   contestantLabel: string;
   entryLabel: string;
+  simultaneous?: boolean;
 }
 
 export function ContestantCta({
@@ -16,6 +17,7 @@ export function ContestantCta({
   userDisplayName,
   contestantLabel,
   entryLabel,
+  simultaneous,
 }: ContestantCtaProps) {
   const [registering, setRegistering] = useState(false);
   const [error, setError] = useState('');
@@ -36,7 +38,8 @@ export function ContestantCta({
   return (
     <section className="contestant-cta" aria-label={`Register as a ${contestantLabel}`}>
       <p className="contestant-cta__prompt">
-        Ready to compete? Sign up — you'll name your {entryLabel.toLowerCase()} once you're matched up.
+        {simultaneous ? `Bringing a ${entryLabel.toLowerCase()}? Register to give it a name and a place at the table.`
+          : `Ready to compete? Sign up — you'll name your ${entryLabel.toLowerCase()} once you're matched up.`}
       </p>
       <Button
         variant="primary"

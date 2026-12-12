@@ -190,13 +190,23 @@ in the browser and the game lives in `localStorage` (`src/features/tracer/lib/lo
 
 ## Contest, Round, Matchup hierarchy
 
-The tournament model has three tiers:
+Hosts select `scoringMode` during contest setup. Existing contests without this field use the
+bracketed format. In simultaneous mode each contestant has a stable, single-entry scorecard in
+`matchups/table-{contestantId}`. Registration creates the card in the roster transaction.
+The host changes the contest's `judgingPhase` between setup, open and closed. One transaction
+changes the contest and every card's phase. Individual ballots still check their card inside
+the vote transaction. The TV shows participation until close, then ranks scored entries by
+average with shared places for ties. The host, guest and TV use live Firestore subscriptions.
+When the stream is quiet or a device wakes up, a single contest-and-scorecards HTTP read
+catches it up. The client keeps any newer subscription update that arrives during that read.
 
-- **Contest** — the overall event; holds entries flat, rounds as a lightweight array, and config.
+The bracketed tournament model has three tiers.
+
+- **Contest** holds the contestant roster, rounds, and scoring configuration.
 - **Round** — a collection of matchups whose winners advance. Rounds carry `id`, `name`, `number`, and an optional `adminOverride`. Round status is *computed* from its matchups (see below), not stored.
-- **Matchup** — a first-class entity stored at `contests/{id}/matchups/{matchupId}`. Each matchup owns `entryIds`, `slotIndex`, `roundId`, a `phase` (`set | shake | scored`), and pointers for bracket advancement (`advancesToMatchupId`, `advancesToSlot`).
+- **Matchup** lives at `contests/{id}/matchups/{matchupId}` and owns its inline `entries`, slot, round, phase, and bracket advancement pointers.
 
-Phase lives on Matchup only. A round's computed status:
+The app computes bracket round status from its matchups.
 
 - no matchups → `pending`
 - `adminOverride === 'closed'` → `closed`
@@ -211,27 +221,26 @@ Round advancement is auto + admin override: once all matchups in a round reach `
 
 Current implementation:
 
-- Contest entries live flat on the contest document in `entries[]` (no `round` field).
-- Matchups live in `contests/{contestId}/matchups/{matchupId}` and pair entries via `entryIds[]`.
+- Entries live in `entries[]` on their matchup or simultaneous scorecard document.
 - Individual votes live in `contests/{contestId}/votes/{userId}_{matchupId}_{entryId}`.
 - Each vote stores the full per-attribute `breakdown` and the `matchupId` it was cast against.
-- Each entry caches aggregate fields on the contest doc:
+- Each entry caches two aggregate fields on its parent document.
   - `sumScore`
   - `voteCount`
 
 Write algorithm:
 
-1. Read the matchup doc; reject unless `phase === 'shake'` and `entryId ∈ entryIds`.
+1. Read the matchup document and check that scoring is open and the entry belongs to it.
 2. Read the existing vote doc for `{userId}_{matchupId}_{entryId}`.
 3. Compute the old total and new total from the breakdown.
 4. Calculate `delta = newTotal - oldTotal`.
 5. Upsert the vote doc in the votes subcollection.
-6. Update the matching entry aggregate in the contest doc inside the same Firestore transaction.
+6. Update the matching entry aggregate on the matchup inside the same Firestore transaction.
 7. Increment `voteCount` only when this is a brand-new vote.
 
 Why this is the right shape for this app:
 
-- Scoreboards and brackets read precomputed aggregates from the contest doc.
+- Scoreboards and brackets read the aggregates from each matchup's entries.
 - The UI does not need an N-query recount across all votes just to show standings.
 - Re-votes are naturally handled by the deterministic vote document ID and delta update.
 - Per-user ballot state can still be read by querying votes for that user when needed.

@@ -13,6 +13,8 @@ import { useContestConfigDraft } from './useContestConfigDraft';
 import { useContestStore } from '../../contexts/contest/ContestContext';
 import { contestApi } from '../../lib/api/contestApi';
 import { setLastAdminContest } from '../../lib/hooks/useLastAdminContest';
+import type { ScoringMode } from '../../contexts/contest/contestTypes';
+import { ScoringModeField } from './ScoringModeField';
 
 interface ContestSetupFormProps {
   onSuccess?: () => void;
@@ -24,6 +26,7 @@ interface ContestSetupFormProps {
 async function createContestFromDraft(
   name: string,
   slug: string,
+  scoringMode: ScoringMode,
   draft: ReturnType<typeof useContestConfigDraft>,
 ) {
   const config = draft.buildConfig();
@@ -37,6 +40,7 @@ async function createContestFromDraft(
   const createResult = await contestApi.createContest({
     name: name.trim(),
     slug: slug.trim(),
+    scoringMode,
     config,
   });
 
@@ -52,6 +56,7 @@ export function ContestSetupForm({ onSuccess }: ContestSetupFormProps) {
   const { upsertContest } = useContestStore();
   const identity = useContestIdentity();
   const draft = useContestConfigDraft();
+  const [scoringMode, setScoringMode] = useState<ScoringMode>('bracketed');
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -72,7 +77,7 @@ export function ContestSetupForm({ onSuccess }: ContestSetupFormProps) {
     setError(null);
 
     try {
-      const created = await createContestFromDraft(identity.name, identity.slug, draft);
+      const created = await createContestFromDraft(identity.name, identity.slug, scoringMode, draft);
       upsertContest(created);
       setLastAdminContest({ id: created.id, name: created.name });
       onSuccess?.();
@@ -87,6 +92,7 @@ export function ContestSetupForm({ onSuccess }: ContestSetupFormProps) {
   return (
     <form className="admin-contest-setup-form" onSubmit={handleSubmit}>
       <ContestIdentityFields identity={identity} />
+      <ScoringModeField value={scoringMode} onChange={setScoringMode} disabled={isSubmitting} />
 
       <ContestConfigSetupForm
         configMode={draft.configMode}

@@ -1,5 +1,6 @@
 import { jsonError, jsonSuccess, parseBody } from '../../../_lib/http';
 import { getContestByParam } from '@/contest/lib/backend/serverProvider';
+import { tableSelfVote } from '@/contest/lib/domain/autoVote';
 import { requireAuth } from '../../../_lib/requireAuth';
 import { SubmitScoreBodySchema } from '@/contest/lib/schemas';
 import { MATCHUP_CLOSED, SCORE_INVALID } from '@/contest/lib/domain/errorCodes';
@@ -65,8 +66,7 @@ export async function POST(request: Request, { params }: RouteParams) {
   const matchupId = body.matchupId.trim();
   const userId = auth.user.uid;
 
-  if (!entryId) return jsonError('entryId is required.', 400);
-  if (!matchupId) return jsonError('matchupId is required.', 400);
+  if (!entryId || !matchupId) return jsonError('entryId and matchupId are required.', 400);
 
   const matchupResult = await provider.matchups.getById(contest.id, matchupId);
   if (!matchupResult.success || !matchupResult.data) {
@@ -122,12 +122,13 @@ export async function POST(request: Request, { params }: RouteParams) {
     entryId,
     userId,
     matchupId,
-    breakdown: normalized.breakdown,
+    breakdown: tableSelfVote(contest, matchup, userId)?.breakdown ?? normalized.breakdown,
     ...(body.notes ? { notes: body.notes } : {}),
   });
 
   if (!submitResult.success || !submitResult.data) {
     const message = submitResult.error ?? 'Failed to submit score';
+    if (/not open for scoring/i.test(message)) return jsonError('Judging is closed.', 409, MATCHUP_CLOSED);
     const status = message.startsWith('Validation:') ? 400 : 500;
     return jsonError(message, status);
   }

@@ -39,5 +39,5 @@ export async function POST(request: Request, { params }: RouteParams) {
   }
 
   const result = await provider.contestants.create(contest.id, body.data);
-  return fromProviderResult(result, { failureStatus: 400, successStatus: 201 });
+  return fromProviderResult(result, { failureStatus: result.error === 'Registration is closed.' ? 409 : 400, successStatus: 201 });
 }

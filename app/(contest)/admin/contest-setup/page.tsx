@@ -10,7 +10,7 @@ export default function ContestSetupPage() {
     <div className="admin-dashboard">
       <header className="admin-dashboard__header">
         <h1>Create New Contest</h1>
-        <p>Set up a new contest by choosing a name and template.</p>
+        <p>Choose a name, scoring mode, and judging categories.</p>
       </header>
       <main className="admin-main">
         <ContestSetupForm />

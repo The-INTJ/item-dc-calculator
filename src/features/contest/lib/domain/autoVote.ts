@@ -1,4 +1,4 @@
-import type { ContestConfig, ScoreBreakdown } from '../../contexts/contest/contestTypes';
+import type { Contest, ContestConfig, Matchup, ScoreBreakdown } from '../../contexts/contest/contestTypes';
 
 export interface AutoVoteEntry {
   entryId: string;
@@ -47,4 +47,11 @@ export function buildSelfMaxVote(
     breakdown[attr.id] = attr.max ?? 10;
   }
   return [{ entryId: selfEntryId, breakdown }];
+}
+
+export function tableSelfVote(contest: Contest, card: Matchup, userId: string) {
+  if (contest.scoringMode !== 'simultaneous' || !contest.config) return undefined;
+  const owner = contest.contestants.find((person) => person.userId === userId);
+  const entry = card.entries.find((item) => item.contestantId === owner?.id);
+  return buildSelfMaxVote(entry?.id ?? null, contest.config)[0];
 }

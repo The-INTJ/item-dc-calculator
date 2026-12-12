@@ -20,23 +20,12 @@ export async function getContestByParam(contestParam: string): Promise<{
   error: string | null;
 }> {
   const provider = await loadProvider();
-  const contestsResult = await provider.contests.list();
-
-  if (!contestsResult.success || !contestsResult.data) {
-    return {
-      provider,
-      contest: null,
-      error: contestsResult.error ?? 'Failed to fetch contests',
-    };
-  }
-
-  const contest = contestsResult.data.find(
-    (item) => item.id === contestParam || item.slug === contestParam,
-  ) ?? null;
-
+  const byId = await provider.contests.getById(contestParam);
+  const result = byId.success && !byId.data ? await provider.contests.getBySlug(contestParam) : byId;
+  const contest = result.data ?? null;
   return {
     provider,
     contest,
-    error: contest ? null : 'Contest not found',
+    error: contest ? null : result.error ?? 'Contest not found',
   };
 }

@@ -1,6 +1,7 @@
 import type { UserProfile } from '../../contexts/auth/types';
 import type { Contest, UserRole } from '../../contexts/contest/contestTypes';
 import { getContestantLabel, getContestantLabelPlural } from '../domain/contestLabels';
+import { contestFormatLabel, judgingLabels } from '../domain/simultaneousJudging';
 
 export type HomepageContestStatus = 'active' | 'pending' | 'closed';
 
@@ -13,7 +14,8 @@ export interface HomepageLiveBanner {
   contestName: string;
   ctaLabel: string;
   ctaHref: string;
-  roundCount: number;
+  formatLabel: string;
+  judgingLabel?: string;
   entryCount: number;
 }
 
@@ -24,7 +26,7 @@ export interface HomepageContestRow {
   name: string;
   href: string;
   initials: string;
-  roundCount: number;
+  formatLabel: string;
   contestantCount: number;
   statusBadge: { label: string; variant: HomepageContestStatus } | null;
 }
@@ -43,6 +45,9 @@ export interface BuildHomepageViewInput {
 }
 
 function getContestStatus(contest: Contest): HomepageContestStatus {
+  if (contest.scoringMode === 'simultaneous') {
+    return contest.judgingPhase === 'open' ? 'active' : contest.judgingPhase === 'closed' ? 'closed' : 'pending';
+  }
   if (contest.defaultContest || contest.currentEntryId) return 'active';
   if (
     (contest.contestants?.length ?? 0) === 0 ||
@@ -100,7 +105,8 @@ export function buildHomepageView({
         contestName: lastVisited.name,
         ctaLabel: `Go to ${lastVisited.name}`,
         ctaHref: `/contest/${lastVisited.id}`,
-        roundCount: lastVisited.rounds?.length ?? 0,
+        formatLabel: contestFormatLabel(lastVisited),
+        judgingLabel: lastVisited.scoringMode === 'simultaneous' ? judgingLabels[lastVisited.judgingPhase ?? 'setup'] : undefined,
         entryCount: lastVisited.contestants?.length ?? 0,
       }
     : null;
@@ -115,7 +121,7 @@ export function buildHomepageView({
       birthday: contest.config?.theme === 'gingerbread',
       contestantLabel: (contest.contestants?.length === 1
         ? getContestantLabel(contest.config) : getContestantLabelPlural(contest.config)).toLowerCase(),
-      roundCount: contest.rounds?.length ?? 0,
+      formatLabel: contestFormatLabel(contest),
       contestantCount: contest.contestants?.length ?? 0,
       statusBadge: isAdmin
         ? { label: statusLabel(status), variant: status }

@@ -9,6 +9,8 @@
  * - scored: Scoring CLOSED (winner determined)
  */
 export type MatchupPhase = 'set' | 'shake' | 'scored';
+export type ScoringMode = 'bracketed' | 'simultaneous';
+export type JudgingPhase = 'setup' | 'open' | 'closed';
 
 export type UserRole = 'admin' | 'voter' | 'competitor';
 
@@ -125,7 +127,7 @@ export interface ScoreEntry {
 
 /**
  * A first-class matchup between contestants within a round.
- * Today always 1v1 (entries.length === 2); array shape leaves room for XvX later.
+ * A bracket pairs opponents or holds one bye. Simultaneous judging uses one entry per scorecard.
  *
  * Each matchup carries its own per-contestant entries inline — `entries[i]`
  * is the entry submitted by `entries[i].contestantId` for THIS matchup.
@@ -166,6 +168,10 @@ export interface Contest {
   id: string;
   name: string;
   slug: string;
+  /** Older contests use the bracketed format. */
+  scoringMode?: ScoringMode;
+  /** Controls all scorecards together in simultaneous contests. */
+  judgingPhase?: JudgingPhase;
   /** Configuration defining contest type and scoring attributes */
   config?: ContestConfig;
   location?: string;

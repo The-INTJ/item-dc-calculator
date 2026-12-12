@@ -41,6 +41,7 @@ export async function POST(request: Request, { params }: RouteParams) {
     return jsonError(error ?? 'Contest not found', 404);
   }
 
+  if (contest.scoringMode === 'simultaneous') return jsonError('Adding a contestant creates their scorecard.', 409);
   const body = await parseBody(request, CreateMatchupBodySchema);
   if (!body.ok) {
     return body.response;
