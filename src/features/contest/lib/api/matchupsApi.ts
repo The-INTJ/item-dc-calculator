@@ -1,5 +1,6 @@
 import type { Contest, ContestRound, Matchup } from '../../contexts/contest/contestTypes';
 import type { MatchupCreateInput, ProviderResult } from '../backend/types';
+import type { SetMatchupEntryNameBody } from '../schemas';
 import { fetchProviderResult } from './fetchWithAuth';
 
 const API = '/api/contest';
@@ -59,7 +60,7 @@ export const matchupsApi = {
     contestId: string,
     matchupId: string,
     entryId: string,
-    payload: { name: string; description?: string },
+    payload: SetMatchupEntryNameBody,
   ): Promise<ProviderResult<Matchup>> {
     return fetchProviderResult<Matchup>(
       `${API}/contests/${encodeURIComponent(contestId)}/matchups/${encodeURIComponent(matchupId)}/entries/${encodeURIComponent(entryId)}`,

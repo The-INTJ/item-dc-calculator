@@ -11,6 +11,7 @@ export default async function ContestDisplayPage({ params }: { params: Promise<{
   const { id: contestId, name, slug, config, rounds, scoringMode, judgingPhase } = contest;
   return <LiveDisplay initialContest={{
     id: contestId, name, slug, config, rounds, scoringMode, judgingPhase, voters: [],
+    promptedAdvance: contest.promptedAdvance, awardStep: contest.awardStep,
     contestants: contest.contestants.map(({ id, displayName }) => ({ id, displayName })),
   }} />;
 }

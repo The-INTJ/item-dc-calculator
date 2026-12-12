@@ -34,7 +34,7 @@ export function PartyGuestForm({ display = false, birthday = true, results = fal
 
   return (
     <form className="bakery-guest" onSubmit={join}>
-      <h2>{display ? 'Open the live display' : results ? 'See the results' : 'Join the judging table'}</h2>
+      <h2>{display ? 'Open the live display' : results ? 'See the results' : birthday ? 'Join the gingerbread jury' : 'Join the judging table'}</h2>
       <label htmlFor="party-guest-name">{display ? 'Name for this screen' : 'Your name'}</label>
       <div><input id="party-guest-name" autoComplete={display ? 'off' : 'given-name'} value={name}
         onChange={(event) => setName(event.target.value)} disabled={busy} required />

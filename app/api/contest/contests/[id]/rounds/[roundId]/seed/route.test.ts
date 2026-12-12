@@ -160,6 +160,31 @@ describe('/api/contest/contests/[id]/rounds/[roundId]/seed route', () => {
     });
   });
 
+  it('carries gingerbread build progress through advancement while resetting scores', async () => {
+    const winners = ['a', 'b', 'c'].map((id, slotIndex) => prevMatchup({
+      id: `card-${id}`, slotIndex, winnerEntryId: id,
+      entries: [{
+        id, name: id, contestantId: id, matchupId: `card-${id}`, description: 'Edible',
+        buildStatus: id === 'b' ? 'in-progress' : 'done', voteCount: 4, sumScore: 22, categoryTotals: { story: 26 },
+      }],
+    }));
+    const provider = makeProvider({
+      listByRound: vi.fn((_id, round) => ({ success: true, data: round === 'first' ? winners : [] })),
+    });
+    const contest = contestWith([{ id: 'first' }, { id: 'second' }], ['a', 'b', 'c']);
+    getContestByParamMock.mockResolvedValue({ provider, contest: { ...contest, config: { theme: 'gingerbread' } } });
+    const response = await POST(makeRequest(), routeParams('second'));
+    expect(response.status).toBe(200);
+    const inputs = provider.matchups.batchCreate.mock.calls[0][1] as Matchup[];
+    const entries = inputs.flatMap((input) => input.entries);
+    expect(entries.map((entry) => entry.buildStatus)).toEqual(['done', 'in-progress', 'done']);
+    expect(inputs[1].phase).toBe('scored');
+    for (const entry of entries) {
+      expect(entry).toMatchObject({ name: entry.contestantId, description: 'Edible', voteCount: 0, sumScore: 0 });
+      expect(entry).not.toHaveProperty('categoryTotals');
+    }
+  });
+
   it('rejects entryIdPairs for rounds beyond the first', async () => {
     getContestByParamMock.mockResolvedValue({
       error: null,

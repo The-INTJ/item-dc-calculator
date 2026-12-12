@@ -16,12 +16,13 @@ import { DisplayTicker } from './DisplayTicker';
 import { MaterialSymbol } from './MaterialSymbol';
 import { formatLabel } from './displayLabels';
 import { bakeryPhases } from '@/contest/lib/domain/matchupPhases';
+import { CandyBurst, CandyShower } from '../gingerbread/CandyShower';
 
 export { computeConnectorPaths, type ConnectorPath } from './bracketConnectors';
 
 interface DisplayBracketProps {
   model: DisplayModel;
-  soundControl?: ReactNode;
+  controls?: ReactNode;
 }
 
 const RAIN_LEFTS = [
@@ -107,7 +108,7 @@ function ChampionBanner({ champion, bakery }: { champion: DisplayChampion; baker
   );
 }
 
-export function DisplayBracket({ model, soundControl }: DisplayBracketProps) {
+export function DisplayBracket({ model, controls }: DisplayBracketProps) {
   const surface = getContestDisplaySurface(model.contestKind);
   const bakery = surface.kind === 'gingerbread';
   const phase = bakery ? bakeryPhases[model.phase] : formatLabel(model.phase);
@@ -127,7 +128,10 @@ export function DisplayBracket({ model, soundControl }: DisplayBracketProps) {
       data-contest-kind={model.contestKind}
       data-featured-mode={model.featuredMatchupMode}
     >
-      <IconRain surface={surface} />
+      {bakery ? model.activeShakeMatchup && <>
+        <CandyShower />
+        <CandyBurst key={model.activeShakeMatchup.id} />
+      </> : <IconRain surface={surface} />}
       <BubbleField surface={surface} />
       <header className="contest-display__hero">
         <div className="contest-display__hero-copy">
@@ -139,7 +143,7 @@ export function DisplayBracket({ model, soundControl }: DisplayBracketProps) {
             <MaterialSymbol name={surface.eyebrowIcon} className="contest-display__eyebrow-icon" />
             On Air / {model.champion ? 'Champion crowned' : model.activeRoundName ?? 'Waiting'}
           </Link>
-          {soundControl}
+          {controls}
           <h1 className="contest-display__title">{model.contestName}</h1>
           <p className="contest-display__meta">
             {model.champion

@@ -13,7 +13,8 @@ for (const [people, bakers] of [[8, 4], [9, 9], [10, 10]]) {
       if (url.pathname.endsWith('/scores') && url.searchParams.has('entryId')) hostScoreReads++;
     });
     const rounds = Math.ceil(Math.log2(bakers));
-    const party = await createBirthdayParty(host, rounds);
+    const prompted = people === 8;
+    const party = await createBirthdayParty(host, rounds, 'bracketed', prompted);
     const guests = await joinGuests(browser, party, people, bakers);
     try {
       const partyPage = guests[0].page;
@@ -26,7 +27,7 @@ for (const [people, bakers] of [[8, 4], [9, 9], [10, 10]]) {
       await display.goto(`${party.href}/display`);
       await display.getByLabel('Name for this screen').fill('Party TV');
       await display.getByRole('button', { name: 'Start display' }).click();
-      await expect(display.getByText(/On the cooling rack/)).toBeVisible();
+      await expect(display.getByText(/Under construction/)).toBeVisible();
 
       let advancing = guests.slice(0, bakers).map((guest) => guest.contestantId!);
       for (let n = 1; n <= rounds; n++) {
@@ -35,6 +36,12 @@ for (const [people, bakers] of [[8, 4], [9, 9], [10, 10]]) {
         expect([...ids].sort()).toEqual([...advancing].sort());
         expect(matchups).toHaveLength(Math.ceil(advancing.length / 2));
         await nameHouses(guests, matchups);
+        if (prompted) {
+          const owner = guests.find((guest) => guest.contestantId === matchups[0].entries[0].contestantId)!;
+          const done = owner.page.getByRole('group', { name: 'Build status' }).getByRole('button', { name: 'Done' });
+          if (n === 1) await done.click();
+          await expect(done).toHaveAttribute('aria-pressed', 'true');
+        }
         advancing = [];
 
         for (const matchup of matchups) {
@@ -49,8 +56,13 @@ for (const [people, bakers] of [[8, 4], [9, 9], [10, 10]]) {
           const open = host.getByRole('button', { name: `Mark matchup ${slot} as Judging` });
           await open.click();
           await expect(open).toHaveAttribute('aria-pressed', 'true');
-          await expect(display.getByText(/At the judging table/)).toBeVisible();
+          await expect(display.getByText(/Judgement time/)).toBeVisible();
           await Promise.all(guests.map((guest) => fillBirthdayBallot(guest, matchup)));
+          if (prompted && slot === 1) {
+            const chips = partyPage.getByRole('dialog').locator('.bakery-build-badge');
+            await expect(chips).toHaveText(['Done', 'In progress']);
+            await expect(display.locator('.sugar-snow')).toBeVisible();
+          }
           if (people === 10 && n === 1 && slot === 1) {
             await guests[0].page.screenshot({ path: info.outputPath('mobile-ballot.png') });
           }
@@ -79,6 +91,14 @@ for (const [people, bakers] of [[8, 4], [9, 9], [10, 10]]) {
         }
       }
       const winner = guests.find((guest) => guest.contestantId === advancing[0])!;
+      if (prompted) {
+        const remote = host.getByRole('region', { name: 'Award reveal' });
+        await expect(display.getByText('Gather ’round, bakers!')).toBeVisible();
+        for (let step = 1; step <= 15; step++) {
+          await remote.getByRole('button', { name: 'Next', exact: true }).click();
+          await expect(remote.getByText(`${step} of 15 revealed`, { exact: true })).toBeVisible();
+        }
+      }
       await expect(display.getByRole('region', { name: 'Category winners' })).toBeVisible();
       const podium = display.getByRole('region', { name: 'Overall top three' });
       await expect(podium.getByRole('listitem').first()).toContainText(winner.house, { timeout: 22_000 });

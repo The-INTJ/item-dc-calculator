@@ -57,6 +57,11 @@ export async function PATCH(request: Request, { params }: RouteParams) {
     }
   }
 
+  // An amended bracket result must not inherit the previous reveal's progress.
+  if (contest.promptedAdvance && contest.awardStep && (updates.phase || updates.winnerEntryId !== undefined)) {
+    const reset = await provider.contests.update(contest.id, { awardStep: 0 });
+    if (!reset.success) return jsonError(reset.error ?? 'Could not reset awards.', 409);
+  }
   const result = await provider.matchups.update(contest.id, matchupId, updates);
   return fromProviderResult(result, { failureStatus: 404 });
 }

@@ -22,6 +22,7 @@ Date-based grouping, priority deadlines, and recurrence live in
 
 - `/`: experiments portal
 - `/contests`: contest landing page
+- `/contests?join=gingerbread` resolves the reusable invitation against the current parties on every scan.
 - `/contest/[id]`: live contest page
 - `/contest/[id]/display`: display mode
 - `/account`: account/session
@@ -201,6 +202,17 @@ below. The host, guest and TV use live Firestore subscriptions.
 When the stream is quiet or a device wakes up, a single contest-and-scorecards HTTP read
 catches it up. The client keeps any newer subscription update that arrives during that read.
 
+Gingerbread entries carry an optional `buildStatus` of `in-progress` or `done`. An
+absent status means in progress. A baker or admin can change it through the existing
+entry endpoint. Status-only edits merge into the current entry in a transaction and
+preserve its name, description and score aggregates. The next bracket round carries
+the status forward. This field is advisory and never gates voting.
+
+The open Gingerbread judging table sorts by ballot count descending, preserving signup
+order for equal counts. Progress uses distinct registered voter IDs times the number of
+builds. The highest observed ballot count per build is a lower bound for the number
+of judges when the roster stream lags the scorecards.
+
 The bracketed tournament model has three tiers.
 
 - **Contest** holds the contestant roster, rounds, and scoring configuration.
@@ -278,6 +290,12 @@ These surfaces control display copy,
 Material Symbols icon choices, and TV-only decoration; score data still comes from cached entry
 aggregates in the display model.
 
+The Gingerbread display's **Show QR** opens a native dialog. Its static SVG in
+`public/contest/gingerbread/jury.svg` encodes the production join URL with no contest or
+user ID. The dynamic contests page resolves it on the server before sign-in. One current
+party gets a temporary redirect. Otherwise the guest can choose a party or check back
+after setup. Closed tables and decided bracket finals go under past results.
+
 The Gingerbread guest and display pages share the award model in
 `lib/presentation/gingerbreadAwards.ts`. They wait for the closed scorecards or the
 bracket final, then reveal one winner per category and up to three overall places.
@@ -286,6 +304,13 @@ ballots and verifies the count before showing awards. The stock setup rubric upg
 before a party starts. Parties already scored under the previous rubric keep their
 attribute IDs. See [Hosting a Gingerbread Birthday](src/features/contest/README.md)
 for the scoring and tie rules.
+
+The optional `promptedAdvance` setting makes the contest document the source of truth
+for the reveal on every device. Admin PATCH requests advance `awardStep` one step at
+a time. Zero holds the opening screen. Each prize takes two steps, the announcement
+and the winner, then there is a final recap. An identical step is idempotent. Restart,
+reopening judging and changing the reveal mode reset the step. In automatic mode
+the display still runs its local timer and replay controls.
 
 ## Style layering
 

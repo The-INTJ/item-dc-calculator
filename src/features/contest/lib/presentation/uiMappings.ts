@@ -9,6 +9,7 @@ export interface EntrySummary {
   displayName: string;
   creatorName: string;
   contestantId: string;
+  buildStatus?: Entry['buildStatus'];
   imageUrl?: string;
 }
 
@@ -28,6 +29,7 @@ export function buildEntrySummary(entry: Entry, contestant: Contestant | null, c
     displayName: trimmed ?? getMissingEntryQuip(contestant?.displayName ?? null, config),
     creatorName,
     contestantId: entry.contestantId,
+    ...(entry.buildStatus && { buildStatus: entry.buildStatus }),
   };
 }
 

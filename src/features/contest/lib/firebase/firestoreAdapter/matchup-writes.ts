@@ -9,9 +9,9 @@ import {
   writeBatch,
   type Firestore,
 } from 'firebase/firestore';
-import type { Entry, Matchup } from '../../../contexts/contest/contestTypes';
+import type { Matchup } from '../../../contexts/contest/contestTypes';
 import { CONTESTS_COLLECTION, MATCHUPS_SUBCOLLECTION } from '../collection-names';
-import { normalizeMatchupDoc } from '../matchup-doc';
+import { editMatchupEntry, normalizeMatchupDoc } from '../matchup-doc';
 import type { FirestoreAdapter } from './adapter-contract';
 import { prepareNewMatchup } from './matchup-entries';
 
@@ -90,17 +90,10 @@ export function matchupWriteMethods(requireDb: () => Firestore): MatchupWriteMet
       return runTransaction(db, async (transaction) => {
         const snap = await transaction.get(ref);
         if (!snap.exists()) throw new Error('Matchup not found');
-        const data = snap.data();
-        if (matchupId.startsWith('table-') && data.roundId === 'table' && data.phase === 'scored') throw new Error('Judging is closed.');
-        const entries = ((data.entries as Entry[] | undefined) ?? []).map((e) => ({ ...e }));
-        const idx = entries.findIndex((e) => e.id === entryId);
-        if (idx === -1) throw new Error('Entry not found on matchup');
-        entries[idx].name = payload.name;
-        if (payload.description !== undefined) {
-          entries[idx].description = payload.description;
-        }
-        transaction.update(ref, { entries, updatedAt: serverTimestamp() });
-        return normalizeMatchupDoc(contestId, matchupId, { ...data, entries });
+        const matchup = normalizeMatchupDoc(contestId, matchupId, snap.data());
+        const updated = editMatchupEntry(matchup, entryId, payload);
+        transaction.update(ref, { entries: updated.entries, updatedAt: serverTimestamp() });
+        return updated;
       });
     },
   };

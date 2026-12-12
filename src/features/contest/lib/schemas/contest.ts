@@ -16,6 +16,12 @@ export const ContestSchema = z
     judgingPhase: z.enum(['setup', 'open', 'closed']).optional().openapi({
       description: 'Simultaneous contests start in setup. Opening or closing changes every scorecard atomically.',
     }),
+    promptedAdvance: z.boolean().optional().openapi({
+      description: 'Let the host advance Gingerbread awards on all screens. Defaults to automatic.',
+    }),
+    awardStep: z.number().int().nonnegative().optional().openapi({
+      description: 'Number of award prompts shown. Send the next step to advance, or zero to restart.',
+    }),
     config: ContestConfigSchema.optional(),
     location: z.string().optional(),
     startTime: z.string().optional(),
@@ -30,6 +36,7 @@ export const ContestSchema = z
 export const CreateContestBodySchema = ContestSchema.omit({
   id: true,
   judgingPhase: true,
+  awardStep: true,
   contestants: true,
   voters: true,
 }).openapi('CreateContestBody');

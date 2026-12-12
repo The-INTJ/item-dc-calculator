@@ -67,6 +67,7 @@ export function AdminContestants({ contest, matchups, contestScores }: AdminCont
             <ContestantCard
               key={participant.id}
               participant={participant}
+              bakery={contest.config?.theme === 'gingerbread'}
               tableEntryLabel={simultaneous ? getEntryLabel(contest.config) : undefined}
               readOnly={simultaneous && contest.judgingPhase === 'closed'}
               rounds={rounds}
@@ -88,7 +89,7 @@ export function AdminContestants({ contest, matchups, contestScores }: AdminCont
         open={pendingRemoval !== null}
         title="Remove contestant?"
         message={
-          pendingRemoval && simultaneous ? `Remove ${pendingRemoval.displayName} and their scorecard from the judging table?` : pendingRemoval
+          pendingRemoval && simultaneous ? `Remove ${pendingRemoval.displayName} and their ${getEntryLabel(contest.config).toLowerCase()} from the judging table?` : pendingRemoval
             ? `Removes ${pendingRemoval.displayName}'s ${pendingRemoval.entries.length === 1 ? 'entry' : 'entries'} from ${pendingRemoval.entries.length} matchup${pendingRemoval.entries.length === 1 ? '' : 's'} and recalculates winners (an abandoned opponent auto-advances as a bye). Votes they cast on other entries are kept. This cannot be undone.`
             : ''
         }

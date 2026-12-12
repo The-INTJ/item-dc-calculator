@@ -1,0 +1,75 @@
+.sugar-snow, .sugar-burst {
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  position: absolute;
+  z-index: -1;
+  i { position: absolute; }
+}
+.sugar-snow {
+  mask-image: linear-gradient(110deg, #0007, #000c 55%, #000);
+  i {
+    animation: cookie-snow linear infinite;
+    opacity: .38;
+    top: -5rem;
+    &:nth-child(3n) { opacity: .24; }
+    &:nth-child(even) { animation-name: cookie-snow-left; }
+  }
+  svg.bakery-stamp { width: 1em; height: 1em; color: #fff4d6; }
+}
+.sugar-burst {
+  --sprinkle: #ffcc66;
+  height: min(100%, 100dvh);
+  z-index: 2;
+  i {
+    animation: sugar-launch var(--speed) var(--delay) both;
+    bottom: -1.5rem;
+    left: 1%;
+    &:nth-child(even) { left: 99%; }
+    &:nth-child(5n) { --sprinkle: #e8fcf5; }
+    &:nth-child(5n+1) { --sprinkle: #ff7790; }
+    &:nth-child(5n+2) { --sprinkle: #80edc6; }
+    &:nth-child(5n+3) { --sprinkle: #c7a5f6; }
+    &::before {
+      animation: sugar-flight var(--speed) linear var(--delay) both;
+      background: var(--sprinkle);
+      border-radius: .2em;
+      content: '';
+      display: block;
+      height: .76rem;
+      width: .36rem;
+    }
+    &:nth-child(3n)::before { border-radius: 100%; width: .62rem; height: .62rem; }
+  }
+  &[data-grand] i:nth-child(4n)::before {
+    clip-path: polygon(50% 0,65% 36%,100% 50%,65% 64%,50% 100%,35% 64%,0 50%,35% 36%);
+    height: 1.45rem;
+    width: 1.45rem;
+  }
+}
+@keyframes cookie-snow {
+  0% { transform: translate(0, 0) rotate(-30deg); }
+  55% { transform: translate(2.8rem, 60vh) rotate(130deg); }
+  to { transform: translate(-1.4rem, 118vh) rotate(250deg); }
+}
+@keyframes cookie-snow-left {
+  0% { transform: translate(0, 0) rotate(30deg); }
+  45% { transform: translate(-2.5rem, 48vh) rotate(-75deg); }
+  to { transform: translate(2rem, 118vh) rotate(-190deg); }
+}
+@keyframes sugar-launch {
+  from { transform: translateY(0); animation-timing-function: cubic-bezier(.25,.6,.55,1); }
+  44% { transform: translateY(var(--height)); opacity: 1; animation-timing-function: cubic-bezier(.45,0,.75,.4); }
+  to { transform: translateY(3rem); opacity: 0; }
+}
+@keyframes sugar-flight {
+  to { transform: translateX(var(--flight)) rotate(700deg) rotateY(440deg); }
+}
+[data-bakery-still] {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+  .sugar-snow, .sugar-burst { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .bakery-motion, .sugar-snow, .sugar-burst { display: none; }
+  :is([data-bakery], .contest-display--gingerbread) *::before { animation: none !important; transition: none !important; }
+}

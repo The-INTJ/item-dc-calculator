@@ -2,6 +2,11 @@ import { z } from './registry';
 
 // ── Entries ─────────────────────────────────────────────────────────────────
 
+const BuildStatusSchema = z.enum(['in-progress', 'done']).openapi({
+  description: 'Baker-reported progress. Unmarked builds are in progress. Either status permits judging.',
+});
+export type BuildStatus = z.infer<typeof BuildStatusSchema>;
+
 export const EntrySchema = z
   .object({
     id: z.string().openapi({ example: 'entry-1' }),
@@ -12,6 +17,7 @@ export const EntrySchema = z
       example: 'Summer Sunset',
     }),
     description: z.string().optional().openapi({ example: 'Citrus + lavender' }),
+    buildStatus: BuildStatusSchema.optional(),
     slug: z.string().optional().openapi({ example: 'summer-sunset' }),
     sumScore: z.number().optional().openapi({
       description: 'Aggregate: sum of all vote totals for this matchup entry',
@@ -30,8 +36,14 @@ export const EntrySchema = z
   });
 
 export const SetMatchupEntryNameBodySchema = z
-  .object({
-    name: z.string().min(1).max(80).openapi({ example: 'Summer Sunset' }),
-    description: z.string().max(280).optional(),
-  })
-  .openapi('SetMatchupEntryNameBody');
+  .union([
+    z.object({
+      name: z.string().min(1).max(80).openapi({ example: 'Summer Sunset' }),
+      description: z.string().max(280).optional(),
+      buildStatus: BuildStatusSchema.optional(),
+    }).strict(),
+    z.object({ buildStatus: BuildStatusSchema }).strict(),
+  ])
+  .openapi('SetMatchupEntryNameBody', {
+    description: 'Edit an entry or change only the progress of a gingerbread build.',
+  });

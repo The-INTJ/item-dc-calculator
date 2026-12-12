@@ -56,7 +56,7 @@ export function useBallotSubmission({
   const submit = async () => {
     const { config, categoryIds, entries, selfEntryId } = subject;
     if (!contest?.id || !matchup?.id || !userId || !config) {
-      fail('Open a scorecard and join the contest before submitting.');
+      fail('Join the contest and open a ballot before submitting.');
       return;
     }
 
@@ -64,7 +64,7 @@ export function useBallotSubmission({
     // closed — skip the network round-trip entirely.
     if (matchup.phase !== 'shake') {
       setStatus('closed');
-      setMessage(contest.scoringMode === 'simultaneous' ? 'Judging has closed. Close this scorecard to see the results.' : VOTING_CLOSED_MESSAGE);
+      setMessage(contest.scoringMode === 'simultaneous' ? 'Judging has closed. Close this ballot to see the results.' : VOTING_CLOSED_MESSAGE);
       return;
     }
 

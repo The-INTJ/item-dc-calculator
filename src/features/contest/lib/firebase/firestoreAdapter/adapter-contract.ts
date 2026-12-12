@@ -1,5 +1,6 @@
 import type { Contest, ContestConfigItem, Matchup, ScoreEntry } from '../../../contexts/contest/contestTypes';
 import type { BallotInput, MatchupCreateInput, ScoreUpdatePayload, UserProfile } from '../../backend/types';
+import type { SetMatchupEntryNameBody } from '../../schemas';
 
 /**
  * SDK-agnostic adapter interface for contest/config/score operations.
@@ -55,7 +56,7 @@ export interface FirestoreAdapter {
     contestId: string,
     matchupId: string,
     entryId: string,
-    payload: { name: string; description?: string },
+    payload: SetMatchupEntryNameBody,
   ): Promise<Matchup>;
 
   // ---- User profiles ----

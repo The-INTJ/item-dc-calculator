@@ -2,6 +2,28 @@ import { expect, type Page } from '@playwright/test';
 import type { Matchup } from '@/contest/contexts/contest/contestTypes';
 import { categories, type PartyGuest } from './gingerbreadParty';
 
+export async function nameBuild(page: Page, name: string) {
+  await page.getByLabel('Build name').fill(name);
+  await page.getByRole('button', { name: 'Submit', exact: true }).click();
+  await expect(page.getByText('Saved!', { exact: true })).toBeVisible();
+}
+
+export async function score(page: Page, name: string, points: number[], edit = false) {
+  await page.getByRole('button', { name: `${edit ? 'Edit score for' : 'Score'} ${name}`, exact: true }).click();
+  const dialog = page.getByRole('dialog', { name: 'Score this build' });
+  for (const [index, label] of categories.entries()) {
+    const slider = dialog.getByRole('slider', { name: label, exact: true });
+    const value = points[index];
+    await slider.press(value > 5 ? 'End' : 'Home');
+    const steps = value > 5 ? 10 - value : value;
+    for (let n = 0; n < steps; n++) await slider.press(value > 5 ? 'ArrowLeft' : 'ArrowRight');
+    await expect(slider).toHaveValue(String(value));
+  }
+  await dialog.getByRole('button', { name: 'Submit scores' }).click();
+  await expect(dialog).toBeHidden();
+  await expect(page.getByRole('button', { name: `Edit score for ${name}` })).toBeVisible();
+}
+
 /** Fill both scorecards through their labeled sliders, leaving them poised for simultaneous submission. */
 export async function fillBirthdayBallot(guest: PartyGuest, matchup: Matchup, revise = false) {
   const { page } = guest;

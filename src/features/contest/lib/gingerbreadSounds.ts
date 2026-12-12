@@ -4,7 +4,9 @@
 const preferenceKey = 'gingerbread.sound';
 const tunes = {
   welcome: [523, 659, 784],
-  open: [392, 523, 659, 784],
+  open: [392, 523, 659, 784, 1047, 1319],
+  ready: [784, 1047],
+  suspense: [392, 494, 587, 784],
   saved: [659, 988, 1047],
   arrival: [523, 784],
   tally: [880],

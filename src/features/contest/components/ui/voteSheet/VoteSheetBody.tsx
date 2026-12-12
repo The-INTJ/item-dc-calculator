@@ -64,12 +64,13 @@ export function VoteSheetBody({ voting, matchupId, votingClosed, bakery, simulta
 
   return (
     <>
-      {!simultaneous && <VoteEntryChips entries={drinks} activeIndex={activeEntryIndex} onSelect={setActiveEntryIndex} />}
-      <VoteEntryCard entry={activeEntry} isSelfEntry={isSelfEntry} />
+      {!simultaneous && <VoteEntryChips bakery={bakery} entries={drinks} activeIndex={activeEntryIndex} onSelect={setActiveEntryIndex} />}
+      <VoteEntryCard entry={activeEntry} isSelfEntry={isSelfEntry} showBuildStatus={bakery && !!simultaneous} votingClosed={votingClosed} />
 
       {isSelfEntry && (
         <p className="vote-sheet__self-notice">
-          {simultaneous ? 'Submitting your own scorecard records the maximum in each category.'
+          {bakery ? 'Your own build gets full marks when you submit. Perks of the apron.'
+            : simultaneous ? 'Submitting your own scorecard records the maximum in each category.'
             : "You can't score your own entry — it auto-records the maximum."}
         </p>
       )}
@@ -78,7 +79,7 @@ export function VoteSheetBody({ voting, matchupId, votingClosed, bakery, simulta
         <p className="vote-sheet__closed-banner" role="status">
           {status === 'closed' && message
             ? message
-            : simultaneous ? 'Judging has closed. Close this scorecard to see the results.' : 'Voting just closed for this matchup — scores can no longer be submitted.'}
+            : simultaneous ? `Judging has closed. Close this ${bakery ? 'ballot' : 'scorecard'} to see the results.` : 'Voting just closed for this matchup — scores can no longer be submitted.'}
         </p>
       )}
 

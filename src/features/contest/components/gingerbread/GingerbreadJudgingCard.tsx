@@ -4,7 +4,7 @@ import { BakeryStamp } from './BakeryStamp';
 export function GingerbreadJudgingCard({ config, expanded = false }: { config: ContestConfig; expanded?: boolean }) {
   return (
     <details className="bakery-judging-card" open={expanded || undefined}>
-      <summary>Judging card <span>{config.attributes.length} categories</span></summary>
+      <summary>Judging guide <span>{config.attributes.length} categories</span></summary>
       <ul>
         {config.attributes.map((category) => (
           <li key={category.id}>

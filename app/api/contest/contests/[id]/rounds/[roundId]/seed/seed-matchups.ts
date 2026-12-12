@@ -8,17 +8,16 @@ export type SeedSlot = [string, string] | [string];
  * A one-contestant slot is a bye: it is created already `scored` so the
  * bracket can advance past it without anyone voting.
  */
-export function buildSeedInputs(roundId: string, slots: SeedSlot[], houses?: Entry[]): MatchupCreateInput[] {
+export function buildSeedInputs(roundId: string, slots: SeedSlot[], builds?: Entry[]): MatchupCreateInput[] {
   return slots.map((contestantIds, slotIndex) => {
     const input: MatchupCreateInput = { roundId, slotIndex, contestantIds, phase: contestantIds.length === 1 ? 'scored' : 'set' };
-    if (!houses) return input;
+    if (!builds) return input;
 
-    // Each baker brings one house to the party. Only the name and description
-    // travel with it. The next round has fresh entry IDs and fresh ballots.
+    // Keep the same build and progress, with fresh entry IDs and ballots for this round.
     const { id, entries, rest } = prepareNewMatchup(input);
     const nextEntries = entries.map((entry, side) => {
-      const house = houses[slotIndex * 2 + side];
-      return { ...entry, name: house.name, ...(house.description && { description: house.description }) };
+      const { name, description, buildStatus } = builds[slotIndex * 2 + side];
+      return { ...entry, name, ...(description && { description }), ...(buildStatus && { buildStatus }) };
     });
     return { ...rest, id, entries: nextEntries };
   });
