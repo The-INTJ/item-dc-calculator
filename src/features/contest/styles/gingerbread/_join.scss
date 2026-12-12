@@ -1,0 +1,120 @@
+.jury-lobby[data-bakery] {
+  margin: 0 auto;
+  width: min(100%, 39rem);
+  header { background: var(--pine); border-radius: 1rem; overflow: hidden; }
+  header img { display: block; height: auto; width: 100%; }
+  h1 { color: var(--icing); font: 600 clamp(1.6rem, 5vw, 2.35rem)/1.1 var(--bakery-type); margin: 0; padding: 1.2rem; }
+  > div p { margin: 0 0 .9rem; }
+  > a, summary { color: var(--pine); cursor: pointer; font-weight: 650; }
+  summary { padding-block: .75rem; }
+}
+.jury-choices {
+  display: grid;
+  gap: .85rem;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  a {
+    align-items: center;
+    background: var(--icing);
+    border: 1px solid var(--biscuit);
+    border-radius: .8rem;
+    color: var(--text-muted);
+    display: flex;
+    font-size: .95rem;
+    gap: .85rem;
+    min-height: 4rem;
+    overflow-wrap: anywhere;
+    padding: 1rem;
+    text-decoration: none;
+    &:hover, &:focus-visible { border-color: var(--jam); }
+  }
+  strong { color: var(--pine); display: block; font: 600 1.35rem/1.1 var(--bakery-type); margin-bottom: .35rem; }
+  small { color: var(--jam); display: block; font-size: .9rem; margin-top: .3rem; }
+  .material-symbol { color: var(--pine); margin-left: auto; }
+}
+body:has(.jury-invite[open]) { overflow: hidden; }
+dialog.jury-invite {
+  --unit: min(1vw, 1.78dvh);
+  background: radial-gradient(ellipse at 33% 0%, #295d48, #0d3129 85%);
+  border: 0;
+  color: var(--icing);
+  height: 100dvh;
+  inset: 0;
+  margin: 0;
+  max-height: none;
+  max-width: none;
+  padding: 0;
+  position: fixed;
+  width: 100%;
+  &::backdrop { background: #123f32; }
+  &::before, &::after {
+    background: repeating-linear-gradient(120deg, #ae3443 0 1.15em, #fff3d8 1.16em 2.3em);
+    content: '';
+    height: max(6px, .58vw);
+    inset-inline: 0;
+    position: absolute;
+    top: 0;
+  }
+  &::after { bottom: 0; top: auto; }
+}
+.jury-invite__poster {
+  align-items: center;
+  display: flex;
+  gap: 6em;
+  font: 500 var(--unit)/1.2 system-ui, sans-serif;
+  justify-content: center;
+  min-height: 100%;
+  padding: 4em;
+  text-align: center;
+}
+.jury-invite__copy {
+  width: 44em;
+  .jury-invite__kicker {
+    align-items: center; color: #ffda96; display: flex; font-size: 1.46em; font-weight: 750;
+    gap: .7em; justify-content: center; letter-spacing: .17em; text-transform: uppercase;
+    .bakery-stamp { height: 2em; width: 2em; }
+  }
+  h2 { color: var(--icing); font: 600 7.1em/1.13 var(--bakery-type); letter-spacing: -.05em; margin: .15em 0; }
+  .jury-invite__tagline { font-size: 1.85em; }
+  img {
+    border: .35em solid #ffedc9;
+    border-radius: 50% 50% 8% 8% / 26% 26% 12% 12%;
+    display: block;
+    height: auto;
+    margin-top: 3em;
+    width: 100%;
+  }
+}
+.jury-invite__frame {
+  background: var(--icing);
+  border: .3em solid #f1c688;
+  border-radius: 2.3em;
+  box-shadow: 0 .54em 0 #ae663e, 0 1.4em 2em #05100e40;
+  outline: .13em dashed #ba7044;
+  outline-offset: -.94em;
+  padding: 1.7em;
+  position: relative;
+  width: 39em;
+  .bakery-stamp { height: 5.2em; position: absolute; width: 5.2em; }
+  [data-shape='cookie'] { left: -2.5em; top: -2.6em; transform: rotate(-20deg); }
+  [data-shape='cane'] { right: -2.3em; top: -2.55em; transform: rotate(8deg); }
+  [data-shape='star'] { bottom: -1.8em; right: -1.8em; transform: rotate(14deg); }
+  [data-shape='candy'] { bottom: -1.6em; left: -1.6em; }
+}
+.jury-invite__code img { border-radius: .96em; display: block; height: auto; width: 100%; }
+.jury-invite__label { color: var(--jam); font: 600 3.3em/1.2 var(--bakery-type); margin-top: .23em; }
+.jury-invite__close {
+  align-items: center; background: #12372e; border: 1px solid #f1e0c2a1; border-radius: 50%; color: var(--icing);
+  cursor: pointer; display: flex; height: 44px; justify-content: center; left: 1rem; position: absolute; top: 1.25rem; width: 44px;
+  &:hover { background: var(--icing); color: var(--pine); }
+}
+@media (max-aspect-ratio: 6/5) {
+  dialog.jury-invite { --unit: min(1.78vw, .98dvh); }
+  .jury-invite__poster { flex-direction: column; gap: 4.5em; padding: max(4.5em, 4.4rem) 1em 4em; }
+  .jury-invite__copy { width: 44em; }
+  .jury-invite__copy img { margin-top: 1.8em; }
+  .jury-invite__frame { width: 43em; }
+  .jury-invite__copy .jury-invite__kicker { font-size: 1.85em; }
+  .jury-invite__copy .jury-invite__tagline { font-size: 2.12em; }
+}

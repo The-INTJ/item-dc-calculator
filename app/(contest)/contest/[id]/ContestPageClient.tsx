@@ -54,11 +54,8 @@ export default function ContestPageClient({ contestId, initialContest }: Contest
   const entryLabel = getEntryLabel(contest.config);
   const showContestantButton = userId && !final && contestRole !== 'contestant' && (!simultaneous || contest.judgingPhase !== 'closed');
 
-  const { entries: myMatchupEntries, pendingEntryCount } = useMyMatchupEntries(
-    contest,
-    matchups,
-    userId,
-  );
+  const mine = useMyMatchupEntries(contest, matchups, userId);
+  const editor = <MyMatchupEntriesSection contest={contest} entryLabel={entryLabel} {...mine} />;
 
   const selectedMatchup = selectedMatchupId
     ? matchups.find((m) => m.id === selectedMatchupId) ?? null
@@ -70,6 +67,7 @@ export default function ContestPageClient({ contestId, initialContest }: Contest
       {(birthday || simultaneous) && !session && !authLoading && <PartyGuestForm birthday={birthday} results={Boolean(final) || contest.judgingPhase === 'closed'} />}
 
       {final && userId && <GingerbreadAwards key={contest.id} contest={contest} final={final} />}
+      {birthday && !final && editor}
       {!final && simultaneous && userId && <JudgingTable contest={contest} cards={matchups} ballots={ballots} onScore={setSelectedMatchupId} />}
       {!final && !simultaneous && (!birthday || userId) && <ContestRoundNavigator
         rounds={rounds}
@@ -97,12 +95,7 @@ export default function ContestPageClient({ contestId, initialContest }: Contest
         </section>
       )}
 
-      <MyMatchupEntriesSection
-        contest={contest}
-        entries={myMatchupEntries}
-        pendingEntryCount={pendingEntryCount}
-        entryLabel={entryLabel}
-      />
+      {!birthday && editor}
 
       {!final && <ContestantRoster contest={contest} contestantLabel={contestantLabel} />}
       {contest.config?.theme === 'gingerbread' && <GingerbreadJudgingCard config={contest.config} />}

@@ -2,7 +2,9 @@
 
 import { useEffect, useState } from 'react';
 import { playCue, unlockSound } from '../../lib/gingerbreadSounds';
-import type { GingerbreadAwards } from '../../lib/presentation/gingerbreadAwards';
+import { podiumLabels, type GingerbreadAwards } from '../../lib/presentation/gingerbreadAwards';
+import { AwardSpotlight } from './AwardSpotlight';
+import { CandyBurst } from './CandyShower';
 import { formatAverage } from '../../lib/presentation/judgingTable';
 import { MaterialSymbol } from '../ui/MaterialSymbol';
 import { BakeryStamp } from './BakeryStamp';
@@ -34,7 +36,7 @@ function Podium({ podium, shown }: Pick<GingerbreadAwards, 'podium'> & { shown: 
           <li key={build.id} data-place={index + 1}>
             {index >= podium.length - shown && <div className="bakery-awards__prize">
               <h3><MaterialSymbol name={index ? 'military_tech' : 'emoji_events'} />
-                {['Overall champion', 'Second place', 'Third place'][index]}</h3>
+                {podiumLabels[index]}</h3>
               <strong>{build.name}</strong><p>by {build.baker}</p>
               {build.votes > 0 && <span>{formatAverage(build.overall)} avg</span>}
             </div>}
@@ -45,23 +47,33 @@ function Podium({ podium, shown }: Pick<GingerbreadAwards, 'podium'> & { shown: 
   );
 }
 
-export function AwardReveal({ awards, display }: { awards: GingerbreadAwards; display: boolean }) {
+interface RevealProps {
+  awards: GingerbreadAwards;
+  display: boolean;
+  step?: number;
+}
+
+export function AwardReveal({ awards, display, step }: RevealProps) {
   const { categories, podium } = awards;
   const total = categories.length + podium.length;
-  const [beat, setBeat] = useState(1);
+  const [automaticBeat, setBeat] = useState(1);
+  const prompted = step !== undefined;
+  const beat = prompted ? Math.floor(step / 2) : automaticBeat;
   const [paused, setPaused] = useState(false);
   const complete = beat >= total;
   const shown = beat - categories.length;
 
   useEffect(() => {
-    if (paused || complete) return;
+    if (prompted || paused || complete) return;
     const timer = window.setTimeout(() => setBeat((current) => current + 1), shown < 0 ? 1800 : 2200);
     return () => window.clearTimeout(timer);
-  }, [beat, complete, paused, shown]);
+  }, [beat, complete, paused, shown, prompted]);
 
   useEffect(() => {
-    if (display && total) playCue(beat === total ? 'champion' : shown > 0 ? 'podium' : 'award');
-  }, [display, beat, total, shown]);
+    if (!display || !total || step === 0) return;
+    if (prompted && step > total * 2) return;
+    playCue(step && step % 2 ? 'suspense' : complete ? 'champion' : shown > 0 ? 'podium' : 'award');
+  }, [display, beat, total, shown, complete, step, prompted]);
 
   function control() {
     unlockSound();
@@ -70,13 +82,15 @@ export function AwardReveal({ awards, display }: { awards: GingerbreadAwards; di
   }
 
   if (!total) return <p role="status">No scores were submitted.</p>;
+  if (prompted && step <= total * 2) return <AwardSpotlight awards={awards} step={step} display={display} />;
   return (
-    <div className="bakery-awards__reveal">
+    <div className="bakery-awards__reveal" data-crowned={complete || undefined}>
+      {display && !prompted && <CandyBurst key={beat} grand={complete} />}
       <div aria-live="polite" aria-relevant="additions">
         {categories.length > 0 && <CategoryWinners categories={categories} beat={beat} />}
         {shown > 0 && <Podium podium={podium} shown={shown} />}
       </div>
-      {display && <button type="button" className="bakery-awards__control" onClick={control}>
+      {display && !prompted && <button type="button" className="bakery-awards__control" onClick={control}>
         <MaterialSymbol name={complete ? 'replay' : paused ? 'play_arrow' : 'pause'} />
         {complete ? 'Replay awards' : paused ? 'Resume reveal' : 'Pause reveal'}
       </button>}

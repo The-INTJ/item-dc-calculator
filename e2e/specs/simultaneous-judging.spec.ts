@@ -33,7 +33,7 @@ for (const [people, bakers] of [[8, 4], [9, 9], [10, 10]]) {
     await tv.goto(`${party.href}/display`);
     await tv.getByLabel('Name for this screen').fill('Party TV');
     await tv.getByRole('button', { name: 'Start display' }).click();
-    await expect(tv.getByText('Waiting for the first entry to join the table.')).toBeVisible();
+    await expect(tv.getByText('No builds yet. Someone pass the icing.')).toBeVisible();
     const guests = await joinGuests(browser, party, people, bakers);
     const entries = guests.slice(0, bakers);
     try {
@@ -54,7 +54,8 @@ for (const [people, bakers] of [[8, 4], [9, 9], [10, 10]]) {
         }));
       }
       await expect(last.page.getByText(`${bakers} of ${bakers} scored`)).toBeVisible();
-      await expect(tv.getByText(new RegExp(`\\b${people * bakers} scorecards saved`))).toBeVisible();
+      await expect(tv.getByRole('progressbar', { name: 'Sugar ballots received' }))
+        .toHaveAttribute('aria-valuetext', `${people * bakers} of ${people * bakers}`);
       await expect(tv.getByText(/\bavg\b/)).toHaveCount(0);
       await last.page.reload();
       await submitHouse(last, entries[2], true, true);

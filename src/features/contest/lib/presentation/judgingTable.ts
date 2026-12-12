@@ -26,6 +26,10 @@ export function buildJudgingTable(contest: Contest, cards: Matchup[]) {
   });
   // The contest and its scorecards arrive on separate realtime listeners.
   const final = contest.judgingPhase === 'closed' && rows.every((row) => row.card?.phase === 'scored');
+  // A stable count sort preserves signup order for ties. Never use points as a tiebreak here.
+  if (contest.config?.theme === 'gingerbread' && contest.judgingPhase === 'open') {
+    rows.sort((a, b) => b.votes - a.votes);
+  }
   if (final) {
     rows.sort((a, b) => (b.average ?? -Infinity) - (a.average ?? -Infinity));
     let previous: JudgingTableRow | undefined;
@@ -36,6 +40,15 @@ export function buildJudgingTable(contest: Contest, cards: Matchup[]) {
     });
   }
   return { rows, final, ballots: rows.reduce((sum, row) => sum + row.votes, 0) };
+}
+
+/** Bakers are also judges. A voter who enters later keeps their existing voter ID. */
+export function judgingProgress(contest: Contest, rows: JudgingTableRow[]) {
+  const voters = new Set(contest.voters.map((voter) => voter.id));
+  // Vote counts can arrive ahead of the participant stream.
+  const judges = Math.max(voters.size, ...rows.map((row) => row.votes));
+  const done = rows.filter((row) => row.card?.entries[0].buildStatus === 'done').length;
+  return { judges, expected: judges * rows.length, done };
 }
 
 export function formatAverage(average: number) {

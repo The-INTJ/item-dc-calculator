@@ -15,6 +15,7 @@ import { contestApi } from '../../lib/api/contestApi';
 import { setLastAdminContest } from '../../lib/hooks/useLastAdminContest';
 import type { ScoringMode } from '../../contexts/contest/contestTypes';
 import { ScoringModeField } from './ScoringModeField';
+import { PromptedAdvanceField } from './PromptedAdvanceField';
 
 interface ContestSetupFormProps {
   onSuccess?: () => void;
@@ -27,6 +28,7 @@ async function createContestFromDraft(
   name: string,
   slug: string,
   scoringMode: ScoringMode,
+  promptedAdvance: boolean,
   draft: ReturnType<typeof useContestConfigDraft>,
 ) {
   const config = draft.buildConfig();
@@ -41,6 +43,7 @@ async function createContestFromDraft(
     name: name.trim(),
     slug: slug.trim(),
     scoringMode,
+    ...(config.theme === 'gingerbread' && promptedAdvance && { promptedAdvance }),
     config,
   });
 
@@ -57,6 +60,7 @@ export function ContestSetupForm({ onSuccess }: ContestSetupFormProps) {
   const identity = useContestIdentity();
   const draft = useContestConfigDraft();
   const [scoringMode, setScoringMode] = useState<ScoringMode>('bracketed');
+  const [promptedAdvance, setPromptedAdvance] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -77,7 +81,7 @@ export function ContestSetupForm({ onSuccess }: ContestSetupFormProps) {
     setError(null);
 
     try {
-      const created = await createContestFromDraft(identity.name, identity.slug, scoringMode, draft);
+      const created = await createContestFromDraft(identity.name, identity.slug, scoringMode, promptedAdvance, draft);
       upsertContest(created);
       setLastAdminContest({ id: created.id, name: created.name });
       onSuccess?.();
@@ -119,21 +123,24 @@ export function ContestSetupForm({ onSuccess }: ContestSetupFormProps) {
         disabled={isSubmitting}
       />
 
+      {draft.buildConfig()?.theme === 'gingerbread' &&
+        <PromptedAdvanceField checked={promptedAdvance} disabled={isSubmitting} onChange={setPromptedAdvance} />}
       {error ? <p className="admin-phase-controls__message--error">{error}</p> : null}
 
-      <div className="admin-contest-setup-form__actions">
-        <button
-          type="button"
-          className="button-secondary"
-          onClick={() => router.push('/admin')}
-          disabled={isSubmitting}
-        >
-          Cancel
-        </button>
-        <button type="submit" className="button-primary" disabled={isSubmitting}>
-          {isSubmitting ? 'Creating...' : 'Create Contest'}
-        </button>
-      </div>
+      <SetupActions busy={isSubmitting} onCancel={() => router.push('/admin')} />
     </form>
+  );
+}
+
+function SetupActions({ busy, onCancel }: { busy: boolean; onCancel: () => void }) {
+  return (
+    <div className="admin-contest-setup-form__actions">
+      <button type="button" className="button-secondary" onClick={onCancel} disabled={busy}>
+        Cancel
+      </button>
+      <button type="submit" className="button-primary" disabled={busy}>
+        {busy ? 'Creating...' : 'Create Contest'}
+      </button>
+    </div>
   );
 }

@@ -27,7 +27,7 @@ test('a phone guest joins by slug, scores with the keyboard, and returns from th
   await page.getByLabel('Your name').fill('Birthday guest');
   await page.getByRole('button', { name: 'Join party' }).click();
   await expect(page.getByRole('button', { name: /^Vote matchup/ })).toBeVisible();
-  await page.getByText('Judging card', { exact: false }).click();
+  await page.getByText('Judging guide', { exact: false }).click();
   for (const category of categories) await expect(page.getByText(category, { exact: true })).toBeVisible();
   await expectFits(page);
 
@@ -67,7 +67,8 @@ test('a phone guest joins by slug, scores with the keyboard, and returns from th
 
   await page.getByRole('link', { name: 'Display mode' }).click();
   await expect(page).toHaveURL(new RegExp(`/contest/${contestId}/display$`));
-  await expect(page.getByText(/At the judging table/)).toBeVisible();
+  await expect(page.getByText(/Judgement time/)).toBeVisible();
+  await expect(page.locator('.sugar-snow')).toBeHidden();
   await expect(page.locator('.contest-display__icon-rain')).toBeHidden();
   await expectFits(page);
   await page.getByRole('link', { name: /On Air/ }).click();

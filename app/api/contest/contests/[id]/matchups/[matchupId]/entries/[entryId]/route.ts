@@ -2,6 +2,7 @@ import { fromProviderResult, jsonError, parseBody } from '../../../../../../_lib
 import { getContestByParam } from '@/contest/lib/backend/serverProvider';
 import { requireAuth } from '../../../../../../_lib/requireAuth';
 import { SetMatchupEntryNameBodySchema } from '@/contest/lib/schemas';
+import { getRoundById } from '@/contest/lib/domain/contestGetters';
 
 interface RouteParams {
   params: Promise<{ id: string; matchupId: string; entryId: string }>;
@@ -10,9 +11,8 @@ interface RouteParams {
 /**
  * PUT /api/contest/contests/{id}/matchups/{matchupId}/entries/{entryId}
  *
- * Sets the name (and optionally description) for a contestant's per-matchup
- * entry. Allowed if the caller is admin OR is the contestant who owns the
- * entry (matched via Contestant.userId).
+ * Updates a contestant's entry details or build progress. Only the owning
+ * contestant or an admin can edit the entry.
  */
 export async function PUT(request: Request, { params }: RouteParams) {
   const auth = await requireAuth(request);
@@ -47,12 +47,17 @@ export async function PUT(request: Request, { params }: RouteParams) {
   const isOwner = owningContestant?.userId === auth.user.uid;
 
   if (!isAdmin && !isOwner) {
-    return jsonError('Only the contestant or an admin can rename this entry', 403);
+    return jsonError('Only the contestant or an admin can edit this entry', 403);
   }
 
-  const result = await provider.matchups.setEntryName(contest.id, matchupId, entryId, {
-    name: body.data.name,
-    ...(body.data.description !== undefined ? { description: body.data.description } : {}),
-  });
+  if (body.data.buildStatus !== undefined) {
+    if (contest.config?.theme !== 'gingerbread') return jsonError('Only gingerbread builds have a build status.');
+    const round = getRoundById(contest, matchup.roundId);
+    if (matchup.phase === 'scored' || contest.judgingPhase === 'closed' || round?.adminOverride === 'closed') {
+      return jsonError('Judging is closed.', 409);
+    }
+  }
+
+  const result = await provider.matchups.setEntryName(contest.id, matchupId, entryId, body.data);
   return fromProviderResult(result, { failureStatus: 400 });
 }

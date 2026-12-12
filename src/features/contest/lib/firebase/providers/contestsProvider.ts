@@ -6,6 +6,7 @@
 
 import type { ContestsProvider, Contest, ProviderResult } from '../../backend/types';
 import { generateId, withDb } from '../../backend/providerUtils';
+import { withAwardProgress } from '../../domain/awardProgress';
 import type { FirestoreAdapter } from '../firestoreAdapter';
 
 /**
@@ -37,6 +38,7 @@ export function createFirebaseContestsProvider(adapter: FirestoreAdapter): Conte
           slug: input.slug,
           scoringMode: input.scoringMode ?? 'bracketed',
           ...(input.scoringMode === 'simultaneous' && { judgingPhase: 'setup' }),
+          ...(input.promptedAdvance && input.config?.theme === 'gingerbread' && { promptedAdvance: true, awardStep: 0 }),
           ...(input.config && { config: input.config }),
           contestants: [],
           voters: [],
@@ -52,8 +54,9 @@ export function createFirebaseContestsProvider(adapter: FirestoreAdapter): Conte
         // Carry the setup rubric into the first round or the open judging table.
         const starting = updates.judgingPhase === 'open' || updates.rounds?.length;
         const inSetup = !contest.rounds?.length && (contest.judgingPhase ?? 'setup') === 'setup';
+        const patch = withAwardProgress(contest, updates);
         const changes = starting && inSetup && contest.config?.theme === 'gingerbread'
-          ? { config: contest.config, ...updates } : updates;
+          ? { config: contest.config, ...patch } : patch;
         return { updates: changes, value: { ...contest, ...changes } };
       }));
     },

@@ -27,6 +27,7 @@ export function VoteModal({ open, onClose, onSubmitted, contest, matchup, savedS
   const { status, isMatchupOpen } = voting;
   const isBakery = contest.config?.theme === 'gingerbread';
   const simultaneous = contest.scoringMode === 'simultaneous';
+  const ballotLabel = isBakery ? 'Sugar ballot' : 'Judging table';
 
   // The matchup closed while the modal was open (live phase flip via the
   // realtime subscription), or a submit raced the close and was rejected.
@@ -61,7 +62,7 @@ export function VoteModal({ open, onClose, onSubmitted, contest, matchup, savedS
       <div className="vote-sheet__grabber" aria-hidden="true" />
       <header className="vote-sheet__header">
         <div>
-          <p className="eyebrow vote-sheet__eyebrow">{simultaneous ? 'Judging table' : `${roundName} / Live`}</p>
+          <p className="eyebrow vote-sheet__eyebrow">{simultaneous ? ballotLabel : `${roundName} / Live`}</p>
           <h2 id="vote-sheet-title">{simultaneous ? `Score this ${getEntryLabel(contest.config).toLowerCase()}`
             : isBakery ? `Score ${getEntryLabelPlural(contest.config).toLowerCase()}` : 'Score entries'}</h2>
         </div>

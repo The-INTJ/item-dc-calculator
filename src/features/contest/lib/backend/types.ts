@@ -8,6 +8,7 @@
 
 import type { Contest, Contestant, Entry, Voter, ScoreEntry, ScoreBreakdown, ContestConfigItem, Matchup } from '../../contexts/contest/contestTypes';
 import type { UserProfile } from '../../contexts/auth/types';
+import type { SetMatchupEntryNameBody } from '../schemas';
 
 // Re-export core types for convenience
 export type { Contest, Contestant, Entry, Voter, ScoreEntry, ScoreBreakdown, ContestConfigItem, Matchup, UserProfile };
@@ -183,12 +184,12 @@ export interface MatchupsProvider {
   delete(contestId: string, matchupId: string): Promise<ProviderResult<void>>;
   /** Create multiple matchups in one batch (used when seeding a round). */
   batchCreate(contestId: string, matchups: MatchupCreateInput[]): Promise<ProviderResult<Matchup[]>>;
-  /** Update one inline entry's name/description on a matchup. */
+  /** Update one inline entry's name, description or build progress. */
   setEntryName(
     contestId: string,
     matchupId: string,
     entryId: string,
-    payload: { name: string; description?: string },
+    payload: SetMatchupEntryNameBody,
   ): Promise<ProviderResult<Matchup>>;
 }
 

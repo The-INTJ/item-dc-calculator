@@ -4,7 +4,9 @@ import { getEntryLabelPlural } from '../../lib/domain/contestLabels';
 import { judgingLabels } from '../../lib/domain/simultaneousJudging';
 import { buildJudgingTable, formatAverage } from '../../lib/presentation/judgingTable';
 import { BakeryStamp } from '../gingerbread/BakeryStamp';
-import { DisplaySounds } from '../gingerbread/DisplaySounds';
+import { BakeryBoard } from '../gingerbread/BakeryBoard';
+import { CandyBurst, CandyShower } from '../gingerbread/CandyShower';
+import { DisplayControls } from '../gingerbread/DisplayControls';
 import { MaterialSymbol } from '../ui/MaterialSymbol';
 
 export function JudgingDisplay({ contest, cards }: { contest: Contest; cards: Matchup[] }) {
@@ -12,26 +14,30 @@ export function JudgingDisplay({ contest, cards }: { contest: Contest; cards: Ma
   const phase = contest.judgingPhase ?? 'setup';
   const bakery = contest.config?.theme === 'gingerbread';
   const plural = getEntryLabelPlural(contest.config);
-  const heading = final ? 'Final standings' : phase === 'closed' ? 'Gathering the results…'
-    : bakery ? 'At the judging table' : 'Judging table';
+  const heading = final ? 'Final standings' : phase === 'closed' ? 'Gathering the results…' : 'Judging table';
   const winners = rows.filter((row) => row.rank === 1);
   const winnerLabel = winners.length > 2 ? `Shared first place · ${winners.length} ${plural.toLowerCase()}`
     : `${winners.length === 2 ? 'Joint winners' : 'Winner'} · ${winners.map((r) => r.title).join(' & ')}`;
   return (
-    <div className="judging-display" data-bakery={bakery || undefined}>
+    <div className="judging-display" data-bakery={bakery || undefined} data-phase={phase}>
+      {bakery && phase === 'open' && <><CandyShower /><CandyBurst grand /></>}
       <header className="judging-display__mast">
         <div><p className="judging-display__phase">{bakery ? <BakeryStamp shape="birthday" /> : <MaterialSymbol name="sensors" />}
           {judgingLabels[phase]}</p>
           <h1>{contest.name}</h1>
-          <p>{phase === 'setup' ? `Meet the ${plural.toLowerCase()} as they arrive.` : phase === 'open'
+          <p key={phase}>{bakery && phase === 'setup' ? "All your friend's houses (or the lack thereof) are here!"
+            : bakery && phase === 'open' ? <>Judging is open! <s>Harshly</s> rate your friends!</>
+            : phase === 'setup' ? `Meet the ${plural.toLowerCase()} as they arrive.` : phase === 'open'
             ? 'Choose any scorecard on your phone. Every entry is open.' : 'Judging is complete.'}</p>
         </div>
-        {bakery && <DisplaySounds contest={contest} cards={cards} />}
+        {bakery && <DisplayControls contest={contest} cards={cards} />}
         <Link href={`/contest/${encodeURIComponent(contest.id)}`} className="judging-display__join">
-          <MaterialSymbol name="smartphone" /> {phase === 'closed' ? 'Open contest' : 'Open scorecards'}
+          <MaterialSymbol name="smartphone" /> {phase === 'closed' ? 'Open contest' : bakery ? phase === 'setup' ? 'Join the party' : 'Open sugar ballots' : 'Open scorecards'}
         </Link>
       </header>
-      <section className="judging-display__board" aria-labelledby="table-display-title">
+      {bakery ? phase === 'closed' ? <p role="status">Gathering the awards…</p>
+        : <BakeryBoard contest={contest} rows={rows} ballots={ballots} />
+        : <section className="judging-display__board" aria-labelledby="table-display-title">
         <header><h2 id="table-display-title">{heading}</h2>
           <span>{rows.length} {rows.length === 1 ? (contest.config?.entryLabel || 'Entry') : plural} · {ballots} {ballots === 1 ? 'scorecard' : 'scorecards'} saved</span>
         </header>
@@ -42,7 +48,7 @@ export function JudgingDisplay({ contest, cards }: { contest: Contest; cards: Ma
         <ul className="judging-display__grid">{rows.map(({ contestantId, title, creator, votes, average, rank }) => (
           <li key={contestantId} data-winner={rank === 1 || undefined}>
             <div className="judging-display__mark">{final && rank ? <strong>#{rank}</strong>
-              : bakery ? <BakeryStamp shape="construction" /> : <MaterialSymbol name="ballot" />}</div>
+              : <MaterialSymbol name="ballot" />}</div>
             <div><h3>{title}</h3><p>by {creator}</p></div>
             <div className="judging-display__tally" key={votes}>
               {final ? <strong>{average === null ? 'Unscored' : `${formatAverage(average)} avg`}</strong>
@@ -50,7 +56,7 @@ export function JudgingDisplay({ contest, cards }: { contest: Contest; cards: Ma
             </div>
           </li>
         ))}</ul>
-      </section>
+      </section>}
     </div>
   );
 }

@@ -2,6 +2,25 @@ import type { ReactNode } from 'react';
 
 // Small two-color cutter shapes. The surrounding label supplies the accessible name.
 const cutters: Record<string, ReactNode> = {
+  cookie: <>
+    <path fill="#c57b44" d="M12 13a6 6 0 1 1 8 0l6-1a3 3 0 0 1 1 6l-5 1 3 6a3.3 3.3 0 0 1-6 3l-3-5-3 5a3.3 3.3 0 0 1-6-3l3-6-5-1a3 3 0 0 1 1-6z" />
+    <path d="M14 7h.1M18 7h.1M14 10q2 2 4 0m-2 8v.1m0 2.5v.1" />
+    <path fill="#a73644" strokeWidth="1" d="m12 13 4 1.5 4-1.5v4l-4-1.5-4 1.5z" />
+  </>,
+  star: <path fill="#ebaa48" d="m16 2 4.2 9 9.8 1.3-7.2 6.9 1.9 10L16 24l-8.7 5 1.9-9.8L2 12.3 11.8 11z" />,
+  crown: <>
+    <path fill="#f5b73e" d="m4 9 7 6 5-10 5 10 7-6-3 17H7z" />
+    <path d="M7 22h18" />
+    <circle fill="#af3145" cx="16" cy="17" r="2.3" />
+  </>,
+  cane: <>
+    <path strokeWidth="7" d="m9 28 8-20a5.5 5.5 0 1 1 10 4" />
+    <path strokeWidth="4.7" strokeDasharray="3 4" strokeLinecap="butt" stroke="#bd3f4c" d="m9 29 8-21a5.5 5.5 0 1 1 10 4" />
+  </>,
+  flake: <>
+    {[0, 60, 120].map((angle) => <path key={angle} transform={`rotate(${angle} 16 16)`}
+      d="M16 2v28M12 5l4 4 4-4m-8 22 4-4 4 4" />)}
+  </>,
   construction: <>
     <path fill="#ba7145" d="M5 13 16 4l11 9v14H5z" />
     <path d="m3 14 13-11 13 11M8 13l2 2 3-2 3 2 3-2 3 2 2-2m-11 14v-7a3 3 0 0 1 6 0v7" />

@@ -449,6 +449,14 @@
             "type": "string",
             "example": "Citrus + lavender"
           },
+          "buildStatus": {
+            "type": "string",
+            "enum": [
+              "in-progress",
+              "done"
+            ],
+            "description": "Baker-reported progress. Unmarked builds are in progress. Either status permits judging."
+          },
           "slug": {
             "type": "string",
             "example": "summer-sunset"
@@ -480,22 +488,53 @@
         "description": "A per-matchup entry submitted by a contestant for one specific game."
       },
       "SetMatchupEntryNameBody": {
-        "type": "object",
-        "properties": {
-          "name": {
-            "type": "string",
-            "minLength": 1,
-            "maxLength": 80,
-            "example": "Summer Sunset"
+        "anyOf": [
+          {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 80,
+                "example": "Summer Sunset"
+              },
+              "description": {
+                "type": "string",
+                "maxLength": 280
+              },
+              "buildStatus": {
+                "type": "string",
+                "enum": [
+                  "in-progress",
+                  "done"
+                ],
+                "description": "Baker-reported progress. Unmarked builds are in progress. Either status permits judging."
+              }
+            },
+            "required": [
+              "name"
+            ],
+            "additionalProperties": false
           },
-          "description": {
-            "type": "string",
-            "maxLength": 280
+          {
+            "type": "object",
+            "properties": {
+              "buildStatus": {
+                "type": "string",
+                "enum": [
+                  "in-progress",
+                  "done"
+                ],
+                "description": "Baker-reported progress. Unmarked builds are in progress. Either status permits judging."
+              }
+            },
+            "required": [
+              "buildStatus"
+            ],
+            "additionalProperties": false
           }
-        },
-        "required": [
-          "name"
-        ]
+        ],
+        "description": "Edit an entry or change only the progress of a gingerbread build."
       },
       "ContestRound": {
         "type": "object",
@@ -751,6 +790,15 @@
             ],
             "description": "Simultaneous contests start in setup. Opening or closing changes every scorecard atomically."
           },
+          "promptedAdvance": {
+            "type": "boolean",
+            "description": "Let the host advance Gingerbread awards on all screens. Defaults to automatic."
+          },
+          "awardStep": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Number of award prompts shown. Send the next step to advance, or zero to restart."
+          },
           "config": {
             "$ref": "#/components/schemas/ContestConfig"
           },
@@ -812,6 +860,10 @@
             ],
             "description": "Select at setup. Omitted on legacy bracketed contests."
           },
+          "promptedAdvance": {
+            "type": "boolean",
+            "description": "Let the host advance Gingerbread awards on all screens. Defaults to automatic."
+          },
           "config": {
             "$ref": "#/components/schemas/ContestConfig"
           },
@@ -870,6 +922,15 @@
               "closed"
             ],
             "description": "Simultaneous contests start in setup. Opening or closing changes every scorecard atomically."
+          },
+          "promptedAdvance": {
+            "type": "boolean",
+            "description": "Let the host advance Gingerbread awards on all screens. Defaults to automatic."
+          },
+          "awardStep": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Number of award prompts shown. Send the next step to advance, or zero to restart."
           },
           "config": {
             "$ref": "#/components/schemas/ContestConfig"

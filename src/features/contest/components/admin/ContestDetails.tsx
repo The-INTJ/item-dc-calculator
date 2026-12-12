@@ -95,7 +95,7 @@ export function ContestDetails({ contest, onContestUpdated }: ContestDetailsProp
         </div>
       ) : null}
 
-      <AdminJudgingControls contest={contest} onUpdate={onContestUpdated} />
+      <AdminJudgingControls contest={contest} matchups={matchups} onUpdate={onContestUpdated} />
       {!hasScores && (!simultaneous || (contest.judgingPhase ?? 'setup') === 'setup') && (
         <details className="admin-config-disclosure">
           <summary className="admin-config-disclosure__summary">Scoring setup</summary>

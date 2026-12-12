@@ -23,10 +23,11 @@ export function MyMatchupEntriesSection({
 }: MyMatchupEntriesSectionProps) {
   const lower = entryLabel.toLowerCase();
   const simultaneous = contest.scoringMode === 'simultaneous';
+  const bakery = contest.config?.theme === 'gingerbread';
 
   return (
     <>
-      {pendingEntryCount > 0 && (
+      {pendingEntryCount > 0 && !bakery && (
         <aside className="matchup-entry-banner" role="status">
           <strong>
             {pendingEntryCount === 1
@@ -38,8 +39,8 @@ export function MyMatchupEntriesSection({
       )}
 
       {entries.length > 0 && (
-        <section className="matchup-entry-section" aria-label={simultaneous ? `Your ${lower}` : 'Your matchup entries'}>
-          <h2>{simultaneous ? 'Your' : 'Your matchup'} {entries.length === 1 ? lower : `${lower}s`}</h2>
+        <section className="matchup-entry-section" aria-label={simultaneous || bakery ? `Your ${lower}` : 'Your matchup entries'}>
+          <h2>{simultaneous || bakery ? 'Your' : 'Your matchup'} {entries.length === 1 ? lower : `${lower}s`}</h2>
           <div className="matchup-entry-section__list">
             {entries.map(({ matchup, entry }) => (
               <MatchupEntryNameForm

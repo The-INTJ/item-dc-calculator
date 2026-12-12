@@ -1,6 +1,8 @@
 /**
  * Core contest domain types.
  */
+import type { BuildStatus, SetMatchupEntryNameBody } from '../../lib/schemas';
+export type { BuildStatus };
 
 /**
  * Matchup lifecycle phase.
@@ -100,6 +102,8 @@ export interface Entry {
   /** Per-game name (e.g. drink name); empty until contestant submits. */
   name: string;
   description?: string;
+  /** An unmarked gingerbread build is in progress. This never gates voting. */
+  buildStatus?: BuildStatus;
   slug?: string;
   /** Aggregate: sum of per-user average scores for this matchup entry */
   sumScore?: number;
@@ -174,6 +178,10 @@ export interface Contest {
   scoringMode?: ScoringMode;
   /** Controls all scorecards together in simultaneous contests. */
   judgingPhase?: JudgingPhase;
+  /** Let the host call each Gingerbread award and reveal its winner separately. */
+  promptedAdvance?: boolean;
+  /** Number of prompts shown, starting at zero while the audience gathers. */
+  awardStep?: number;
   /** Configuration defining contest type and scoring attributes */
   config?: ContestConfig;
   location?: string;
@@ -231,12 +239,12 @@ export interface ContestActions {
     matchupId: string,
     updates: Partial<Matchup>,
   ) => Promise<Matchup | null>;
-  /** Set or update a contestant's per-matchup entry name. */
+  /** Update a contestant's entry details or just their build progress. */
   setMatchupEntryName: (
     contestId: string,
     matchupId: string,
     entryId: string,
-    payload: { name: string; description?: string },
+    payload: SetMatchupEntryNameBody,
   ) => Promise<Matchup | null>;
   /**
    * Seed (or reseed) a round's matchups. For round 0 pass pairs (contestant ids);
