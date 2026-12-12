@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { type CSSProperties } from 'react';
+import { type CSSProperties, type ReactNode } from 'react';
 import {
   getContestDisplaySurface,
   type ContestDisplaySurface,
@@ -21,6 +21,7 @@ export { computeConnectorPaths, type ConnectorPath } from './bracketConnectors';
 
 interface DisplayBracketProps {
   model: DisplayModel;
+  soundControl?: ReactNode;
 }
 
 const RAIN_LEFTS = [
@@ -106,7 +107,7 @@ function ChampionBanner({ champion, bakery }: { champion: DisplayChampion; baker
   );
 }
 
-export function DisplayBracket({ model }: DisplayBracketProps) {
+export function DisplayBracket({ model, soundControl }: DisplayBracketProps) {
   const surface = getContestDisplaySurface(model.contestKind);
   const bakery = surface.kind === 'gingerbread';
   const phase = bakery ? bakeryPhases[model.phase] : formatLabel(model.phase);
@@ -138,6 +139,7 @@ export function DisplayBracket({ model }: DisplayBracketProps) {
             <MaterialSymbol name={surface.eyebrowIcon} className="contest-display__eyebrow-icon" />
             On Air / {model.champion ? 'Champion crowned' : model.activeRoundName ?? 'Waiting'}
           </Link>
+          {soundControl}
           <h1 className="contest-display__title">{model.contestName}</h1>
           <p className="contest-display__meta">
             {model.champion

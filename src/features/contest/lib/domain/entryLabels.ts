@@ -13,7 +13,7 @@ export function unnamedTableEntry(name: string, config?: ContestConfig) {
  */
 export function getMissingEntryQuip(contestantName: string | null, config?: ContestConfig): string {
   if (config?.theme === 'gingerbread') {
-    const label = (config.entryLabel || 'House').toLowerCase();
+    const label = (config.entryLabel || 'Build').toLowerCase();
     return contestantName ? `${contestantName}’s ${label}` : `Unnamed ${label}`;
   }
   const name = contestantName?.trim() || 'This contestant';

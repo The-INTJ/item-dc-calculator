@@ -6,7 +6,7 @@ import {
   type Transaction,
 } from 'firebase/firestore';
 import type { Entry, ScoreBreakdown } from '../../../contexts/contest/contestTypes';
-import { computeVoteTotal } from '../scoreHelpers';
+import { applyVoteChange } from '../scoreHelpers';
 
 /**
  * Matchup entries copied for mutation, once the matchup is confirmed to exist
@@ -36,17 +36,13 @@ export function writeVoteAndTally(
   vote: { userId: string; entryId: string; matchupId: string; breakdown: ScoreBreakdown },
 ): void {
   const isNewVote = !voteSnap.exists();
-  const newTotal = computeVoteTotal(vote.breakdown);
-  const delta = isNewVote
-    ? newTotal
-    : newTotal - computeVoteTotal((voteSnap.data()?.breakdown ?? {}) as ScoreBreakdown);
+  const previous = isNewVote ? undefined : (voteSnap.data()?.breakdown ?? {}) as ScoreBreakdown;
 
   const voteData: Record<string, unknown> = { ...vote, updatedAt: serverTimestamp() };
   if (isNewVote) voteData.createdAt = serverTimestamp();
   transaction.set(voteRef, voteData, { merge: true });
 
-  entry.sumScore = (entry.sumScore ?? 0) + delta;
-  entry.voteCount = (entry.voteCount ?? 0) + (isNewVote ? 1 : 0);
+  applyVoteChange(entry, previous, vote.breakdown);
 }
 
 /** Locate the entry a vote targets, rejecting scores aimed outside the matchup. */

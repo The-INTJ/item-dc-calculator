@@ -48,10 +48,14 @@ export function createFirebaseContestsProvider(adapter: FirestoreAdapter): Conte
     },
 
     update(id, updates): Promise<ProviderResult<Contest>> {
-      return withDb(adapter, () => adapter.mutateContest(id, (contest) => ({
-        updates,
-        value: { ...contest, ...updates },
-      })));
+      return withDb(adapter, () => adapter.mutateContest(id, (contest) => {
+        // Carry the setup rubric into the first round or the open judging table.
+        const starting = updates.judgingPhase === 'open' || updates.rounds?.length;
+        const inSetup = !contest.rounds?.length && (contest.judgingPhase ?? 'setup') === 'setup';
+        const changes = starting && inSetup && contest.config?.theme === 'gingerbread'
+          ? { config: contest.config, ...updates } : updates;
+        return { updates: changes, value: { ...contest, ...changes } };
+      }));
     },
 
     delete(id): Promise<ProviderResult<void>> {

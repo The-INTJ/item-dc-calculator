@@ -195,8 +195,9 @@ bracketed format. In simultaneous mode each contestant has a stable, single-entr
 `matchups/table-{contestantId}`. Registration creates the card in the roster transaction.
 The host changes the contest's `judgingPhase` between setup, open and closed. One transaction
 changes the contest and every card's phase. Individual ballots still check their card inside
-the vote transaction. The TV shows participation until close, then ranks scored entries by
-average with shared places for ties. The host, guest and TV use live Firestore subscriptions.
+the vote transaction. The TV shows participation until close. The generic display ranks scored
+entries by average with shared places for ties. Gingerbread uses the awards reveal described
+below. The host, guest and TV use live Firestore subscriptions.
 When the stream is quiet or a device wakes up, a single contest-and-scorecards HTTP read
 catches it up. The client keeps any newer subscription update that arrives during that read.
 
@@ -224,9 +225,10 @@ Current implementation:
 - Entries live in `entries[]` on their matchup or simultaneous scorecard document.
 - Individual votes live in `contests/{contestId}/votes/{userId}_{matchupId}_{entryId}`.
 - Each vote stores the full per-attribute `breakdown` and the `matchupId` it was cast against.
-- Each entry caches two aggregate fields on its parent document.
+- Each entry caches aggregates on its parent document.
   - `sumScore`
   - `voteCount`
+  - `categoryTotals` stores the sum for each attribute ID. It is optional on older entries.
 
 Write algorithm:
 
@@ -235,7 +237,8 @@ Write algorithm:
 3. Compute the old total and new total from the breakdown.
 4. Calculate `delta = newTotal - oldTotal`.
 5. Upsert the vote doc in the votes subcollection.
-6. Update the matching entry aggregate on the matchup inside the same Firestore transaction.
+6. Apply the overall delta and each category delta in the same Firestore transaction, even
+   if the new overall score equals the old one. Deletion reverses the old breakdown.
 7. Increment `voteCount` only when this is a brand-new vote.
 
 Why this is the right shape for this app:
@@ -274,6 +277,15 @@ such as Mixology, Drink, Cocktail, or Mixologist. Other contests use the generic
 These surfaces control display copy,
 Material Symbols icon choices, and TV-only decoration; score data still comes from cached entry
 aggregates in the display model.
+
+The Gingerbread guest and display pages share the award model in
+`lib/presentation/gingerbreadAwards.ts`. They wait for the closed scorecards or the
+bracket final, then reveal one winner per category and up to three overall places.
+For an older entry with votes but no category sums, only the reveal reads its saved
+ballots and verifies the count before showing awards. The stock setup rubric upgrades
+before a party starts. Parties already scored under the previous rubric keep their
+attribute IDs. See [Hosting a Gingerbread Birthday](src/features/contest/README.md)
+for the scoring and tie rules.
 
 ## Style layering
 

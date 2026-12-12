@@ -6,6 +6,7 @@ import { VoteEntryChips } from './VoteEntryChips';
 import { VoteEntryCard } from './VoteEntryCard';
 import { VoteCategorySlider } from './VoteCategorySlider';
 import { VoteSubmitBar } from './VoteSubmitBar';
+import { unlockSound } from '../../../lib/gingerbreadSounds';
 
 interface VoteSheetBodyProps {
   bakery: boolean;
@@ -53,6 +54,7 @@ export function VoteSheetBody({ voting, matchupId, votingClosed, bakery, simulta
   const isLastEntry = activeEntryIndex >= drinks.length - 1;
 
   const handlePrimaryAction = () => {
+    if (bakery) unlockSound();
     if (!isLastEntry) {
       setActiveEntryIndex((index) => Math.min(index + 1, drinks.length - 1));
       return;
@@ -76,7 +78,7 @@ export function VoteSheetBody({ voting, matchupId, votingClosed, bakery, simulta
         <p className="vote-sheet__closed-banner" role="status">
           {status === 'closed' && message
             ? message
-            : simultaneous ? 'Judging has closed. The final standings are ready.' : 'Voting just closed for this matchup — scores can no longer be submitted.'}
+            : simultaneous ? 'Judging has closed. Close this scorecard to see the results.' : 'Voting just closed for this matchup — scores can no longer be submitted.'}
         </p>
       )}
 

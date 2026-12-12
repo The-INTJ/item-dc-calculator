@@ -5,7 +5,7 @@ import type { Matchup } from '@/contest/contexts/contest/contestTypes';
 async function submitHouse(guest: PartyGuest, baker: PartyGuest, high: boolean, edit = false) {
   const { page } = guest;
   await page.getByRole('button', { name: `${edit ? 'Edit score for' : 'Score'} ${baker.house}`, exact: true }).click();
-  const dialog = page.getByRole('dialog', { name: 'Score this house' });
+  const dialog = page.getByRole('dialog', { name: 'Score this build' });
   for (const label of categories) {
     const slider = dialog.getByRole('slider', { name: label, exact: true });
     if (guest === baker) {
@@ -38,7 +38,7 @@ for (const [people, bakers] of [[8, 4], [9, 9], [10, 10]]) {
     const entries = guests.slice(0, bakers);
     try {
       await Promise.all(entries.map(async ({ page, house }) => {
-        await page.getByLabel('House name').fill(house);
+        await page.getByLabel('Build name').fill(house);
         await page.getByRole('button', { name: 'Submit', exact: true }).click();
         await expect(page.getByText('Saved!', { exact: true })).toBeVisible();
       }));
@@ -75,13 +75,19 @@ for (const [people, bakers] of [[8, 4], [9, 9], [10, 10]]) {
       }
       await close.click();
       await expect(guests[0].page.getByRole('button', { name: 'Submit scores' })).toBeDisabled();
-      await expect(tv.getByRole('heading', { name: 'Final standings' })).toBeVisible();
-      await expect(tv.getByRole('status').filter({ hasText: 'Joint winners' })).toContainText(entries[0].house);
-      await expect(tv.getByRole('status').filter({ hasText: 'Joint winners' })).toContainText(entries[1].house);
-      await expect(tv.getByText('10.0 avg', { exact: true })).toHaveCount(2);
+      await expect(tv.getByRole('heading', { name: 'Category winners' })).toBeVisible();
+      await expect(tv.getByRole('heading', { name: 'Overall top three' })).toHaveCount(0);
+      const podium = tv.getByRole('region', { name: 'Overall top three' });
+      await expect(podium.getByText('Overall champion')).toBeVisible({ timeout: 22_000 });
+      await expect(podium.getByRole('listitem')).toHaveCount(3);
+      await expect(podium.getByText('10.0 avg', { exact: true })).toHaveCount(2);
+      await expect(podium.getByRole('listitem').last()).toContainText(entries[2].house);
+      const order = await podium.getByRole('listitem').allTextContents();
+      const phone = last.page.getByRole('region', { name: 'Overall top three' });
+      await expect(phone.getByRole('listitem')).toHaveText(order);
+      await expect(tv.getByText(entries[3].house, { exact: true })).toHaveCount(0);
       await tv.reload();
-      await expect(tv.getByText('10.0 avg', { exact: true })).toHaveCount(2);
-      await expect(last.page.getByRole('heading', { name: 'Final standings' })).toBeVisible();
+      await expect(podium.getByRole('listitem')).toHaveText(order, { timeout: 22_000 });
       if (people === 10) {
         expect(await tv.getByRole('listitem').last().evaluate(el => el.getBoundingClientRect().bottom <= innerHeight)).toBe(true);
         await tv.screenshot({ path: info.outputPath('final-standings-tv.png') });

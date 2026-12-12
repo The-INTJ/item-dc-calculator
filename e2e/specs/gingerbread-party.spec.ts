@@ -79,16 +79,17 @@ for (const [people, bakers] of [[8, 4], [9, 9], [10, 10]]) {
         }
       }
       const winner = guests.find((guest) => guest.contestantId === advancing[0])!;
-      await expect(display.getByText(/Birthday champion ·/)).toBeVisible();
-      await expect(display.locator('.contest-display__champion-name')).toContainText(winner.house);
+      await expect(display.getByRole('region', { name: 'Category winners' })).toBeVisible();
+      const podium = display.getByRole('region', { name: 'Overall top three' });
+      await expect(podium.getByRole('listitem').first()).toContainText(winner.house, { timeout: 22_000 });
+      await expect(podium.getByRole('listitem')).toHaveCount(3);
       await expect(host.getByRole('heading', { name: `Participants (${people})` })).toBeVisible();
       await display.reload();
-      await expect(display.locator('.contest-display__champion-name')).toContainText(winner.house);
+      await expect(podium.getByRole('listitem').first()).toContainText(winner.house, { timeout: 22_000 });
       await info.attach('host-score-reads', { body: String(hostScoreReads), contentType: 'text/plain' });
       expect(hostScoreReads).toBeLessThan(2 * people * (bakers - 1) + 24);
       if (people === 10) {
-        const canvas = display.locator('.contest-display__canvas');
-        expect(await canvas.evaluate((element) => element.scrollWidth <= element.clientWidth + 1)).toBe(true);
+        expect(await display.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
         await display.screenshot({ path: info.outputPath('birthday-champion.png') });
       }
     } finally {

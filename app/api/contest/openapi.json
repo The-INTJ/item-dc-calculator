@@ -462,6 +462,13 @@
             "type": "integer",
             "description": "Aggregate: number of distinct voters for this matchup entry",
             "example": 5
+          },
+          "categoryTotals": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "number"
+            },
+            "description": "Sum of awarded points by category ID, across the same ballots as voteCount."
           }
         },
         "required": [

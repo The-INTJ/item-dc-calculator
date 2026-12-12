@@ -21,6 +21,9 @@ export const EntrySchema = z
       description: 'Aggregate: number of distinct voters for this matchup entry',
       example: 5,
     }),
+    categoryTotals: z.record(z.string(), z.number()).optional().openapi({
+      description: 'Sum of awarded points by category ID, across the same ballots as voteCount.',
+    }),
   })
   .openapi('Entry', {
     description: 'A per-matchup entry submitted by a contestant for one specific game.',

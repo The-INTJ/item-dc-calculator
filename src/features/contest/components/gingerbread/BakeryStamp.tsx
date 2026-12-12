@@ -14,6 +14,11 @@ const cutters: Record<string, ReactNode> = {
     <circle cx="16" cy="16" r="12" fill="#aa3840" />
     <path d="M16 16Q7 17 5 11m11 5Q12 8 17 4m-1 12q5-8 11-5m-11 5q10 1 9 8m-9-8q3 9-3 12m3-12q-4 9-11 6" />
   </>,
+  story: <>
+    <path fill="#76518c" d="M2 7q7-3 14 2 7-5 14-2v19q-7-3-14 2-7-5-14-2z" />
+    <path d="M16 10v17M6 13q3-1 6 1m-6 4q3-1 6 1" />
+    <path fill="#f4c767" d="m23 10 1.4 3.6 3.6 1.4-3.6 1.4L23 20l-1.4-3.6L18 15l3.6-1.4z" />
+  </>,
   birthday: <>
     <path fill="#b67448" d="M5 16h22v11H5z" />
     <path d="M5 18q3 5 6 0 3 5 6 0 3 5 6 0 2 3 4 0M16 16v-5M4 28h24" />
@@ -23,7 +28,7 @@ const cutters: Record<string, ReactNode> = {
 
 export function BakeryStamp({ shape }: { shape: string }) {
   return (
-    <svg className="bakery-stamp" viewBox="0 0 32 32" fill="none" stroke="currentColor"
+    <svg className="bakery-stamp" data-shape={shape} viewBox="0 0 32 32" fill="none" stroke="currentColor"
       strokeWidth="1.65" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false">
       {cutters[shape] ?? cutters.candy}
     </svg>

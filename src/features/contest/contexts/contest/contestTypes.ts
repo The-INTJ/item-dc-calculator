@@ -105,6 +105,8 @@ export interface Entry {
   sumScore?: number;
   /** Aggregate: number of distinct voters for this matchup entry */
   voteCount?: number;
+  /** Per-category point sums, absent for entries scored before category awards. */
+  categoryTotals?: ScoreBreakdown;
 }
 
 /**

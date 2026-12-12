@@ -2,6 +2,7 @@
 
 import { Slider } from '@mui/material';
 import { BakeryStamp } from '../../gingerbread/BakeryStamp';
+import { playSlider } from '../../../lib/gingerbreadSounds';
 import type { AttributeConfig } from '../../../contexts/contest/contestTypes';
 
 interface VoteCategorySliderProps {
@@ -50,7 +51,9 @@ export function VoteCategorySlider({
         disabled={disabled}
         onChange={(_, nextValue) => {
           if (disabled) return;
-          onChange(Array.isArray(nextValue) ? nextValue[0] : nextValue);
+          const next = Array.isArray(nextValue) ? nextValue[0] : nextValue;
+          if (bakery && next !== value) playSlider(next, min, max);
+          onChange(next);
         }}
       />
       <div className="contest-vote-slider__scale" aria-hidden="true">
