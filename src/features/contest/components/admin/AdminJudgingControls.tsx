@@ -2,13 +2,20 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
-import type { Contest } from '../../contexts/contest/contestTypes';
+import type { Contest, Matchup } from '../../contexts/contest/contestTypes';
 import { contestApi } from '../../lib/api/contestApi';
 import { canChooseScoringMode, judgingLabels } from '../../lib/domain/simultaneousJudging';
 import { getEntryLabelPlural } from '../../lib/domain/contestLabels';
 import { ScoringModeField } from './ScoringModeField';
+import { AdminAwardControls } from './AdminAwardControls';
 
-export function AdminJudgingControls({ contest, onUpdate }: { contest: Contest; onUpdate: (value: Contest) => void }) {
+interface Props {
+  contest: Contest;
+  matchups: Matchup[];
+  onUpdate: (value: Contest) => void;
+}
+
+export function AdminJudgingControls({ contest, matchups, onUpdate }: Props) {
   const [pending, setPending] = useState<Partial<Contest> | null>(null);
   const busy = pending !== null;
   const [error, setError] = useState('');
@@ -26,25 +33,31 @@ export function AdminJudgingControls({ contest, onUpdate }: { contest: Contest; 
     else setError(result.error ?? 'Could not save judging settings.');
     setPending(null);
   }
-  if (!simultaneous && !canChoose) return null;
+  if (!simultaneous && !canChoose && !bakery) return null;
+  const prompted = bakery && contest.promptedAdvance;
   return (
     <section className="admin-details-section table-admin">
       {canChoose && <ScoringModeField value={pending?.scoringMode ?? contest.scoringMode ?? 'bracketed'} disabled={busy}
         onChange={(scoringMode) => void save({ scoringMode })} />}
       {simultaneous && <>
         <header><h3>Judging table</h3><strong>{judgingLabels[phase]}</strong></header>
-        <p>{phase === 'setup' ? `Add the ${plural} below or invite guests to enter their own. Open judging when the table is ready.`
+        {bakery ? <p>{phase === 'closed'
+          ? 'Reopen judging to accept more sugar ballots and restart the awards.'
+          : 'Even builds with wet icing can be scored. The TV sorts builds by sugar ballots received and keeps scores secret.'}</p>
+        : <p>{phase === 'setup' ? `Add the ${plural} below or invite guests to enter their own. Open judging when the table is ready.`
           : phase === 'open' ? 'Guests can score in any order. Close judging to reveal the results.'
-          : 'Results are on the display. Reopen judging to accept more scores.'}</p>
-        {bakery && <p>The display reveals one winner per category, then counts down the overall top three.</p>}
+          : 'Results are on the display. Reopen judging to accept more scores.'}</p>}
         <div className="table-admin__actions">
           <button type="button" className="button-primary" disabled={busy || !contest.contestants.length}
             onClick={() => void save({ judgingPhase: phase === 'open' ? 'closed' : 'open' })}>
-            {phase === 'open' ? 'Close judging and reveal results' : phase === 'closed' ? 'Reopen judging' : 'Open judging'}
+            {phase === 'open'
+              ? prompted ? 'Close judging and start awards' : 'Close judging and reveal results'
+              : phase === 'closed' ? 'Reopen judging' : 'Open judging'}
           </button>
           <Link href={`/contest/${contest.id}/display`}>Display mode</Link>
         </div>
       </>}
+      {bakery && <AdminAwardControls contest={contest} matchups={matchups} busy={busy} save={save} />}
       {error && <p role="alert">{error}</p>}
     </section>
   );

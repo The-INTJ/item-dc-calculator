@@ -16,6 +16,7 @@ import { DisplayTicker } from './DisplayTicker';
 import { MaterialSymbol } from './MaterialSymbol';
 import { formatLabel } from './displayLabels';
 import { bakeryPhases } from '@/contest/lib/domain/matchupPhases';
+import { CandyBurst, CandyShower } from '../gingerbread/CandyShower';
 
 export { computeConnectorPaths, type ConnectorPath } from './bracketConnectors';
 
@@ -127,7 +128,10 @@ export function DisplayBracket({ model, soundControl }: DisplayBracketProps) {
       data-contest-kind={model.contestKind}
       data-featured-mode={model.featuredMatchupMode}
     >
-      <IconRain surface={surface} />
+      {bakery ? model.activeShakeMatchup && <>
+        <CandyShower />
+        <CandyBurst key={model.activeShakeMatchup.id} />
+      </> : <IconRain surface={surface} />}
       <BubbleField surface={surface} />
       <header className="contest-display__hero">
         <div className="contest-display__hero-copy">

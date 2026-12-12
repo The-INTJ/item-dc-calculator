@@ -3,11 +3,13 @@
 import { Button } from '@/components/ui';
 import type { Contest } from '../../contexts/contest/contestTypes';
 import { MaterialSymbol } from '../ui/MaterialSymbol';
+import { BuildStatusBadge } from '../gingerbread/BuildStatusBadge';
 import { MatchupEntryEditor } from './MatchupEntryEditor';
 import { participationLabel, type ParticipantDetails } from './participantDetails';
 
 function ContestantCardBody({
   participant,
+  bakery,
   rounds,
   tableEntryLabel,
   readOnly,
@@ -15,12 +17,14 @@ function ContestantCardBody({
   onRemoveContestant,
 }: {
   participant: ParticipantDetails;
+  bakery?: boolean;
   rounds: Contest['rounds'];
   tableEntryLabel?: string;
   readOnly?: boolean;
   onSetEntryName: (matchupId: string, entryId: string, name: string) => Promise<boolean>;
   onRemoveContestant: (() => void) | null;
 }) {
+  const loading = bakery ? 'Loading build…' : 'Loading scorecard…';
   return (
     <div className="admin-participant-card__body">
       <section className="admin-participant-section">
@@ -28,7 +32,7 @@ function ContestantCardBody({
           <h4>{tableEntryLabel ?? 'Per-matchup entries'}</h4>
         </header>
         {participant.entries.length === 0 ? (
-          <p className="admin-empty">{tableEntryLabel ? (participant.contestantId ? 'Loading scorecard…' : 'Here to judge.') : 'Not placed in any matchups yet.'}</p>
+          <p className="admin-empty">{tableEntryLabel ? (participant.contestantId ? loading : 'Here to judge.') : 'Not placed in any matchups yet.'}</p>
         ) : (
           <ul className="admin-entry-list">
             {participant.entries.map(({ matchup, entry, roundIndex }) => (
@@ -63,6 +67,7 @@ function ContestantCardBody({
  */
 export function ContestantCard({
   participant,
+  bakery,
   rounds,
   tableEntryLabel,
   readOnly,
@@ -72,6 +77,7 @@ export function ContestantCard({
   onRemoveContestant,
 }: {
   participant: ParticipantDetails;
+  bakery?: boolean;
   rounds: Contest['rounds'];
   tableEntryLabel?: string;
   readOnly?: boolean;
@@ -81,6 +87,7 @@ export function ContestantCard({
   onRemoveContestant: (() => void) | null;
 }) {
   const namedCount = participant.entries.filter((e) => e.entry.name?.trim()).length;
+  const build = bakery && participant.entries.at(-1)?.entry;
   const placementSummary =
     participant.entries.length === 0
       ? 'Not placed yet'
@@ -103,6 +110,7 @@ export function ContestantCard({
             {participant.contestantId && (
               <span className="admin-role-badge admin-role-badge--contestant">contestant</span>
             )}
+            {build && <BuildStatusBadge status={build.buildStatus} />}
           </div>
         </div>
         <div className="admin-participant-card__summary">
@@ -118,6 +126,7 @@ export function ContestantCard({
       {expanded && (
         <ContestantCardBody
           participant={participant}
+          bakery={bakery}
           rounds={rounds}
           tableEntryLabel={tableEntryLabel}
           readOnly={readOnly}

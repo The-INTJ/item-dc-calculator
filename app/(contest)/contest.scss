@@ -27,6 +27,11 @@
 @use '../../src/features/contest/styles/gingerbread/display';
 @use '../../src/features/contest/styles/gingerbread/awards';
 @use '../../src/features/contest/styles/judging-table';
+@use '../../src/features/contest/styles/gingerbread/build-status';
+@use '../../src/features/contest/styles/gingerbread/award-controls';
+@use '../../src/features/contest/styles/gingerbread/board';
+@use '../../src/features/contest/styles/gingerbread/sprinkles';
+@use '../../src/features/contest/styles/gingerbread/ceremony';
 
 // Page-specific styles (still in app folder)
 @use './account/account-styles';

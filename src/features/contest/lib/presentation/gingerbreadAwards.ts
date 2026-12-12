@@ -105,3 +105,15 @@ export function buildGingerbreadAwards(contest: Contest, final: GingerbreadFinal
 }
 
 export type GingerbreadAwards = ReturnType<typeof buildGingerbreadAwards>;
+
+export const podiumLabels = ['Overall champion', 'Second place', 'Third place'];
+
+/** Host and audience share a pause between each announcement and its winner. */
+export function awardPrompts({ categories, podium }: GingerbreadAwards) {
+  const categoriesFirst = categories.map(({ category }) => category.label);
+  const countdown = podiumLabels.slice(0, podium.length).reverse();
+  const prompts = [...categoriesFirst, ...countdown].flatMap((title, index) =>
+    [title, index === categories.length + podium.length - 1 && podium.length ? 'Crown the champion' : `${title} winner`]);
+  if (prompts.length) prompts.push('Awards recap');
+  return prompts;
+}

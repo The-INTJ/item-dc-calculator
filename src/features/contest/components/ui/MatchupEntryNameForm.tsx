@@ -5,6 +5,7 @@ import type { Contest, Entry, Matchup } from '../../contexts/contest/contestType
 import { useContestStore } from '../../contexts/contest/ContestContext';
 import { getContestantById } from '../../lib/domain/matchupGetters';
 import { getRoundLabel } from '../../lib/domain/contestGetters';
+import { BuildStatusControl } from './BuildStatusControl';
 
 interface MatchupEntryNameFormProps {
   contest: Contest;
@@ -26,6 +27,9 @@ export function MatchupEntryNameForm({ contest, matchup, entry }: MatchupEntryNa
   const matchupNumber = matchup.slotIndex + 1;
   const entryLabel = contest.config?.entryLabel ?? 'entry';
   const simultaneous = contest.scoringMode === 'simultaneous';
+  const bakery = contest.config?.theme === 'gingerbread';
+  const closed = matchup.phase === 'scored' || contest.judgingPhase === 'closed' ||
+    contest.rounds?.some((r) => r.id === matchup.roundId && r.adminOverride === 'closed');
 
   const submit = async () => {
     const trimmed = draft.trim();
@@ -49,17 +53,18 @@ export function MatchupEntryNameForm({ contest, matchup, entry }: MatchupEntryNa
 
   return (
     <div className="matchup-entry-form" aria-label={simultaneous ? `Name your ${entryLabel}` : `Your ${entryLabel} for matchup ${matchupNumber}`}>
-      <header className="matchup-entry-form__header">
+      {(!bakery || !simultaneous) && <header className="matchup-entry-form__header">
         {!simultaneous && <p className="eyebrow">{roundLabel} · Matchup {matchupNumber}</p>}
         <h3>{simultaneous ? `What’s your ${entryLabel.toLowerCase()} called?` : `You're facing ${opponentName} — what's your ${entryLabel.toLowerCase()} called?`}</h3>
-      </header>
+      </header>}
+      {bakery && !closed && <BuildStatusControl contestId={contest.id} entry={entry} />}
       <label className="matchup-entry-form__label">
         <span>{entryLabel} name</span>
         <input
           type="text"
           value={draft}
           onChange={(e) => setDraft(e.target.value)}
-          placeholder={`e.g. ${entryLabel === 'Drink' ? 'Summer Sunset' : 'My creation'}`}
+          placeholder={bakery ? 'e.g. The Leaning Tower of Icing' : `e.g. ${entryLabel === 'Drink' ? 'Summer Sunset' : 'My creation'}`}
           maxLength={80}
           disabled={busy}
         />

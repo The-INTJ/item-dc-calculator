@@ -1,0 +1,185 @@
+.bakery-awards {
+  isolation: isolate;
+  overflow: clip;
+  position: relative;
+  &__mast { position: relative; z-index: 3; }
+  &__categories li[data-revealed] {
+    animation: icing-flip .73s cubic-bezier(.22,.74,.26,1) both;
+    .bakery-stamp { animation: sugar-bump .65s .27s ease-out; }
+  }
+  &__podium li:not(:empty) { animation: podium-lift .75s cubic-bezier(.16,.78,.25,1) both; }
+  [data-crowned] &__podium li[data-place="1"] {
+    animation: crown-winner 1.2s cubic-bezier(.25,.78,.25,1) both;
+    position: relative;
+    &::before {
+      animation: gold-glint 1.1s .7s both;
+      background: linear-gradient(115deg, transparent 28%, #fff9 45%, transparent 64%) 100% 0 / 320% 100%;
+      border-radius: inherit;
+      content: '';
+      inset: 0;
+      pointer-events: none;
+      position: absolute;
+    }
+    .material-symbol { color: #8b4314; }
+  }
+}
+.sugar-stage {
+  align-items: center;
+  display: grid;
+  min-height: 23rem;
+  padding-block: 1.25rem 2rem;
+  text-align: center;
+  &__center {
+    display: grid;
+    gap: .9rem;
+    justify-items: center;
+    min-width: 0;
+    position: relative;
+    &::before {
+      animation: prize-rays 60s linear infinite;
+      aspect-ratio: 1;
+      background: repeating-conic-gradient(#ffcf7224 0 8deg, transparent 8deg 18deg);
+      border-radius: 50%;
+      content: '';
+      mask-image: radial-gradient(closest-side, #000, transparent);
+      max-width: 105rem;
+      position: absolute;
+      top: 38%;
+      transform: translateY(-50%);
+      width: 132%;
+      z-index: -1;
+    }
+  }
+  h2 {
+    animation: bakery-prize-in .6s .18s both;
+    font-size: clamp(2rem, 4.5vw, 5.8rem);
+    letter-spacing: -.035em;
+    margin: 0;
+    max-width: 100%;
+    text-wrap: balance;
+  }
+  .sugar-stage__ribbon {
+    animation: bakery-ribbon .7s .08s both;
+    background: #fadd9e;
+    clip-path: polygon(0 0,100% 0,95% 50%,100% 100%,0 100%,5% 50%);
+    color: #6a2c1a;
+    font: 800 clamp(.74rem,1.08vw,1.28rem)/1.2 system-ui,sans-serif;
+    letter-spacing: .12em;
+    padding: .6em 2.2em;
+    text-transform: uppercase;
+  }
+  .sugar-stage__suspense {
+    animation: bakery-prize-in .6s .48s both;
+    color: #ffebc0;
+    font: italic 500 clamp(1.1rem,2.2vw,2.65rem)/1.3 var(--bakery-type);
+    text-wrap: balance;
+  }
+  .sugar-stage__winner {
+    animation: podium-lift .9s cubic-bezier(.2,.8,.24,1.15) both;
+    background: #fff8e8;
+    border-radius: 1.25rem;
+    color: var(--cocoa);
+    max-width: 100%;
+    outline: 2px dashed #c98353;
+    outline-offset: -.56rem;
+    padding: clamp(1rem,1.5vw,2rem) clamp(1rem,3vw,4rem);
+    strong { color: var(--jam); font-size: clamp(2rem,5.3vw,6.6rem); letter-spacing: -.04em; }
+    p { font-size: clamp(1rem,1.85vw,2.35rem); margin-top: .3em; }
+  }
+  &[data-champion] {
+    .sugar-stage__center::before { background: repeating-conic-gradient(#ffcf7242 0 8deg, transparent 8deg 18deg); }
+    .sugar-rosette > div { animation: golden-halo 1.6s ease-in-out 2; }
+    .sugar-stage__winner {
+      animation: crown-winner 1.05s cubic-bezier(.2,.8,.24,1.15) both;
+      background: #ffe3a2;
+      box-shadow: 0 0 2.5rem #ffc15e70;
+      outline-color: #b07123;
+      strong { color: #692824; }
+    }
+  }
+}
+[data-display] .sugar-stage { min-height: calc(100dvh - clamp(12rem,16vw,17rem)); }
+.sugar-rosette {
+  animation: ribbon-drop .9s cubic-bezier(.25,.85,.27,1.13) both;
+  font-size: clamp(6rem, min(18vh, 16vw), 14rem);
+  height: 1.32em;
+  position: relative;
+  width: 1em;
+  > div {
+    align-items: center;
+    aspect-ratio: 1;
+    background: #a53840;
+    border: .06em solid #f6c76c;
+    border-radius: 50%;
+    box-shadow: inset 0 0 0 .025em #fff1b5, 0 .04em .08em #30210d55;
+    display: flex;
+    justify-content: center;
+    outline: .012em dashed #f9ce82;
+    outline-offset: -.13em;
+    position: relative;
+  }
+  .bakery-stamp { animation: bakery-candle-greeting .8s .48s; height: .58em; width: .58em; }
+  i {
+    background: #d95050;
+    clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 77%, 0 100%);
+    height: .6em;
+    left: .12em;
+    position: absolute;
+    top: .64em;
+    transform: rotate(22deg);
+    width: .32em;
+    &:nth-child(2) { left: .56em; transform: rotate(-22deg); }
+  }
+  span {
+    animation: prize-twinkle 1.95s .3s 2 both;
+    background: #ffe1a0;
+    clip-path: polygon(50% 0,62% 35%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 35%);
+    height: .2em;
+    left: -.36em;
+    position: absolute;
+    top: .15em;
+    width: .2em;
+    &:nth-last-child(2) { left: 1.1em; top: .65em; animation-delay: .5s; }
+    &:nth-last-child(3) { left: -.61em; top: .75em; animation-delay: .7s; }
+    &:last-child { left: 1.42em; top: .16em; animation-delay: 1s; }
+  }
+}
+@keyframes prize-rays {
+  from { transform: translateY(-50%) rotate(0); }
+  to { transform: translateY(-50%) rotate(360deg); }
+}
+@keyframes prize-twinkle {
+  0% { transform: scale(.1); }
+  45% { transform: scale(1.25) rotate(90deg); }
+  100% { transform: scale(.6) rotate(180deg); }
+}
+@keyframes ribbon-drop {
+  0% { opacity: 0; transform: translateY(-4rem) rotate(-20deg) scale(.7); }
+  60% { opacity: 1; transform: translateY(.32rem) rotate(5deg); }
+  to { transform: none; }
+}
+@keyframes icing-flip {
+  from { opacity: 0; transform: perspective(40rem) rotateY(-88deg); }
+  72% { transform: perspective(40rem) rotateY(7deg); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes podium-lift {
+  from { opacity: 0; transform: translateY(3rem) scale(.87); }
+  70% { transform: translateY(-.25rem) scale(1.02); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes crown-winner {
+  0% { opacity: 0; transform: scale(.55) rotate(-6deg); }
+  56% { opacity: 1; transform: scale(1.08) rotate(1deg); box-shadow: 0 0 3rem #ffce72ce; }
+  100% { transform: none; }
+}
+@keyframes golden-halo {
+  0% { box-shadow: 0 0 0 0 #ffecb088; }
+  85%, 100% { box-shadow: 0 0 0 .5em #ffecb000; }
+}
+@keyframes gold-glint { to { background-position: 0 0; } }
+@media (max-width: 620px) {
+  .sugar-stage__center::before { width: 180%; }
+  .sugar-rosette span:last-child { left: 1.14em; }
+  .bakery-awards__mast { gap: .55rem; .bakery-sound { font-size: .86rem; } }
+}

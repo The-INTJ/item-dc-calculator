@@ -81,10 +81,16 @@ after reload, the TV reveal, ties, and reopening with a ballot still on screen.
 after voting. A new guest joins and enters during judging. It verifies saved scores, the
 four individual awards, the three-place countdown and replay, and phone and TV agreement.
 
+`gingerbread-construction.spec.ts` uses eight bakers and an additional voter. It tests
+live build status changes inside an open ballot, voting on an unfinished build, sorting
+by ballot count, progress, reduced effects, and the host-led award reveal through a reload,
+the full set of prompts, restart, reopening and closing again.
+
 `gingerbread-party.spec.ts` creates a Gingerbread Birthday through host setup, then
 rehearses 8-, 9-, and 10-person parties in separate browser contexts. Guests register
 concurrently, enter build names, and submit each matchup together. The spec checks exact
-vote counts and sums, edits after reload, automatic byes, advancement, and the TV winner.
+vote counts and sums, edits after reload, automatic byes, build status through advancement,
+both reveal modes, and the TV winner.
 `mobile-gingerbread.spec.ts` covers the party link, judging guide, keyboard-accessible
 ballot, mute and re-enable controls, reduced motion, and the return trip from display mode.
 

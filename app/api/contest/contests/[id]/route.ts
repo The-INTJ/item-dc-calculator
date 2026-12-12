@@ -44,6 +44,15 @@ export async function PATCH(request: Request, { params }: RouteParams) {
     return jsonError(rejection, 400);
   }
 
+  if (body.data.awardStep && contest.scoringMode !== 'simultaneous') {
+    const finalId = contest.rounds?.at(-1)?.id;
+    const games = finalId && await provider.matchups.listByRound(contest.id, finalId);
+    const final = games && games.success && games.data?.length === 1 ? games.data[0] : undefined;
+    if (final?.phase !== 'scored' || !final.winnerEntryId) {
+      return jsonError('Settle the final matchup before starting the awards.', 409);
+    }
+  }
+
   const result = await provider.contests.update(contest.id, body.data);
   return fromProviderResult(result, { failureStatus: result.error === 'Contest not found' ? 404 : 409 });
 }
