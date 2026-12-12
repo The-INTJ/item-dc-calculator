@@ -4,7 +4,7 @@ import { DisplayBracket } from './DisplayBracket';
 import { JudgingDisplay } from '../simultaneous/JudgingDisplay';
 import { gingerbreadFinal } from '../../lib/presentation/gingerbreadAwards';
 import { GingerbreadAwards } from '../gingerbread/GingerbreadAwards';
-import { DisplaySounds } from '../gingerbread/DisplaySounds';
+import { DisplayControls } from '../gingerbread/DisplayControls';
 import { PartyMotion } from '../gingerbread/PartyMotion';
 
 interface ContestDisplayProps {
@@ -22,11 +22,11 @@ function Broadcast({ contest, matchups }: ContestDisplayProps) {
   if (final) return <GingerbreadAwards key={contest.id} contest={contest} final={final} display />;
   if (contest.scoringMode === 'simultaneous') return <JudgingDisplay contest={contest} cards={matchups} />;
   const model = buildDisplayModel(contest, matchups);
-  const soundControl = model.contestKind === 'gingerbread' && <DisplaySounds contest={contest} cards={matchups} />;
+  const controls = model.contestKind === 'gingerbread' && <DisplayControls contest={contest} cards={matchups} />;
 
   return (
     <div className="contest-display-page">
-      <DisplayBracket model={model} soundControl={soundControl} />
+      <DisplayBracket model={model} controls={controls} />
     </div>
   );
 }

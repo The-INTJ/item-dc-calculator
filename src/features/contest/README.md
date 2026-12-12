@@ -8,6 +8,19 @@ In **Admin → Create New Contest**, give the party a name, choose its **Scoring
 **Gingerbread Birthday** under **Contest Template**. Open the birthday party and copy its link. Guests enter a name on
 their own phone. Everyone can judge. Guests who want to enter a build also tap **Be a Baker**.
 
+### Reusable party invitation
+
+On the TV, open **Display mode** and choose **Show QR**. Press Escape or the close button
+to return to the board. The invitation also closes when simultaneous judging opens.
+
+The code always opens [the gingerbread invitation](https://item-dc-calculator.vercel.app/contests?join=gingerbread).
+One available Gingerbread Birthday opens directly. If there are several, guests pick by
+name. The picker shows the URL slug for duplicate names. Before a party exists, guests can
+tap **Check again**. If you remake the party, close the old one and scan the same code
+again. The original **Copy party link** button still links to just that party.
+
+### Scoring
+
 The four categories are **Cookie Construction**, **Icing Artistry**, **Candy Creativity** and
 **Story & Theme**. Each has a 0–10 slider and a judging tip. A sugar ballot averages the four
 values. A baker's own submission gets the maximum in each category.

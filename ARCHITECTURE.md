@@ -22,6 +22,7 @@ Date-based grouping, priority deadlines, and recurrence live in
 
 - `/`: experiments portal
 - `/contests`: contest landing page
+- `/contests?join=gingerbread` resolves the reusable invitation against the current parties on every scan.
 - `/contest/[id]`: live contest page
 - `/contest/[id]/display`: display mode
 - `/account`: account/session
@@ -288,6 +289,12 @@ such as Mixology, Drink, Cocktail, or Mixologist. Other contests use the generic
 These surfaces control display copy,
 Material Symbols icon choices, and TV-only decoration; score data still comes from cached entry
 aggregates in the display model.
+
+The Gingerbread display's **Show QR** opens a native dialog. Its static SVG in
+`public/contest/gingerbread/jury.svg` encodes the production join URL with no contest or
+user ID. The dynamic contests page resolves it on the server before sign-in. One current
+party gets a temporary redirect. Otherwise the guest can choose a party or check back
+after setup. Closed tables and decided bracket finals go under past results.
 
 The Gingerbread guest and display pages share the award model in
 `lib/presentation/gingerbreadAwards.ts`. They wait for the closed scorecards or the

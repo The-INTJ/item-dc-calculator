@@ -1,6 +1,7 @@
 import SignedOutLanding from '@/contest/components/home/SignedOutLanding';
 import { getCurrentUser } from '@/contest/lib/server/serverAuth';
 import ContestList from '@/contest/components/home/ContestList';
+import { GingerbreadJoin } from '@/contest/components/gingerbread/GingerbreadJoin';
 import styles from './page.module.scss';
 
 export const dynamic = 'force-dynamic';
@@ -8,10 +9,11 @@ export const dynamic = 'force-dynamic';
 export default async function ContestsPage({
   searchParams,
 }: {
-  searchParams: Promise<{ contest?: string }>;
+  searchParams: Promise<{ contest?: string; join?: string }>;
 }) {
-  const [user, params] = await Promise.all([getCurrentUser(), searchParams]);
-  const featuredContestId = params.contest;
+  const { contest: featuredContestId, join } = await searchParams;
+  if (!featuredContestId && join === 'gingerbread') return <GingerbreadJoin />;
+  const user = await getCurrentUser();
 
   return (
     <div className={styles.landingPage}>

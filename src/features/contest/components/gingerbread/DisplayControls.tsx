@@ -5,8 +5,9 @@ import type { Contest, Matchup } from '../../contexts/contest/contestTypes';
 import { playCue } from '../../lib/gingerbreadSounds';
 import { SoundToggle } from './SoundToggle';
 import { MotionButton } from './PartyMotion';
+import { JoinCode } from './JoinCode';
 
-export function DisplaySounds({ contest, cards }: { contest: Contest; cards: Matchup[] }) {
+export function DisplayControls({ contest, cards }: { contest: Contest; cards: Matchup[] }) {
   const count = cards.reduce((sum, card) => sum + card.entries.reduce((n, entry) => n + (entry.voteCount ?? 0), 0), 0);
   const open = cards.filter((card) => card.phase === 'shake').map((card) => card.id).sort().join(',');
   const bakers = contest.contestants.length;
@@ -23,5 +24,5 @@ export function DisplaySounds({ contest, cards }: { contest: Contest; cards: Mat
     else if (count > last.count) playCue('tally');
   }, [contest.id, contest.scoringMode, open, count, bakers, done]);
 
-  return <><SoundToggle /><MotionButton /></>;
+  return <><SoundToggle /><MotionButton /><JoinCode key={contest.judgingPhase} /></>;
 }

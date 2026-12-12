@@ -81,6 +81,9 @@ after reload, the TV reveal, ties, and reopening with a ballot still on screen.
 after voting. A new guest joins and enters during judging. It verifies saved scores, the
 four individual awards, the three-place countdown and replay, and phone and TV agreement.
 
+`gingerbread-qr.spec.ts` checks the TV sign, keyboard dismissal, guest entry, rescanning
+the same link for a replacement party and choosing between simultaneous invitations.
+
 `gingerbread-construction.spec.ts` uses eight bakers and an additional voter. It tests
 live build status changes inside an open ballot, voting on an unfinished build, sorting
 by ballot count, progress, reduced effects, and the host-led award reveal through a reload,

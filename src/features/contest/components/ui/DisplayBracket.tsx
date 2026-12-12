@@ -22,7 +22,7 @@ export { computeConnectorPaths, type ConnectorPath } from './bracketConnectors';
 
 interface DisplayBracketProps {
   model: DisplayModel;
-  soundControl?: ReactNode;
+  controls?: ReactNode;
 }
 
 const RAIN_LEFTS = [
@@ -108,7 +108,7 @@ function ChampionBanner({ champion, bakery }: { champion: DisplayChampion; baker
   );
 }
 
-export function DisplayBracket({ model, soundControl }: DisplayBracketProps) {
+export function DisplayBracket({ model, controls }: DisplayBracketProps) {
   const surface = getContestDisplaySurface(model.contestKind);
   const bakery = surface.kind === 'gingerbread';
   const phase = bakery ? bakeryPhases[model.phase] : formatLabel(model.phase);
@@ -143,7 +143,7 @@ export function DisplayBracket({ model, soundControl }: DisplayBracketProps) {
             <MaterialSymbol name={surface.eyebrowIcon} className="contest-display__eyebrow-icon" />
             On Air / {model.champion ? 'Champion crowned' : model.activeRoundName ?? 'Waiting'}
           </Link>
-          {soundControl}
+          {controls}
           <h1 className="contest-display__title">{model.contestName}</h1>
           <p className="contest-display__meta">
             {model.champion

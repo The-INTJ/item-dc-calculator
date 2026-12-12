@@ -6,7 +6,7 @@ import { buildJudgingTable, formatAverage } from '../../lib/presentation/judging
 import { BakeryStamp } from '../gingerbread/BakeryStamp';
 import { BakeryBoard } from '../gingerbread/BakeryBoard';
 import { CandyBurst, CandyShower } from '../gingerbread/CandyShower';
-import { DisplaySounds } from '../gingerbread/DisplaySounds';
+import { DisplayControls } from '../gingerbread/DisplayControls';
 import { MaterialSymbol } from '../ui/MaterialSymbol';
 
 export function JudgingDisplay({ contest, cards }: { contest: Contest; cards: Matchup[] }) {
@@ -30,7 +30,7 @@ export function JudgingDisplay({ contest, cards }: { contest: Contest; cards: Ma
             : phase === 'setup' ? `Meet the ${plural.toLowerCase()} as they arrive.` : phase === 'open'
             ? 'Choose any scorecard on your phone. Every entry is open.' : 'Judging is complete.'}</p>
         </div>
-        {bakery && <DisplaySounds contest={contest} cards={cards} />}
+        {bakery && <DisplayControls contest={contest} cards={cards} />}
         <Link href={`/contest/${encodeURIComponent(contest.id)}`} className="judging-display__join">
           <MaterialSymbol name="smartphone" /> {phase === 'closed' ? 'Open contest' : bakery ? phase === 'setup' ? 'Join the party' : 'Open sugar ballots' : 'Open scorecards'}
         </Link>
