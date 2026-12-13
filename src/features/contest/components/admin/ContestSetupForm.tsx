@@ -56,7 +56,7 @@ async function createContestFromDraft(
 
 export function ContestSetupForm({ onSuccess }: ContestSetupFormProps) {
   const router = useRouter();
-  const { upsertContest } = useContestStore();
+  const { upsertContest, loading } = useContestStore();
   const identity = useContestIdentity();
   const draft = useContestConfigDraft();
   const [scoringMode, setScoringMode] = useState<ScoringMode>('bracketed');
@@ -66,6 +66,8 @@ export function ContestSetupForm({ onSuccess }: ContestSetupFormProps) {
 
   const handleSubmit = async (event: React.FormEvent) => {
     event.preventDefault();
+    // A pending list response could replace the newly created party before the dashboard opens.
+    if (loading || isSubmitting) return;
     if (!identity.name.trim() || !identity.slug.trim()) {
       setError('Name and slug are required.');
       return;
@@ -127,18 +129,18 @@ export function ContestSetupForm({ onSuccess }: ContestSetupFormProps) {
         <PromptedAdvanceField checked={promptedAdvance} disabled={isSubmitting} onChange={setPromptedAdvance} />}
       {error ? <p className="admin-phase-controls__message--error">{error}</p> : null}
 
-      <SetupActions busy={isSubmitting} onCancel={() => router.push('/admin')} />
+      <SetupActions busy={isSubmitting} loading={loading} onCancel={() => router.push('/admin')} />
     </form>
   );
 }
 
-function SetupActions({ busy, onCancel }: { busy: boolean; onCancel: () => void }) {
+function SetupActions({ busy, loading, onCancel }: { busy: boolean; loading: boolean; onCancel: () => void }) {
   return (
     <div className="admin-contest-setup-form__actions">
       <button type="button" className="button-secondary" onClick={onCancel} disabled={busy}>
         Cancel
       </button>
-      <button type="submit" className="button-primary" disabled={busy}>
+      <button type="submit" className="button-primary" disabled={busy || loading} aria-busy={busy || loading}>
         {busy ? 'Creating...' : 'Create Contest'}
       </button>
     </div>

@@ -5,6 +5,7 @@ import type {
   ScoreEntry,
   UserRole,
 } from '../../contexts/contest/contestTypes';
+import { tableIds } from '../../lib/domain/simultaneousJudging';
 import { computeVotedRoundCount } from '../../lib/presentation/votingParticipation';
 
 export interface MatchupEntryRef {
@@ -24,6 +25,7 @@ export interface ParticipantDetails {
   /** Distinct rounds this participant voted in; null when no account is linked. */
   votedRoundCount: number | null;
   tableParticipation?: string;
+  team?: string;
 }
 
 export function participationLabel(participant: ParticipantDetails): string {
@@ -66,13 +68,17 @@ export function buildParticipants(
   matchups: Matchup[],
   contestScores: ScoreEntry[],
   simultaneous = false,
+  teams = false,
 ): ParticipantDetails[] {
   const list: ParticipantDetails[] = [];
   function tableParticipation(userId?: string) {
     if (!simultaneous) return undefined;
     if (!userId) return 'No account linked';
-    const count = new Set(contestScores.filter((s) => s.userId === userId).map((s) => s.entryId)).size;
-    return `${count} of ${contestants.length} scored`;
+    const teamId = voters.find(v => v.id === userId)?.teamId;
+    const own = teams && contestants.find(c => c.userId === userId || c.id === teamId);
+    const scores = contestScores.filter(s => s.userId === userId && (!own || s.matchupId !== tableIds(own.id).matchupId));
+    const count = new Set(scores.map(s => s.entryId)).size;
+    return `${count} of ${contestants.length - (own ? 1 : 0)} scored`;
   }
 
   // Build contestant entries first (they're the per-matchup competitors)
@@ -98,6 +104,7 @@ export function buildParticipants(
       id: voter.id,
       contestantId: null,
       displayName: voter.displayName,
+      ...(teams && voter.teamId && { team: contestants.find(c => c.id === voter.teamId)?.displayName }),
       tableParticipation: tableParticipation(voter.id),
       role: voter.role,
       entries: [],

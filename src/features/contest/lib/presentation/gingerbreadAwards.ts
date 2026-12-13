@@ -2,6 +2,7 @@ import type { Contest, Entry, Matchup, ScoreBreakdown } from '../../contexts/con
 import { unnamedTableEntry } from '../domain/entryLabels';
 import { buildDisplayModel } from './displayModel';
 import { buildJudgingTable } from './judgingTable';
+import { buildCredit } from '../domain/buildTeams';
 
 export interface AwardBuild {
   id: string;
@@ -64,7 +65,7 @@ function compareBuilds(contestId: string, category?: string) {
 
 function collectBuilds(contest: Contest, final: GingerbreadFinal, historical: Map<string, ScoreBreakdown>) {
   const builds = new Map<string, AwardBuild>();
-  const bakers = new Map(contest.contestants.map((baker) => [baker.id, baker.displayName]));
+  const bakers = new Map(contest.contestants.map((baker) => [baker.id, buildCredit(contest, baker)]));
   for (const entry of final.entries) {
     const baker = bakers.get(entry.contestantId);
     if (!baker) continue;

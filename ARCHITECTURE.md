@@ -202,6 +202,15 @@ below. The host, guest and TV use live Firestore subscriptions.
 When the stream is quiet or a device wakes up, a single contest-and-scorecards HTTP read
 catches it up. The client keeps any newer subscription update that arrives during that read.
 
+New simultaneous gingerbread tables set `outsideJudgesOnly` when judging first opens.
+Reopening an older table preserves its original scoring. The baker belongs to their build
+via `Contestant.userId`. Other judges can join via `POST /api/contest/contests/{id}/team`,
+which stores the contestant ID on `Voter.teamId`. Only an admin can move or release a judge.
+A team change and withdrawal of a conflicting vote update the roster, vote document and
+entry totals in one transaction. Both score submission paths read the roster again in their
+transaction so a concurrent join cannot leave a vote for the judge's own team.
+Progress counts eligible voter/build pairs. Award averages use only submitted ballots.
+
 Gingerbread entries carry an optional `buildStatus` of `in-progress` or `done`. An
 absent status means in progress. A baker or admin can change it through the existing
 entry endpoint. Status-only edits merge into the current entry in a transaction and

@@ -67,6 +67,7 @@ function ContestantCardBody({
  */
 export function ContestantCard({
   participant,
+  teamControl,
   bakery,
   rounds,
   tableEntryLabel,
@@ -77,6 +78,7 @@ export function ContestantCard({
   onRemoveContestant,
 }: {
   participant: ParticipantDetails;
+  teamControl?: React.ReactNode;
   bakery?: boolean;
   rounds: Contest['rounds'];
   tableEntryLabel?: string;
@@ -111,6 +113,7 @@ export function ContestantCard({
               <span className="admin-role-badge admin-role-badge--contestant">contestant</span>
             )}
             {build && <BuildStatusBadge status={build.buildStatus} />}
+            {participant.team && <span>Team · {participant.team}</span>}
           </div>
         </div>
         <div className="admin-participant-card__summary">
@@ -123,6 +126,7 @@ export function ContestantCard({
         </div>
       </button>
 
+      {expanded && teamControl}
       {expanded && (
         <ContestantCardBody
           participant={participant}

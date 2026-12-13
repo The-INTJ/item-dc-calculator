@@ -73,6 +73,8 @@ export interface ContestConfigItem extends ContestConfig {
 
 export interface Voter {
   id: string;
+  /** The baker this judge helped. Owners already link through Contestant.userId. */
+  teamId?: string;
   displayName: string;
   role: UserRole;
   contact?: string;
@@ -178,6 +180,8 @@ export interface Contest {
   scoringMode?: ScoringMode;
   /** Controls all scorecards together in simultaneous contests. */
   judgingPhase?: JudgingPhase;
+  /** Frozen when a gingerbread table opens. Absent on legacy games. */
+  outsideJudgesOnly?: boolean;
   /** Let the host call each Gingerbread award and reveal its winner separately. */
   promptedAdvance?: boolean;
   /** Number of prompts shown, starting at zero while the audience gathers. */

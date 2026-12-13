@@ -6,6 +6,7 @@ import { MATCHUP_CLOSED, SCORE_INVALID } from '@/contest/lib/domain/errorCodes';
 import { validateBallotScores } from './ballot-scores';
 import { ballotLog } from './ballot-telemetry';
 import { tableSelfVote } from '@/contest/lib/domain/autoVote';
+import { isTeamVote, ownTeamMessage } from '@/contest/lib/domain/buildTeams';
 
 interface RouteParams {
   params: Promise<{ id: string; matchupId: string }>;
@@ -43,6 +44,7 @@ export async function POST(request: Request, { params }: RouteParams) {
     return jsonError(matchupResult.error ?? 'Matchup not found.', 404);
   }
   const matchup = matchupResult.data;
+  if (isTeamVote(contest, matchup.entries, userId)) return jsonError(ownTeamMessage, 403);
   if (matchup.phase !== 'shake') {
     ballotLog.phaseGuardRejected(target, matchup.phase);
     return jsonError('Matchup is not open for scoring.', 409, MATCHUP_CLOSED);
@@ -90,6 +92,7 @@ export async function POST(request: Request, { params }: RouteParams) {
 
   if (!submitResult.success || !submitResult.data) {
     const message = submitResult.error ?? 'Failed to submit ballot';
+    if (message.includes(ownTeamMessage)) return jsonError(ownTeamMessage, 403);
     if (/not open for scoring/i.test(message)) {
       // The phase flipped between the pre-check and the transaction — the
       // in-transaction guard rejected the whole ballot.

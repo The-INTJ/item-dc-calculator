@@ -1,5 +1,6 @@
 import type { Contest, Matchup } from '../../contexts/contest/contestTypes';
 import { unnamedTableEntry } from '../domain/entryLabels';
+import { buildCredit, teamFor } from '../domain/buildTeams';
 
 export interface JudgingTableRow {
   contestantId: string;
@@ -8,18 +9,22 @@ export interface JudgingTableRow {
   description?: string;
   card?: Matchup;
   votes: number;
+  teamSize: number;
   average: number | null;
   rank: number | null;
 }
 
 export function buildJudgingTable(contest: Contest, cards: Matchup[]) {
   const byContestant = new Map(cards.map((card) => [card.entries[0]?.contestantId, card]));
+  const judges = [...new Set(contest.voters.map(voter => voter.id))];
+  const teams = judges.map(id => teamFor(contest, id)?.id);
   const rows = contest.contestants.map((person): JudgingTableRow => {
     const card = byContestant.get(person.id);
     const entry = card?.entries[0];
     const votes = entry?.voteCount ?? 0;
     return {
-      contestantId: person.id, creator: person.displayName, card,
+      contestantId: person.id, creator: buildCredit(contest, person), card,
+      teamSize: teams.filter(id => id === person.id).length,
       title: entry?.name.trim() || unnamedTableEntry(person.displayName, contest.config),
       description: entry?.description, votes, average: votes ? (entry?.sumScore ?? 0) / votes : null, rank: null,
     };
@@ -48,7 +53,8 @@ export function judgingProgress(contest: Contest, rows: JudgingTableRow[]) {
   // Vote counts can arrive ahead of the participant stream.
   const judges = Math.max(voters.size, ...rows.map((row) => row.votes));
   const done = rows.filter((row) => row.card?.entries[0].buildStatus === 'done').length;
-  return { judges, expected: judges * rows.length, done };
+  const expected = rows.reduce((sum, row) => sum + Math.max(judges - row.teamSize, row.votes), 0);
+  return { judges, expected, done };
 }
 
 export function formatAverage(average: number) {

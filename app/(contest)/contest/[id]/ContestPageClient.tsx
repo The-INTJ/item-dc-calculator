@@ -18,6 +18,8 @@ import { GingerbreadJudgingCard } from '@/contest/components/gingerbread/Gingerb
 import { GingerbreadAwards } from '@/contest/components/gingerbread/GingerbreadAwards';
 import { gingerbreadFinal } from '@/contest/lib/presentation/gingerbreadAwards';
 import { PartyGuestForm } from '@/contest/components/gingerbread/PartyGuestForm';
+import { TeamPicker } from '@/contest/components/gingerbread/TeamPicker';
+import { teamFor } from '@/contest/lib/domain/buildTeams';
 import { useResolvedContest } from '@/contest/lib/hooks/useResolvedContest';
 import { useJudgingTableRecovery } from '@/contest/lib/realtime/useJudgingTableRecovery';
 import { getContestantLabel, getEntryLabel } from '@/contest/lib/domain/contestLabels';
@@ -49,17 +51,21 @@ export default function ContestPageClient({ contestId, initialContest }: Contest
   const userId = session?.firebaseUid ?? session?.sessionId ?? null;
   useJudgingTableRecovery(contest, matchups, Boolean(userId));
   const contestRole = getUserContestRole(userId, contest);
-  const ballots = useUserVotesForContest(contest.id, userId);
+  const teamId = teamFor(contest, userId)?.id;
+  const ballots = useUserVotesForContest(contest.id, userId, teamId);
   const contestantLabel = getContestantLabel(contest.config);
   const entryLabel = getEntryLabel(contest.config);
-  const showContestantButton = userId && !final && contestRole !== 'contestant' && (!simultaneous || contest.judgingPhase !== 'closed');
+  const showContestantButton = userId && !teamId && !final && contestRole !== 'contestant' && (!simultaneous || contest.judgingPhase !== 'closed');
 
   const mine = useMyMatchupEntries(contest, matchups, userId);
   const editor = <MyMatchupEntriesSection contest={contest} entryLabel={entryLabel} {...mine} />;
 
-  const selectedMatchup = selectedMatchupId
-    ? matchups.find((m) => m.id === selectedMatchupId) ?? null
-    : null;
+  const selectedMatchup = matchups.find(matchup => matchup.id === selectedMatchupId);
+  const ownBallot = Boolean(teamId && selectedMatchup?.entries[0]?.contestantId === teamId);
+  useEffect(() => {
+    // A host can assign a team while the judge has that build open on another device.
+    if (ownBallot) closeBallot();
+  }, [ownBallot, closeBallot]);
 
   return (
     <div className="contest-detail-page" data-bakery={contest.config?.theme === 'gingerbread' || undefined}>
@@ -68,7 +74,10 @@ export default function ContestPageClient({ contestId, initialContest }: Contest
 
       {final && userId && <GingerbreadAwards key={contest.id} contest={contest} final={final} />}
       {birthday && !final && editor}
-      {!final && simultaneous && userId && <JudgingTable contest={contest} cards={matchups} ballots={ballots} onScore={setSelectedMatchupId} />}
+      {userId && !final && <TeamPicker contest={contest} cards={matchups} userId={userId}
+        displayName={session?.profile.displayName ?? 'Guest'} />}
+      {!final && simultaneous && userId && <JudgingTable contest={contest} cards={matchups} teamId={teamId}
+        ballots={ballots} onScore={setSelectedMatchupId} />}
       {!final && !simultaneous && (!birthday || userId) && <ContestRoundNavigator
         rounds={rounds}
         activeRoundId={activeRoundId}
@@ -100,7 +109,7 @@ export default function ContestPageClient({ contestId, initialContest }: Contest
       {!final && <ContestantRoster contest={contest} contestantLabel={contestantLabel} />}
       {contest.config?.theme === 'gingerbread' && <GingerbreadJudgingCard config={contest.config} />}
 
-      {selectedMatchup && (
+      {selectedMatchup && !ownBallot && (
         <VoteModal
           key={selectedMatchup.id}
           open

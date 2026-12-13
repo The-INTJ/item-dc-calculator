@@ -47,6 +47,7 @@ export interface ContestsProvider {
  * a participant; their per-game Entry records live on each Matchup.
  */
 export interface ContestantsProvider {
+  setTeam(contestId: string, judgeId: string, teamId: string | null, name: string, host: boolean): Promise<ProviderResult<void>>;
   register(contestId: string, userId: string, displayName: string, contact?: string): Promise<ProviderResult<string>>;
   listByContest(contestId: string): Promise<ProviderResult<Contestant[]>>;
   getById(contestId: string, contestantId: string): Promise<ProviderResult<Contestant | null>>;

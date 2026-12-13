@@ -12,6 +12,8 @@ import {
 } from './participantDetails';
 import { useContestantActions } from './useContestantActions';
 import { getEntryLabel } from '../../lib/domain/contestLabels';
+import { usesBuildTeams } from '../../lib/domain/buildTeams';
+import { TeamPicker } from '../gingerbread/TeamPicker';
 
 interface AdminContestantsProps {
   contest: Contest;
@@ -35,6 +37,7 @@ export function AdminContestants({ contest, matchups, contestScores }: AdminCont
   const contestants = contest.contestants ?? [];
   const voters = contest.voters ?? [];
   const simultaneous = contest.scoringMode === 'simultaneous';
+  const teams = usesBuildTeams(contest);
   const setup = (contest.judgingPhase ?? 'setup') === 'setup';
   const firstRoundSeeded = rounds.length > 0 && matchups.some((m) => m.roundId === rounds[0].id);
 
@@ -45,8 +48,8 @@ export function AdminContestants({ contest, matchups, contestScores }: AdminCont
 
   const participants = useMemo<ParticipantDetails[]>(
     () =>
-      buildParticipants(contestants, voters, entriesByContestantId, rounds, matchups, contestScores, simultaneous),
-    [contestants, voters, entriesByContestantId, rounds, matchups, contestScores, simultaneous],
+      buildParticipants(contestants, voters, entriesByContestantId, rounds, matchups, contestScores, simultaneous, teams),
+    [contestants, voters, entriesByContestantId, rounds, matchups, contestScores, simultaneous, teams],
   );
 
   return (
@@ -67,6 +70,8 @@ export function AdminContestants({ contest, matchups, contestScores }: AdminCont
             <ContestantCard
               key={participant.id}
               participant={participant}
+              teamControl={teams && !participant.contestantId &&
+                <TeamPicker host contest={contest} cards={matchups} userId={participant.id} displayName={participant.displayName} />}
               bakery={contest.config?.theme === 'gingerbread'}
               tableEntryLabel={simultaneous ? getEntryLabel(contest.config) : undefined}
               readOnly={simultaneous && contest.judgingPhase === 'closed'}

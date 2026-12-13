@@ -19,9 +19,12 @@ export async function createBirthdayParty(host: Page, roundCount: number, scorin
   for (const category of categories) await expect(host.getByText(category, { exact: true })).toBeVisible();
   await expect(host.getByText('How clear is the concept, and how fully did they commit to it?')).toBeVisible();
   await expect(host.locator('.bakery-judging-card svg')).toHaveCount(4);
+  const created = host.waitForResponse(r => r.url().endsWith('/api/contest/contests') && r.request().method() === 'POST');
   await host.getByRole('button', { name: 'Create Contest', exact: true }).click();
+  const { id } = await (await created).json();
   const party = host.getByRole('link', { name: 'Open birthday party' });
   await expect(party).toBeVisible();
+  await expect(party).toHaveAttribute('href', `/contest/${id}`);
   const partyUrl = new URL((await party.getAttribute('href'))!, host.url());
   for (let n = 1; n <= roundCount; n++) {
     await host.getByRole('button', { name: 'Add round' }).click();

@@ -1,0 +1,20 @@
+.baking-team {
+  background: #fffbef;
+  border: 1px solid #dfcfb3;
+  border-radius: .85rem;
+  color: #184c3d;
+  min-width: 0;
+  padding: .85rem 1rem;
+  overflow-wrap: anywhere;
+  summary { cursor: pointer; font-weight: 700; }
+  .bakery-stamp { margin: 0 .55rem 0 .2rem; vertical-align: middle; width: 1.7rem; }
+  p { color: #574237; font-size: .94rem; line-height: 1.45; margin: .6rem 0 0; }
+  > div { display: flex; flex-wrap: wrap; gap: .6rem; margin-top: .8rem; }
+  select {
+    background: white; border: 1px solid #927e68; border-radius: .5rem;
+    color: #38241f; flex: 1 1 13rem; font-size: 1rem; min-height: 44px; min-width: 0; padding: .55rem;
+  }
+  [role="alert"] { color: #9d3240; }
+}
+.admin-participant-card .baking-team { margin: .75rem; }
+.judging-table .team-label { color: var(--pine); font-size: .92rem; font-weight: 650; }

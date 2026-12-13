@@ -9,6 +9,7 @@
 import type { Contestant, ContestantsProvider, ProviderResult } from '../../backend/types';
 import { success, error, generateId, withDb } from '../../backend/providerUtils';
 import { createArrayEntityOperations } from '../arrayEntityAdapter';
+import { planTeamChange, teamFor } from '../../domain/buildTeams';
 import type { FirestoreAdapter } from '../firestoreAdapter';
 
 export function createFirebaseContestantsProvider(adapter: FirestoreAdapter): ContestantsProvider {
@@ -21,10 +22,15 @@ export function createFirebaseContestantsProvider(adapter: FirestoreAdapter): Co
   });
 
   return {
+    setTeam(contestId, judgeId, teamId, name, host) {
+      return withDb(adapter, () => adapter.mutateContest(contestId,
+        contest => planTeamChange(contest, judgeId, teamId, name, host)));
+    },
     register(contestId, userId, displayName, contact) {
       const newId = generateId('contestant');
       return withDb(adapter, () => adapter.mutateContest(contestId, (contest) => {
         const existing = contest.contestants.find((person) => person.userId === userId);
+        if (!existing && teamFor(contest, userId)) throw new Error('You already belong to a team.');
         const contestant = { ...existing, id: existing?.id ?? newId, userId, displayName, ...(contact && { contact }) };
         const contestants = existing
           ? contest.contestants.map((person) => person.id === existing.id ? contestant : person)
@@ -41,7 +47,17 @@ export function createFirebaseContestantsProvider(adapter: FirestoreAdapter): Co
     getById: operations.getById,
     create: operations.create,
     update: operations.update,
-    delete: operations.delete,
+    delete(contestId, contestantId) {
+      return withDb(adapter, () => adapter.mutateContest(contestId, (contest) => {
+        const contestants = contest.contestants.filter(baker => baker.id !== contestantId);
+        const voters = contest.voters.map(judge => {
+          if (judge.teamId !== contestantId) return judge;
+          const { teamId: _teamId, ...independent } = judge;
+          return independent;
+        });
+        return { updates: { contestants, voters }, value: undefined };
+      }));
+    },
 
     async removeCascade(contestId, contestantId): Promise<ProviderResult<void>> {
       try {

@@ -131,7 +131,7 @@ test('eight builders and a judge see live progress and a host-stepped ceremony',
         : score(bakers[(i + offset) % 8].page, house, points[i] ?? low)));
     }
     const received = tv.getByRole('progressbar', { name: 'Sugar ballots received' });
-    await expect(received).toHaveAttribute('aria-valuetext', '31 of 72');
+    await expect(received).toHaveAttribute('aria-valuetext', '31 of 64');
     for (const page of [tv, judge]) {
       const sorted = page.locator('.sugar-board__grid h3, .judging-table li h3');
       await expect(sorted.first()).toHaveText(bakers[7].house);

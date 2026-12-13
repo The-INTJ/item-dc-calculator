@@ -7,6 +7,7 @@
 import type { ContestsProvider, Contest, ProviderResult } from '../../backend/types';
 import { generateId, withDb } from '../../backend/providerUtils';
 import { withAwardProgress } from '../../domain/awardProgress';
+import { usesBuildTeams } from '../../domain/buildTeams';
 import type { FirestoreAdapter } from '../firestoreAdapter';
 
 /**
@@ -51,12 +52,15 @@ export function createFirebaseContestsProvider(adapter: FirestoreAdapter): Conte
 
     update(id, updates): Promise<ProviderResult<Contest>> {
       return withDb(adapter, () => adapter.mutateContest(id, (contest) => {
+        if (usesBuildTeams(contest) && (updates.voters || updates.contestants)) {
+          throw new Error('Use registration or team changes to update the roster.');
+        }
         // Carry the setup rubric into the first round or the open judging table.
         const starting = updates.judgingPhase === 'open' || updates.rounds?.length;
         const inSetup = !contest.rounds?.length && (contest.judgingPhase ?? 'setup') === 'setup';
         const patch = withAwardProgress(contest, updates);
         const changes = starting && inSetup && contest.config?.theme === 'gingerbread'
-          ? { config: contest.config, ...patch } : patch;
+          ? { config: contest.config, ...patch, ...(updates.judgingPhase === 'open' && { outsideJudgesOnly: true }) } : patch;
         return { updates: changes, value: { ...contest, ...changes } };
       }));
     },

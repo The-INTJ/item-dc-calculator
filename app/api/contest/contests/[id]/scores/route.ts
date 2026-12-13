@@ -1,6 +1,7 @@
 import { jsonError, jsonSuccess, parseBody } from '../../../_lib/http';
 import { getContestByParam } from '@/contest/lib/backend/serverProvider';
 import { tableSelfVote } from '@/contest/lib/domain/autoVote';
+import { isTeamVote, ownTeamMessage } from '@/contest/lib/domain/buildTeams';
 import { requireAuth } from '../../../_lib/requireAuth';
 import { SubmitScoreBodySchema } from '@/contest/lib/schemas';
 import { MATCHUP_CLOSED, SCORE_INVALID } from '@/contest/lib/domain/errorCodes';
@@ -46,9 +47,7 @@ export async function GET(request: Request, { params }: RouteParams) {
 
 export async function POST(request: Request, { params }: RouteParams) {
   const auth = await requireAuth(request);
-  if (auth.response) {
-    return auth.response;
-  }
+  if (auth.response) return auth.response;
 
   const { id } = await params;
   const { provider, contest, error } = await getContestByParam(id);
@@ -57,9 +56,7 @@ export async function POST(request: Request, { params }: RouteParams) {
   }
 
   const bodyResult = await parseBody(request, SubmitScoreBodySchema);
-  if (!bodyResult.ok) {
-    return bodyResult.response;
-  }
+  if (!bodyResult.ok) return bodyResult.response;
 
   const body = bodyResult.data;
   const entryId = body.entryId.trim();
@@ -73,6 +70,7 @@ export async function POST(request: Request, { params }: RouteParams) {
     return jsonError(matchupResult.error ?? 'Matchup not found.', 404);
   }
   const matchup = matchupResult.data;
+  if (isTeamVote(contest, matchup.entries, userId)) return jsonError(ownTeamMessage, 403);
   if (matchup.phase !== 'shake') {
     harnessLog({
       domain: 'voting',
@@ -128,6 +126,7 @@ export async function POST(request: Request, { params }: RouteParams) {
 
   if (!submitResult.success || !submitResult.data) {
     const message = submitResult.error ?? 'Failed to submit score';
+    if (message.includes(ownTeamMessage)) return jsonError(ownTeamMessage, 403);
     if (/not open for scoring/i.test(message)) return jsonError('Judging is closed.', 409, MATCHUP_CLOSED);
     const status = message.startsWith('Validation:') ? 400 : 500;
     return jsonError(message, status);
