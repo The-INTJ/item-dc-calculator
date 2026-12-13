@@ -27,7 +27,7 @@ export function MyMatchupEntriesSection({
 
   return (
     <>
-      {pendingEntryCount > 0 && !bakery && (
+      {pendingEntryCount > 0 && !contest.config?.theme && (
         <aside className="matchup-entry-banner" role="status">
           <strong>
             {pendingEntryCount === 1

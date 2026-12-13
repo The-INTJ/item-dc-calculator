@@ -3,9 +3,9 @@ import type { Contest } from '../../contexts/contest/contestTypes';
 /** Run inside the contest transaction so two hosts pressing Next cannot skip a reveal. */
 export function withAwardProgress(contest: Contest, updates: Partial<Contest>): Partial<Contest> {
   const { awardStep, promptedAdvance, judgingPhase } = updates;
-  if (contest.config?.theme !== 'gingerbread') {
+  if (!contest.config?.theme) {
     if (promptedAdvance !== undefined || awardStep !== undefined) {
-      throw new Error('Prompted awards are available for Gingerbread contests.');
+      throw new Error('Prompted awards are available for Gingerbread and Mixology contests.');
     }
     return updates;
   }

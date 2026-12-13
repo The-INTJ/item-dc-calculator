@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import { useContestStore } from '../../contexts/contest/ContestContext';
 import type { BuildStatus, Entry } from '../../contexts/contest/contestTypes';
-import { playCue, unlockSound } from '../../lib/gingerbreadSounds';
+import { playCue, unlockSound } from '../../lib/partySounds';
 import { BuildStatusMark } from '../gingerbread/BuildStatusBadge';
 
 /** Save status independently, even before the baker has named the build. */

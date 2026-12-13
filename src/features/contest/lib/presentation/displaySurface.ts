@@ -46,8 +46,8 @@ const MIXOLOGY_SURFACE: ContestDisplaySurface = {
   standbyPanelLabel: 'Shake Standby',
   nextPanelLabel: 'On Deck',
   feedLabel: 'Pour feed',
-  feedActiveMessage: 'Shakers are moving. Scores pour in from cached drink aggregates.',
-  feedStandbyMessage: 'No shaker is live yet. The bar is stocked and watching.',
+  feedActiveMessage: 'Pick up your phone to score this round.',
+  feedStandbyMessage: 'The bar is getting ready for the next round.',
   activeSpotlightLabel: 'Game is active',
   standbySpotlightLabel: 'No game is currently in shake mode',
   centerIcon: 'local_bar',
@@ -84,7 +84,7 @@ const GINGERBREAD_SURFACE: ContestDisplaySurface = {
 };
 
 export function normalizeContestKind(config?: ContestConfig): ContestDisplayKind {
-  if (config?.theme === 'gingerbread') return 'gingerbread';
+  if (config?.theme) return config.theme;
   const topic = config?.topic ?? '';
   const entryLabel = config?.entryLabel ?? '';
   const entryLabelPlural = config?.entryLabelPlural ?? '';

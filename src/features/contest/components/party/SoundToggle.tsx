@@ -1,7 +1,7 @@
 'use client';
 
 import { useSyncExternalStore } from 'react';
-import { soundState, subscribeToSound, toggleSound } from '../../lib/gingerbreadSounds';
+import { soundState, subscribeToSound, toggleSound } from '../../lib/partySounds';
 import { MaterialSymbol } from '../ui/MaterialSymbol';
 
 export function SoundToggle({ compact = false }: { compact?: boolean }) {

@@ -4,6 +4,7 @@ import { buildCredit, teamFor } from '../domain/buildTeams';
 
 export interface JudgingTableRow {
   contestantId: string;
+  rosterIndex: number;
   creator: string;
   title: string;
   description?: string;
@@ -18,12 +19,12 @@ export function buildJudgingTable(contest: Contest, cards: Matchup[]) {
   const byContestant = new Map(cards.map((card) => [card.entries[0]?.contestantId, card]));
   const judges = [...new Set(contest.voters.map(voter => voter.id))];
   const teams = judges.map(id => teamFor(contest, id)?.id);
-  const rows = contest.contestants.map((person): JudgingTableRow => {
+  const rows = contest.contestants.map((person, rosterIndex): JudgingTableRow => {
     const card = byContestant.get(person.id);
     const entry = card?.entries[0];
     const votes = entry?.voteCount ?? 0;
     return {
-      contestantId: person.id, creator: buildCredit(contest, person), card,
+      contestantId: person.id, rosterIndex, creator: buildCredit(contest, person), card,
       teamSize: teams.filter(id => id === person.id).length,
       title: entry?.name.trim() || unnamedTableEntry(person.displayName, contest.config),
       description: entry?.description, votes, average: votes ? (entry?.sumScore ?? 0) / votes : null, rank: null,
@@ -32,7 +33,7 @@ export function buildJudgingTable(contest: Contest, cards: Matchup[]) {
   // The contest and its scorecards arrive on separate realtime listeners.
   const final = contest.judgingPhase === 'closed' && rows.every((row) => row.card?.phase === 'scored');
   // A stable count sort preserves signup order for ties. Never use points as a tiebreak here.
-  if (contest.config?.theme === 'gingerbread' && contest.judgingPhase === 'open') {
+  if (contest.config?.theme && contest.judgingPhase === 'open') {
     rows.sort((a, b) => b.votes - a.votes);
   }
   if (final) {

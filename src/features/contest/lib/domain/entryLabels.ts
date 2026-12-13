@@ -12,8 +12,8 @@ export function unnamedTableEntry(name: string, config?: ContestConfig) {
  * without blocking the round from starting.
  */
 export function getMissingEntryQuip(contestantName: string | null, config?: ContestConfig): string {
-  if (config?.theme === 'gingerbread') {
-    const label = (config.entryLabel || 'Build').toLowerCase();
+  if (config?.theme) {
+    const label = (config.entryLabel || (config.theme === 'gingerbread' ? 'Build' : 'Drink')).toLowerCase();
     return contestantName ? `${contestantName}’s ${label}` : `Unnamed ${label}`;
   }
   const name = contestantName?.trim() || 'This contestant';

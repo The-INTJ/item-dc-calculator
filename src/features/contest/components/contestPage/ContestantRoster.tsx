@@ -1,5 +1,6 @@
 'use client';
 
+import { Glass } from '../mixology/Glass';
 import type { Contest } from '../../contexts/contest/contestTypes';
 import { getContestantLabelPlural } from '../../lib/domain/contestLabels';
 import { buildCredit } from '../../lib/domain/buildTeams';
@@ -9,7 +10,7 @@ interface ContestantRosterProps {
   contestantLabel: string;
 }
 
-/** Show every birthday baker, or a short roster preview for other contests. */
+/** Show the complete party roster, or a short roster preview for other contests. */
 export function ContestantRoster({ contest, contestantLabel }: ContestantRosterProps) {
   const contestantCount = contest.contestants?.length ?? 0;
   const plural = getContestantLabelPlural(contest.config);
@@ -24,9 +25,11 @@ export function ContestantRoster({ contest, contestantLabel }: ContestantRosterP
         <p className="contest-empty">No {plural.toLowerCase()} have registered yet.</p>
       ) : (
         <div className="contest-entry-preview__list">
-          {(contest.config?.theme === 'gingerbread' ? contest.contestants : contest.contestants.slice(0, 6)).map((c) => (
+          {(contest.config?.theme ? contest.contestants : contest.contestants.slice(0, 6)).map((c, i) => (
             <div key={c.id} className="contest-entry-row">
-              <span className="contest-entry-row__image" aria-hidden="true" />
+              <span className="contest-entry-row__image" aria-hidden="true">
+                {contest.config?.theme === 'mixology' && <Glass index={i} />}
+              </span>
               <span className="contest-entry-row__body">
                 <strong>{buildCredit(contest, c)}</strong>
               </span>

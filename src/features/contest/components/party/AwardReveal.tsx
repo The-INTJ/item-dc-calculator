@@ -1,22 +1,23 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { playCue, unlockSound } from '../../lib/gingerbreadSounds';
-import { podiumLabels, type GingerbreadAwards } from '../../lib/presentation/gingerbreadAwards';
+import { playCue, unlockSound } from '../../lib/partySounds';
+import { podiumLabels, type PartyAwards } from '../../lib/presentation/partyAwards';
 import { AwardSpotlight } from './AwardSpotlight';
-import { CandyBurst } from './CandyShower';
+import { CandyBurst } from '../gingerbread/CandyShower';
 import { formatAverage } from '../../lib/presentation/judgingTable';
 import { MaterialSymbol } from '../ui/MaterialSymbol';
-import { BakeryStamp } from './BakeryStamp';
+import { TastingIcon } from '../mixology/MixologyArt';
+import { BakeryStamp } from '../gingerbread/BakeryStamp';
 
-function CategoryWinners({ categories, beat }: Pick<GingerbreadAwards, 'categories'> & { beat: number }) {
+function CategoryWinners({ categories, beat, mix }: Pick<PartyAwards, 'categories'> & { beat: number; mix: boolean }) {
   return (
     <section aria-label="Category winners">
       <h2>Category winners</h2>
       <ul className="bakery-awards__categories">
         {categories.map(({ category, winner }, index) => (
           <li key={category.id} data-revealed={index < beat || undefined}>
-            <h3><BakeryStamp shape={category.id} />{category.label}</h3>
+            <h3>{mix ? <TastingIcon shape={category.id} /> : <BakeryStamp shape={category.id} />}{category.label}</h3>
             {index < beat && <div className="bakery-awards__prize">
               <strong>{winner.name}</strong><p>by {winner.baker}</p>
             </div>}
@@ -27,7 +28,7 @@ function CategoryWinners({ categories, beat }: Pick<GingerbreadAwards, 'categori
   );
 }
 
-function Podium({ podium, shown }: Pick<GingerbreadAwards, 'podium'> & { shown: number }) {
+function Podium({ podium, shown }: Pick<PartyAwards, 'podium'> & { shown: number }) {
   return (
     <section aria-label="Overall top three">
       <h2>Overall top three</h2>
@@ -48,12 +49,13 @@ function Podium({ podium, shown }: Pick<GingerbreadAwards, 'podium'> & { shown: 
 }
 
 interface RevealProps {
-  awards: GingerbreadAwards;
+  awards: PartyAwards;
   display: boolean;
   step?: number;
+  mix: boolean;
 }
 
-export function AwardReveal({ awards, display, step }: RevealProps) {
+export function AwardReveal({ awards, display, step, mix }: RevealProps) {
   const { categories, podium } = awards;
   const total = categories.length + podium.length;
   const [automaticBeat, setBeat] = useState(1);
@@ -82,12 +84,12 @@ export function AwardReveal({ awards, display, step }: RevealProps) {
   }
 
   if (!total) return <p role="status">No scores were submitted.</p>;
-  if (prompted && step <= total * 2) return <AwardSpotlight awards={awards} step={step} display={display} />;
+  if (prompted && step <= total * 2) return <AwardSpotlight mix={mix} awards={awards} step={step} display={display} />;
   return (
     <div className="bakery-awards__reveal" data-crowned={complete || undefined}>
       {display && !prompted && <CandyBurst key={beat} grand={complete} />}
       <div aria-live="polite" aria-relevant="additions">
-        {categories.length > 0 && <CategoryWinners categories={categories} beat={beat} />}
+        {categories.length > 0 && <CategoryWinners mix={mix} categories={categories} beat={beat} />}
         {shown > 0 && <Podium podium={podium} shown={shown} />}
       </div>
       {display && !prompted && <button type="button" className="bakery-awards__control" onClick={control}>

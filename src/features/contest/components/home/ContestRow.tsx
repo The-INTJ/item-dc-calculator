@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { TastingIcon } from '../mixology/MixologyArt';
 import { BakeryStamp } from '../gingerbread/BakeryStamp';
 import type { HomepageContestRow } from '@/contest/lib/presentation/buildHomepageView';
 
@@ -9,9 +10,9 @@ interface ContestRowProps {
 export default function ContestRow({ row }: ContestRowProps) {
   return (
     <li>
-      <Link href={row.href} className="contest-list-row" data-bakery={row.birthday || undefined}>
+      <Link href={row.href} className="contest-list-row" data-bakery={row.theme === 'gingerbread' || undefined} data-mixology={row.theme === 'mixology' || undefined}>
         <span className="contest-list-row__avatar" aria-hidden="true">
-          {row.birthday ? <BakeryStamp shape="construction" /> : row.initials}
+          {row.theme === 'mixology' ? <TastingIcon shape="glass" /> : row.theme === 'gingerbread' ? <BakeryStamp shape="construction" /> : row.initials}
         </span>
         <span className="contest-list-row__body">
           <span className="contest-list-row__name">{row.name}</span>

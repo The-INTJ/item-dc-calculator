@@ -1,0 +1,89 @@
+// Local palette for the contest, ballot portal and shared party components.
+[data-mixology] {
+  --pine: #0c4c4c;
+  --jam: #a43043;
+  --biscuit: #f7bd6a;
+  --icing: #fffaf0;
+  --cocoa: #102f35;
+  --bakery-type: 'Fraunces', Georgia, serif;
+  --text-strong: var(--cocoa);
+  --text-default: #183c41;
+  --text-muted: #496063;
+  --text-subtle: #506465;
+  --text-special: var(--jam);
+  --text-link: var(--pine);
+  --text-success: var(--pine);
+  --bg-surface: var(--icing);
+  --bg-surface-sunken: #f5eddd;
+  --border-default: #a99d84;
+  --border-subtle: #e2d5bc;
+  --c-cyan-500: #0f6963;
+  --c-cyan-600: #0a534d;
+  --action-primary-bg: var(--pine);
+  --action-primary-bg-hover: #052f37;
+  --action-accent-bg: var(--jam);
+  --action-accent-bg-hover: #792139;
+  --r-card: 16px;
+  --night: radial-gradient(ellipse at 73% 30%, #155156, transparent 63%), #082832;
+  color: var(--text-default);
+  :focus-visible { outline: 3px solid #e28231; outline-offset: 2px; }
+}
+
+.contest-app:has(.contest-detail-page[data-mixology]) {
+  background: #f3ecde;
+  min-height: 100dvh;
+  .site-header { background: #082832; }
+  .site-header__logo { background: #ffce85; color: #113639; }
+  .auth-banner { display: none; }
+}
+.contest-detail-page[data-mixology] {
+  gap: 1.15rem;
+  max-width: 60rem;
+  .bakery-invitation {
+    background: var(--night);
+    border: 1px solid #173a40;
+    box-shadow: inset 0 0 0 6px #0d3338, inset 0 0 0 7px #ddad6b88;
+    grid-template-columns: minmax(0, 1.16fr) minmax(0, 1fr);
+    &::after { display: none; }
+    .bakery-kicker { color: #ffcd89; }
+    h1 { font-size: clamp(2.2rem, 4.5vw, 4rem); }
+  }
+  .bakery-invitation__copy { padding: clamp(1.6rem, 3vw, 2.75rem); }
+  .bakery-links a { background: #ffcf87; border-color: #ffcf87; color: #152e36; }
+  .bakery-links a:hover { background: var(--icing); }
+  .bakery-guest { border-left: 5px solid var(--jam); }
+  .bakery-copy-link input { min-width: 0; }
+  :is(.contest-rounds__hero-title, .contest-entry-preview__header h2, .matchup-entry-section h2) { font-family: var(--bakery-type); }
+  :is(.contest-rounds, .contest-rounds__hero, .contest-rounds__matchups, .contest-rounds__matchup) {
+    grid-template-columns: minmax(0, 1fr);
+    min-width: 0;
+  }
+  .contest-rounds__matchup-name { min-width: 0; overflow-wrap: anywhere; white-space: normal; }
+  .contest-entry-preview__list { grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr)); }
+  .contest-entry-row__image { background: #103e42; border-radius: 50%; display: grid; place-items: center; }
+  .contest-entry-row__image .mix-glass { width: 75%; }
+  .contestant-cta { align-items: center; background: #d9e8db; border: 1px solid #bad0bd; }
+}
+.contest-list-row[data-mixology] .contest-list-row__avatar { background: #103f43; }
+.bakery-preview[data-mixology] {
+  background: var(--night);
+  > .mix-art { max-width: 14rem; }
+  > .bakery-kicker { color: #ffcf87; justify-content: center; }
+  > p { color: var(--icing); }
+}
+.bakery-display-join[data-mixology] {
+  background: var(--night);
+  h1 { font-family: var(--bakery-type); }
+}
+@media (max-width: 620px) {
+  .contest-detail-page[data-mixology] .bakery-invitation {
+    grid-template-columns: minmax(0, 1fr);
+    .mix-art { grid-row: 1; margin: .65rem auto 0; width: min(61%, 12rem); }
+    .bakery-invitation__copy { padding: .45rem 1.15rem 1.4rem; text-align: center; }
+    .bakery-kicker { font-size: .69rem; }
+    .bakery-kicker, .bakery-links { justify-content: center; }
+    h1 { margin: .35rem 0 .55rem; }
+    .bakery-links { gap: .42rem; margin-top: .85rem; }
+    .bakery-links :is(a, button) { flex: 1 1 auto; font-size: .78rem; justify-content: center; padding-inline: .45rem; }
+  }
+}

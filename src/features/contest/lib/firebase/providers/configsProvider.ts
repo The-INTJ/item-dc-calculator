@@ -5,17 +5,21 @@
  */
 
 import type { ConfigsProvider, ContestConfigItem, ProviderResult } from '../../backend/types';
+import { mixologyTemplate } from '../../domain/mixology';
 import { generateId, withDb } from '../../backend/providerUtils';
 import type { FirestoreAdapter } from '../firestoreAdapter';
 
 export function createFirebaseConfigsProvider(adapter: FirestoreAdapter): ConfigsProvider {
   return {
     async list(): Promise<ProviderResult<ContestConfigItem[]>> {
-      return withDb(adapter, () => adapter.listConfigs());
+      return withDb(adapter, async () => (await adapter.listConfigs()).map(mixologyTemplate));
     },
 
     async getById(configId: string): Promise<ProviderResult<ContestConfigItem | null>> {
-      return withDb(adapter, () => adapter.getConfig(configId));
+      return withDb(adapter, async () => {
+        const config = await adapter.getConfig(configId);
+        return config && mixologyTemplate(config);
+      });
     },
 
     async create(config: Omit<ContestConfigItem, 'id'> & { id?: string }): Promise<ProviderResult<ContestConfigItem>> {

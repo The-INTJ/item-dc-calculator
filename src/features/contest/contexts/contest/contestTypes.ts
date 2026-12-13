@@ -47,7 +47,7 @@ export interface AttributeConfig {
  */
 export interface ContestConfig {
   /** Optional built-in art direction, independent of editable contest labels. */
-  theme?: 'gingerbread';
+  theme?: 'gingerbread' | 'mixology';
   /** The type of contest (e.g., "Mixology", "Chili", "Cosplay") */
   topic: string;
   /** Scoring dimensions for this contest type */
@@ -182,7 +182,7 @@ export interface Contest {
   judgingPhase?: JudgingPhase;
   /** Frozen when a gingerbread table opens. Absent on legacy games. */
   outsideJudgesOnly?: boolean;
-  /** Let the host call each Gingerbread award and reveal its winner separately. */
+  /** Let the host call each award and reveal its winner separately. */
   promptedAdvance?: boolean;
   /** Number of prompts shown, starting at zero while the audience gathers. */
   awardStep?: number;

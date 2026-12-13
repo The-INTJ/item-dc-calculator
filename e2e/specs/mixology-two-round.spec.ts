@@ -24,6 +24,7 @@ type VoteScores = Record<string, number>;
 test.setTimeout(240_000);
 
 const MIXOLOGY_CONFIG = {
+  theme: 'mixology' as const,
   topic: 'Mixology',
   entryLabel: 'Drink',
   entryLabelPlural: 'Drinks',
@@ -142,6 +143,9 @@ test('six users complete a two-round mixology bracket through the UI', async ({
   await expect(
     adminPage.getByRole('button', { name: /round 2.*1 matchup.*closed/i }),
   ).toBeVisible();
+  await expect(voterPage.getByRole('region', { name: 'Mixology awards' })).toBeVisible();
+  await expect(voterPage.getByRole('region', { name: 'Overall top three' }).getByRole('listitem').first())
+    .toContainText('Crimson Fizz', { timeout: 25_000 });
 });
 
 async function registerContestant(page: Page, contestUrl: string): Promise<void> {

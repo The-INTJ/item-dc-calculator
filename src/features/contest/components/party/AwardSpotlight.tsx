@@ -1,6 +1,7 @@
-import { podiumLabels, type GingerbreadAwards } from '../../lib/presentation/gingerbreadAwards';
-import { BakeryStamp } from './BakeryStamp';
-import { CandyBurst } from './CandyShower';
+import { podiumLabels, type PartyAwards } from '../../lib/presentation/partyAwards';
+import { TastingIcon } from '../mixology/MixologyArt';
+import { BakeryStamp } from '../gingerbread/BakeryStamp';
+import { CandyBurst } from '../gingerbread/CandyShower';
 
 function Rosette({ shape }: { shape: string }) {
   return (
@@ -13,7 +14,7 @@ function Rosette({ shape }: { shape: string }) {
 }
 
 /** No future winner or category is mounted on a waiting screen. */
-export function AwardSpotlight({ awards, step, display }: { awards: GingerbreadAwards; step: number; display: boolean }) {
+export function AwardSpotlight({ awards, step, display, mix }: { mix: boolean; awards: PartyAwards; step: number; display: boolean }) {
   const { categories, podium } = awards;
   const index = Math.floor((step - 1) / 2);
   const category = categories[index];
@@ -26,13 +27,13 @@ export function AwardSpotlight({ awards, step, display }: { awards: GingerbreadA
     <div className="sugar-stage" data-champion={place === 0 && winner ? true : undefined} aria-live="polite" aria-atomic="true">
       {display && winner && <CandyBurst key={step} grand={place === 0} />}
       <div key={index} className="sugar-stage__center">
-        <Rosette shape={icon} />
+        {mix ? <TastingIcon shape={step ? icon : 'glass'} /> : <Rosette shape={icon} />}
         <p className="sugar-stage__ribbon">{eyebrow}</p>
-        <h2>{step === 0 ? 'Gather ’round, bakers!' : title}</h2>
+        <h2>{step === 0 ? mix ? 'Raise your glasses!' : 'Gather ’round, bakers!' : title}</h2>
         {winner ? <div className="sugar-stage__winner">
           <strong>{winner.name}</strong><p>by {winner.baker}</p>
         </div> : <p className="sugar-stage__suspense">
-          {!step ? 'The host has the envelope. Please don’t eat it.' : 'And the winner is…'}
+          {!step ? mix ? 'The host will reveal the winners.' : 'The host has the envelope. Please don’t eat it.' : 'And the winner is…'}
         </p>}
       </div>
     </div>

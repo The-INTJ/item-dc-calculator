@@ -39,7 +39,7 @@ export function createFirebaseContestsProvider(adapter: FirestoreAdapter): Conte
           slug: input.slug,
           scoringMode: input.scoringMode ?? 'bracketed',
           ...(input.scoringMode === 'simultaneous' && { judgingPhase: 'setup' }),
-          ...(input.promptedAdvance && input.config?.theme === 'gingerbread' && { promptedAdvance: true, awardStep: 0 }),
+          ...(input.promptedAdvance && input.config?.theme && { promptedAdvance: true, awardStep: 0 }),
           ...(input.config && { config: input.config }),
           contestants: [],
           voters: [],

@@ -18,7 +18,7 @@ export const ContestSchema = z
     }),
     outsideJudgesOnly: z.boolean().optional(),
     promptedAdvance: z.boolean().optional().openapi({
-      description: 'Let the host advance Gingerbread awards on all screens. Defaults to automatic.',
+      description: 'Let the host advance Gingerbread or Mixology awards on all screens. Defaults to automatic.',
     }),
     awardStep: z.number().int().nonnegative().optional().openapi({
       description: 'Number of award prompts shown. Send the next step to advance, or zero to restart.',

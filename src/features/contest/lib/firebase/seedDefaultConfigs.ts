@@ -6,25 +6,12 @@
  * is skipped.
  */
 
+import { mixology } from '../domain/mixology';
 import type { ContestConfigItem } from '../../contexts/contest/contestTypes';
 import type { FirestoreAdapter } from './firestoreAdapter';
 
 const DEFAULT_CONFIGS: ContestConfigItem[] = [
-  {
-    id: 'mixology',
-    topic: 'Mixology',
-    entryLabel: 'Drink',
-    entryLabelPlural: 'Drinks',
-    contestantLabel: 'Mixologist',
-    contestantLabelPlural: 'Mixologists',
-    attributes: [
-      { id: 'aroma', label: 'Aroma', description: 'How appealing is the scent?', min: 0, max: 10 },
-      { id: 'taste', label: 'Taste', description: 'How well do the flavors work together?', min: 0, max: 10 },
-      { id: 'presentation', label: 'Presentation', description: 'Visual appeal and garnish', min: 0, max: 10 },
-      { id: 'xFactor', label: 'xFactor', description: 'Originality and innovation', min: 0, max: 10 },
-      { id: 'overall', label: 'Overall', description: 'Overall impression', min: 0, max: 10 },
-    ],
-  },
+  mixology,
   {
     id: 'chili',
     topic: 'Chili',

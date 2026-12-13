@@ -2,10 +2,11 @@
 
 import { useEffect, useRef } from 'react';
 import type { Contest, Matchup } from '../../contexts/contest/contestTypes';
-import { playCue } from '../../lib/gingerbreadSounds';
+import { playCue } from '../../lib/partySounds';
 import { SoundToggle } from './SoundToggle';
 import { MotionButton } from './PartyMotion';
-import { JoinCode } from './JoinCode';
+import { MixologyCode } from '../mixology/MixologyCode';
+import { JoinCode } from '../gingerbread/JoinCode';
 
 export function DisplayControls({ contest, cards }: { contest: Contest; cards: Matchup[] }) {
   const count = cards.reduce((sum, card) => sum + card.entries.reduce((n, entry) => n + (entry.voteCount ?? 0), 0), 0);
@@ -24,5 +25,7 @@ export function DisplayControls({ contest, cards }: { contest: Contest; cards: M
     else if (count > last.count) playCue('tally');
   }, [contest.id, contest.scoringMode, open, count, bakers, done]);
 
-  return <><SoundToggle /><MotionButton /><JoinCode key={contest.judgingPhase} /></>;
+  return <><SoundToggle /><MotionButton />{contest.config?.theme === 'mixology'
+    ? <MixologyCode key={contest.judgingPhase} id={contest.id} name={contest.name} />
+    : <JoinCode key={contest.judgingPhase} />}</>;
 }

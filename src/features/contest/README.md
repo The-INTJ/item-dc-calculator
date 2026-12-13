@@ -2,6 +2,26 @@
 
 This is the active product area.
 
+## Hosting a Mixology tasting
+
+In **Admin → Create New Contest**, select **Mixology** and choose **Simultaneous** for
+one tasting table or **Bracketed** for head-to-head rounds. Open the contest and
+choose **Copy party link**, or use **Display mode → Show QR** on the TV. Both take
+guests to this contest. Guests enter a name to judge. Tap **Be a Mixologist** to
+enter a drink and add its name and description.
+
+In simultaneous mode, select **Open judging** when ready. Judges can score drinks
+in any order, including late arrivals. Each tasting card averages **Aroma**, **Taste**,
+**Presentation**, **X Factor** and **Overall** on a 0–10 scale. Submitting your own
+card records full marks. An edit replaces the previous ballot. The TV shows counts,
+with the most judged drinks first, and keeps points hidden until judging closes.
+Mixologists count as judges. Other guests count after their first submission.
+
+Close judging to reveal category winners and the top three. Select **Prompted advance**
+to announce each award and then reveal its winner from the host controls. Otherwise
+the show plays automatically. **Reopen judging** keeps existing ballots and resets
+the reveal. The TV has sound and motion controls, and ballots have a mute button.
+
 ## Hosting a Gingerbread Birthday
 
 In **Admin → Create New Contest**, give the party a name, choose its **Scoring mode**, and pick

@@ -1,5 +1,6 @@
 'use client';
 
+import { MixologyArt } from '../mixology/MixologyArt';
 import Link from 'next/link';
 import type { Contest } from '@/contest/contexts/contest/contestTypes';
 import { getContestantLabel, getContestantLabelPlural } from '@/contest/lib/domain/contestLabels';
@@ -15,6 +16,7 @@ export default function FeaturedContestCard({ contest }: FeaturedContestCardProp
 
   return (
     <div className={styles.card} data-bakery-featured={contest.config?.theme === 'gingerbread' || undefined}>
+      {contest.config?.theme === 'mixology' && <MixologyArt />}
       <p className={styles.eyebrow}>Featured contest</p>
       <h1 className={styles.name}>{contest.name}</h1>
       {contest.config?.topic && <p className={styles.topic}>{contest.config.topic}</p>}

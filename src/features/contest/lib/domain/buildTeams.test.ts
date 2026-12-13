@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { Contest, Matchup } from '../../contexts/contest/contestTypes';
 import { buildJudgingTable, judgingProgress } from '../presentation/judgingTable';
-import { buildGingerbreadAwards } from '../presentation/gingerbreadAwards';
+import { buildPartyAwards } from '../presentation/partyAwards';
 import { tableSelfVote } from './autoVote';
 import { buildCredit, enforceTeamVote, ownTeamMessage, planTeamChange, teamFor, usesBuildTeams } from './buildTeams';
 import { gingerbreadBirthday } from './gingerbreadBirthday';
@@ -83,7 +83,7 @@ describe('outside judging', () => {
     expect(judgingProgress(party, rows)).toMatchObject({ judges: 4, expected: 5 });
     expect(ballots).toBe(1);
     const empty = { id: 'entry-b', contestantId: 'b', matchupId: 'table-b', name: 'Barn', voteCount: 0, sumScore: 0 };
-    const awards = buildGingerbreadAwards(party, { entries: [...card.entries, empty], finalistIds: [] });
+    const awards = buildPartyAwards(party, { entries: [...card.entries, empty], finalistIds: [] });
     expect(awards.podium).toHaveLength(1);
     expect(awards.podium[0]).toMatchObject({ name: 'Cabin', overall: 7, baker: 'Ana & Jay' });
     expect(awards.categories.every(category => category.winner?.name === 'Cabin')).toBe(true);

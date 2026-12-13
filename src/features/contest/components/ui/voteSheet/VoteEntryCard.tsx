@@ -1,20 +1,25 @@
 'use client';
 
+import { Glass } from '../../mixology/Glass';
 import type { EntrySummary } from '../../../lib/presentation/uiMappings';
 import { BuildStatusBadge } from '../../gingerbread/BuildStatusBadge';
 
 interface VoteEntryCardProps {
   entry: EntrySummary;
+  glassIndex?: number;
+  glassFill?: number;
   isSelfEntry: boolean;
   showBuildStatus: boolean;
   votingClosed: boolean;
 }
 
 /** The entry currently being scored, with its creator credited. */
-export function VoteEntryCard({ entry, isSelfEntry, showBuildStatus, votingClosed }: VoteEntryCardProps) {
+export function VoteEntryCard({ entry, glassIndex, glassFill, isSelfEntry, showBuildStatus, votingClosed }: VoteEntryCardProps) {
   return (
     <section className="vote-sheet__entry-card">
-      <span className="vote-sheet__entry-art" aria-hidden="true" />
+      <span className="vote-sheet__entry-art" aria-hidden="true">
+        {glassFill !== undefined && <Glass index={glassIndex} fill={glassFill} />}
+      </span>
       <span className="vote-sheet__entry-copy">
         <strong>{entry.displayName}</strong>
         <span>
