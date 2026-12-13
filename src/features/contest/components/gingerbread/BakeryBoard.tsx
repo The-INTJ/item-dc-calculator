@@ -63,7 +63,7 @@ function BuildCard({ row, judges, open }: { row: JudgingTableRow; judges: number
       <div><h3>{title}</h3><p>by {creator}</p></div>
       {open ? <div className="sugar-build__votes">
         <span key={votes}>{votes} {votes === 1 ? 'ballot' : 'ballots'}</span>
-        <IcingBar count={votes} total={judges} label={`Ballots for ${title}`} />
+        <IcingBar count={votes} total={Math.max(votes, judges - row.teamSize)} label={`Ballots for ${title}`} />
       </div> : <div className="sugar-build__status" key={status}>
         <BuildStatusMark done={finished} />{finished ? 'Done' : 'Being constructed'}
       </div>}

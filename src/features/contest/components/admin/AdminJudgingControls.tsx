@@ -6,6 +6,7 @@ import type { Contest, Matchup } from '../../contexts/contest/contestTypes';
 import { contestApi } from '../../lib/api/contestApi';
 import { canChooseScoringMode, judgingLabels } from '../../lib/domain/simultaneousJudging';
 import { getEntryLabelPlural } from '../../lib/domain/contestLabels';
+import { usesBuildTeams } from '../../lib/domain/buildTeams';
 import { ScoringModeField } from './ScoringModeField';
 import { AdminAwardControls } from './AdminAwardControls';
 
@@ -47,6 +48,10 @@ export function AdminJudgingControls({ contest, matchups, onUpdate }: Props) {
         : <p>{phase === 'setup' ? `Add the ${plural} below or invite guests to enter their own. Open judging when the table is ready.`
           : phase === 'open' ? 'Guests can score in any order. Close judging to reveal the results.'
           : 'Results are on the display. Reopen judging to accept more scores.'}</p>}
+        {usesBuildTeams(contest) && phase !== 'closed' && <p>
+          Only outside judges score a build. Check teams under Participants before closing.
+          Skipped ballots have no effect on averages.
+        </p>}
         <div className="table-admin__actions">
           <button type="button" className="button-primary" disabled={busy || !contest.contestants.length}
             onClick={() => void save({ judgingPhase: phase === 'open' ? 'closed' : 'open' })}>

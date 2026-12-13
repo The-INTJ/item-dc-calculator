@@ -344,6 +344,10 @@
             "type": "string",
             "example": "user-1"
           },
+          "teamId": {
+            "type": "string",
+            "description": "Contestant the voter helped build for."
+          },
           "displayName": {
             "type": "string",
             "example": "Jane Smith"
@@ -387,6 +391,32 @@
           "displayName"
         ],
         "description": "A registered contestant. Identity record; per-game entries live on Matchups."
+      },
+      "SetTeamBody": {
+        "type": "object",
+        "properties": {
+          "teamId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 1
+          },
+          "judgeId": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Host only. Omit to join as yourself."
+          },
+          "displayName": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120
+          }
+        },
+        "required": [
+          "teamId"
+        ],
+        "additionalProperties": false
       },
       "CreateContestantBody": {
         "type": "object",
@@ -789,6 +819,9 @@
               "closed"
             ],
             "description": "Simultaneous contests start in setup. Opening or closing changes every scorecard atomically."
+          },
+          "outsideJudgesOnly": {
+            "type": "boolean"
           },
           "promptedAdvance": {
             "type": "boolean",

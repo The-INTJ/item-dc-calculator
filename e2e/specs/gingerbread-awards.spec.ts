@@ -24,7 +24,7 @@ test('eight bakers, a voter, a voter who enters later, and a mid-game arrival se
     const scores = [[9, 9, 9, 10], [8, 10, 8, 8], [7, 7, 10, 7], [6, 6, 6, 10]];
     await Promise.all(bakers.map(({ house }, i) => score(bakers[(i + 1) % 8].page, house, scores[i] ?? low)));
     const progress = tv.getByRole('progressbar', { name: 'Sugar ballots received' });
-    await expect(progress).toHaveAttribute('aria-valuetext', '8 of 64');
+    await expect(progress).toHaveAttribute('aria-valuetext', '8 of 56');
     // Keep the overall average unchanged but move the Story & Theme award to the fourth build.
     await score(bakers[1].page, bakers[0].house, [10, 9, 9, 9], true);
     await expect(tv.getByRole('region', { name: 'Category winners' })).toHaveCount(0);
@@ -41,7 +41,7 @@ test('eight bakers, a voter, a voter who enters later, and a mid-game arrival se
       await entrant.getByRole('button', { name: 'Be a Baker' }).click();
       await nameBuild(entrant, 'Cookie Rocket');
       await entrant.reload();
-      await expect(entrant.getByText('1 of 9 scored')).toBeVisible();
+      await expect(entrant.getByText('1 of 8 scored')).toBeVisible();
       await expect(host.getByRole('button', { name: /Baker 10 competitor/ })).toHaveCount(1);
       await entrant.getByRole('button', { name: `Edit score for ${bakers[6].house}` }).click();
       await expect(entrant.getByRole('slider', { name: 'Story & Theme' })).toHaveValue('1');
@@ -57,7 +57,7 @@ test('eight bakers, a voter, a voter who enters later, and a mid-game arrival se
       await nameBuild(late, 'Sugar Sailboat');
       await score(late, 'Cookie Rocket', low);
       await score(voter, 'Sugar Sailboat', low);
-      await expect(progress).toHaveAttribute('aria-valuetext', '12 of 110');
+      await expect(progress).toHaveAttribute('aria-valuetext', '12 of 100');
       await expect(host.getByRole('button', { name: /Baker 9 voter/ })).toContainText('2 of 10 scored');
       await expect(host.getByRole('heading', { name: 'Participants (11)' })).toBeVisible();
     });

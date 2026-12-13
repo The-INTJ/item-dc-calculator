@@ -6,6 +6,7 @@ import { UserRoleSchema } from './enums';
 export const VoterSchema = z
   .object({
     id: z.string().openapi({ example: 'user-1' }),
+    teamId: z.string().optional().openapi({ description: 'Contestant the voter helped build for.' }),
     displayName: z.string().openapi({ example: 'Jane Smith' }),
     role: UserRoleSchema,
     contact: z.string().optional().openapi({ example: 'jane@example.com' }),
@@ -38,3 +39,9 @@ export const RegisterContestantBodySchema = z
     contact: z.string().optional(),
   })
   .openapi('RegisterContestantBody');
+
+export const SetTeamBodySchema = z.object({
+  teamId: z.string().min(1).nullable(),
+  judgeId: z.string().min(1).optional().openapi({ description: 'Host only. Omit to join as yourself.' }),
+  displayName: z.string().trim().min(1).max(120).optional(),
+}).strict().openapi('SetTeamBody');

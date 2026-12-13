@@ -77,6 +77,10 @@ Seeded accounts are defined in `scripts/seed-emulator.mjs`:
 It checks independent and concurrent ballots, exact persisted vote counts and sums, editing
 after reload, the TV reveal, ties, and reopening with a ballot still on screen.
 
+`gingerbread-teams.spec.ts` covers ten guests and five builds. It checks joining before and
+during judging, a host correction, withdrawal of a conflicting vote, progress on the TV,
+and a win for a baker who leaves without scoring anything.
+
 `gingerbread-awards.spec.ts` starts eight bakers and two voters. One voter enters a build
 after voting. A new guest joins and enters during judging. It verifies saved scores, the
 four individual awards, the three-place countdown and replay, and phone and TV agreement.

@@ -18,6 +18,7 @@ export interface FirestoreAdapter {
   updateContest(contestId: string, updates: Partial<Contest>): Promise<void>;
   mutateContest<T>(contestId: string, change: (contest: Contest) => {
     updates?: Partial<Contest>;
+    withdrawVote?: { userId: string; matchupId: string; entryId: string };
     value: T;
   }): Promise<T>;
   deleteContest(contestId: string): Promise<void>;

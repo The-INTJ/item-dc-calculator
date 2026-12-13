@@ -13,6 +13,7 @@ import type { ScoreEntry } from '../../contexts/contest/contestTypes';
 export function useUserVotesForContest(
   contestId: string | null,
   userId: string | null,
+  teamId?: string,
 ) {
   const [saved, setSaved] = useState<{ contestId: string; userId: string; scores: ScoreEntry[] } | null>(null);
   const [error, setError] = useState(false);
@@ -55,7 +56,7 @@ export function useUserVotesForContest(
     return () => {
       cancelled = true;
     };
-  }, [contestId, userId, tick]);
+  }, [contestId, userId, tick, teamId]);
 
   const scores = saved && saved.contestId === contestId && saved.userId === userId ? saved.scores : undefined;
   const votedMatchupIds = useMemo(() => new Set(scores?.map((score) => score.matchupId)), [scores]);

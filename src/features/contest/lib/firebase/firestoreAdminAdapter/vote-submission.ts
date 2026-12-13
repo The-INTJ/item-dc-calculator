@@ -3,6 +3,8 @@ import type { ScoreEntry } from '../../../contexts/contest/contestTypes';
 import type { BallotInput } from '../../backend/types';
 import { CONTESTS_COLLECTION, MATCHUPS_SUBCOLLECTION, VOTES_SUBCOLLECTION } from '../collection-names';
 import { docToScoreEntry, makeVoteDocId } from '../scoreHelpers';
+import { isTableCard } from '../../domain/simultaneousJudging';
+import { enforceTeamVote } from '../../domain/buildTeams';
 import type { FirestoreAdapter } from '../firestoreAdapter';
 import { openMatchupEntries, requireEntry, writeVoteAndTally } from './vote-application';
 
@@ -21,12 +23,14 @@ export function voteSubmissionMethods(requireDb: () => AdminFirestore): VoteSubm
         const matchupRef = contestRef.collection(MATCHUPS_SUBCOLLECTION).doc(matchupId);
         const voteRef = contestRef.collection(VOTES_SUBCOLLECTION).doc(voteDocId);
 
-        const [matchupSnap, voteSnap] = await Promise.all([
+        const [roster, matchupSnap, voteSnap] = await Promise.all([
+          isTableCard(matchupId) ? transaction.get(contestRef) : undefined,
           transaction.get(matchupRef),
           transaction.get(voteRef),
         ]);
 
         const entries = openMatchupEntries(matchupSnap);
+        enforceTeamVote(roster, entries, userId);
         const entry = requireEntry(entries, entryId);
         const vote = { userId, entryId, matchupId, breakdown: input.breakdown };
 
@@ -50,12 +54,14 @@ export function voteSubmissionMethods(requireDb: () => AdminFirestore): VoteSubm
           contestRef.collection(VOTES_SUBCOLLECTION).doc(makeVoteDocId(userId, matchupId, s.entryId)),
         );
 
-        const [matchupSnap, ...voteSnaps] = await Promise.all([
+        const [roster, matchupSnap, ...voteSnaps] = await Promise.all([
+          isTableCard(matchupId) ? transaction.get(contestRef) : undefined,
           transaction.get(matchupRef),
           ...voteRefs.map((ref) => transaction.get(ref)),
         ]);
 
         const entries = openMatchupEntries(matchupSnap);
+        enforceTeamVote(roster, entries, userId);
         const results: ScoreEntry[] = [];
 
         for (let i = 0; i < scores.length; i += 1) {

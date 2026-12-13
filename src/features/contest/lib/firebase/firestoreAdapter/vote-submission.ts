@@ -7,6 +7,8 @@ import {
 import type { ScoreEntry } from '../../../contexts/contest/contestTypes';
 import { CONTESTS_COLLECTION, MATCHUPS_SUBCOLLECTION, VOTES_SUBCOLLECTION } from '../collection-names';
 import { docToScoreEntry, makeVoteDocId } from '../scoreHelpers';
+import { isTableCard } from '../../domain/simultaneousJudging';
+import { enforceTeamVote } from '../../domain/buildTeams';
 import type { FirestoreAdapter } from './adapter-contract';
 import { openMatchupEntries, requireEntry, writeVoteAndTally } from './vote-application';
 
@@ -24,12 +26,14 @@ export function voteSubmissionMethods(requireDb: () => Firestore): VoteSubmissio
         const matchupRef = doc(db, CONTESTS_COLLECTION, contestId, MATCHUPS_SUBCOLLECTION, matchupId);
         const voteRef = doc(db, CONTESTS_COLLECTION, contestId, VOTES_SUBCOLLECTION, voteDocId);
 
-        const [matchupSnap, voteSnap] = await Promise.all([
+        const [roster, matchupSnap, voteSnap] = await Promise.all([
+          isTableCard(matchupId) ? transaction.get(doc(db, CONTESTS_COLLECTION, contestId)) : undefined,
           transaction.get(matchupRef),
           transaction.get(voteRef),
         ]);
 
         const entries = openMatchupEntries(matchupSnap);
+        enforceTeamVote(roster, entries, userId);
         const entry = requireEntry(entries, entryId);
         const vote = { userId, entryId, matchupId, breakdown: input.breakdown };
 
@@ -52,12 +56,14 @@ export function voteSubmissionMethods(requireDb: () => Firestore): VoteSubmissio
           doc(db, CONTESTS_COLLECTION, contestId, VOTES_SUBCOLLECTION, makeVoteDocId(userId, matchupId, s.entryId)),
         );
 
-        const [matchupSnap, ...voteSnaps] = await Promise.all([
+        const [roster, matchupSnap, ...voteSnaps] = await Promise.all([
+          isTableCard(matchupId) ? transaction.get(doc(db, CONTESTS_COLLECTION, contestId)) : undefined,
           transaction.get(matchupRef),
           ...voteRefs.map((ref) => transaction.get(ref)),
         ]);
 
         const entries = openMatchupEntries(matchupSnap);
+        enforceTeamVote(roster, entries, userId);
         const results: ScoreEntry[] = [];
 
         for (let i = 0; i < scores.length; i += 1) {

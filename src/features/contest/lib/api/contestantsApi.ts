@@ -7,6 +7,12 @@ const API = '/api/contest';
 // ── Contestants ─────────────────────────────────────────────────────────────
 
 export const contestantsApi = {
+  async setTeam(contestId: string, teamId: string | null, options: { displayName?: string; judgeId?: string }) {
+    return fetchProviderResult<{ teamId: string | null }>(
+      `${API}/contests/${encodeURIComponent(contestId)}/team`,
+      { method: 'POST', body: JSON.stringify({ teamId, ...options }) },
+    );
+  },
   async listContestants(contestId: string): Promise<ProviderResult<Contestant[]>> {
     return fetchProviderResult<Contestant[]>(
       `${API}/contests/${encodeURIComponent(contestId)}/contestants`,

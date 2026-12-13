@@ -33,6 +33,7 @@ import {
   CreateContestantBodySchema,
   UpdateContestantBodySchema,
   RegisterContestantBodySchema,
+  SetTeamBodySchema,
 } from './contestants';
 import { EntrySchema, SetMatchupEntryNameBodySchema } from './entries';
 import { ContestRoundSchema, SeedRoundBodySchema, UpdateRoundBodySchema } from './rounds';
@@ -113,6 +114,7 @@ register('SubmitScoreBody', SubmitScoreBodySchema);
 register('SubmitBallotBody', SubmitBallotBodySchema);
 register('Voter', VoterSchema);
 register('Contestant', ContestantSchema);
+register('SetTeamBody', SetTeamBodySchema);
 register('CreateContestantBody', CreateContestantBodySchema);
 register('UpdateContestantBody', UpdateContestantBodySchema);
 register('Entry', EntrySchema);

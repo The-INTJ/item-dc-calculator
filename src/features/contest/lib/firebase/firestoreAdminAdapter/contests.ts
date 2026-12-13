@@ -1,7 +1,9 @@
 import { FieldValue, type DocumentReference, type Transaction, type Firestore as AdminFirestore } from 'firebase-admin/firestore';
 import type { Contest } from '../../../contexts/contest/contestTypes';
 import { normalizeContest } from '../../domain/normalizeContest';
-import { CONTESTS_COLLECTION, MATCHUPS_SUBCOLLECTION } from '../collection-names';
+import { CONTESTS_COLLECTION, MATCHUPS_SUBCOLLECTION, VOTES_SUBCOLLECTION } from '../collection-names';
+import { applyVoteChange, makeVoteDocId } from '../scoreHelpers';
+import { adjustMatchupEntryTally } from './matchup-entry-tally';
 import { planScorecardWrites } from '../../domain/simultaneousJudging';
 import type { FirestoreAdapter } from '../firestoreAdapter';
 
@@ -94,7 +96,18 @@ export function contestMethods(
         const snap = await tx.get(ref);
         if (!snap.exists) throw new Error('Contest not found');
         const contest = normalizeContest(snap.id, snap.data()!);
-        const { updates, value } = change(contest);
+        const { updates, value, withdrawVote } = change(contest);
+        if (withdrawVote) {
+          const { userId, matchupId, entryId } = withdrawVote;
+          const id = makeVoteDocId(userId, matchupId, entryId);
+          const voteRef = ref.collection(VOTES_SUBCOLLECTION).doc(id);
+          const previous = (await tx.get(voteRef)).data();
+          if (previous) {
+            await adjustMatchupEntryTally(tx, ref, { matchupId, entryId },
+              entry => applyVoteChange(entry, previous.breakdown));
+            tx.delete(voteRef);
+          }
+        }
         if (updates) writeContestChanges(tx, ref, contest, updates);
         return value;
       });

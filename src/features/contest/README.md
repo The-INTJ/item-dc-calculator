@@ -23,7 +23,9 @@ again. The original **Copy party link** button still links to just that party.
 
 The four categories are **Cookie Construction**, **Icing Artistry**, **Candy Creativity** and
 **Story & Theme**. Each has a 0–10 slider and a judging tip. A sugar ballot averages the four
-values. A baker's own submission gets the maximum in each category.
+values. Each build's score is the average of its submitted ballots. A skipped ballot adds
+neither points nor a vote. Leaving keeps a guest's submitted scores and their build in play.
+A build needs at least one ballot to qualify for an award.
 
 Under **Your build**, bakers can switch between **In progress** and **Done**. The choice
 saves immediately, separately from the name and description. New and older unmarked builds
@@ -37,16 +39,28 @@ Choose **Open judging** when the table is ready. Guests pick builds in any order
 separate sugar ballot for each. They can edit a saved ballot until judging closes. New guests can
 join while judging is open. A voter can become a baker and keep their earlier scores.
 
+For new parties, only outside judges score a build. Register one baker per build.
+Other bakers tap **Helped bake? Join a team**, choose the build and tap **Join team**.
+The baker and teammates can score every other build. Joining removes a previous vote
+for that team, including all four category scores. The other ballots stay saved.
+To correct a team before judging closes, expand the judge under **Participants**, choose
+**Manage team**, select another build or **Independent judge**, and tap **Save team**.
+Corrections never restore withdrawn ballots. A newly eligible judge can vote again.
+
 Open **Display mode** on the TV to see how many builds are done. When judging opens,
-the striped bar switches to ballots received out of one per judge per build. Bakers count
-as judges. Guests who only vote join the tally with their first ballot. The target grows
-as guests and builds arrive. The TV and phones list the most voted-on builds first.
+the striped bar counts ballots against the number of eligible judges for each build.
+Independent judges join the tally with their first ballot. A judge who leaves stays in
+the target. The host can close judging at any time, even with an incomplete bar.
+The TV and phones list the most voted-on builds first.
 Ties keep signup order. Scores stay hidden until the awards.
 
 Closing judging ends entries and starts the awards. **Reopen judging** accepts corrections,
 keeps existing ballots and resets the reveal.
 
 ### Bracketed judging
+
+Brackets and simultaneous parties that already started under the old rules keep their
+original scoring. In those games, submitting your own entry gives it the maximum in each category.
 
 Add three rounds for eight builds or four for nine or ten. Once the bakers have joined,
 seed the first round. Bakers name their builds on their phones. Select **Judging** on a

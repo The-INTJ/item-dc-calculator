@@ -4,17 +4,18 @@ import type { Matchup } from '@/contest/contexts/contest/contestTypes';
 
 async function submitHouse(guest: PartyGuest, baker: PartyGuest, high: boolean, edit = false) {
   const { page } = guest;
+  if (guest === baker) {
+    const row = page.locator('.judging-table li').filter({ hasText: baker.house });
+    await expect(row.getByText(/Outside judges only/)).toBeVisible();
+    await expect(row.getByRole('button')).toHaveCount(0);
+    return;
+  }
   await page.getByRole('button', { name: `${edit ? 'Edit score for' : 'Score'} ${baker.house}`, exact: true }).click();
   const dialog = page.getByRole('dialog', { name: 'Score this build' });
   for (const label of categories) {
     const slider = dialog.getByRole('slider', { name: label, exact: true });
-    if (guest === baker) {
-      await expect(slider).toBeDisabled();
-      await expect(slider).toHaveValue('10');
-    } else {
-      if (edit) await expect(slider).toHaveValue('0');
-      await slider.press(high ? 'End' : 'Home');
-    }
+    if (edit) await expect(slider).toHaveValue('0');
+    await slider.press(high ? 'End' : 'Home');
   }
   const saved = page.waitForResponse((r) => r.url().endsWith('/ballot') && r.request().method() === 'POST');
   await dialog.getByRole('button', { name: 'Submit scores' }).click();
@@ -53,9 +54,10 @@ for (const [people, bakers] of [[8, 4], [9, 9], [10, 10]]) {
           return submitHouse(guest, entries[j], j < 2);
         }));
       }
-      await expect(last.page.getByText(`${bakers} of ${bakers} scored`)).toBeVisible();
+      const eligible = people === bakers ? bakers - 1 : bakers;
+      await expect(last.page.getByText(`${eligible} of ${eligible} scored`)).toBeVisible();
       await expect(tv.getByRole('progressbar', { name: 'Sugar ballots received' }))
-        .toHaveAttribute('aria-valuetext', `${people * bakers} of ${people * bakers}`);
+        .toHaveAttribute('aria-valuetext', `${(people - 1) * bakers} of ${(people - 1) * bakers}`);
       await expect(tv.getByText(/\bavg\b/)).toHaveCount(0);
       await last.page.reload();
       await submitHouse(last, entries[2], true, true);
@@ -65,7 +67,7 @@ for (const [people, bakers] of [[8, 4], [9, 9], [10, 10]]) {
       for (const [i, baker] of entries.entries()) {
         const card = matchups.find((m) => m.entries[0].contestantId === baker.contestantId)!;
         expect(card.entries).toHaveLength(1);
-        expect(card.entries[0]).toMatchObject({ name: baker.house, voteCount: people, sumScore: i < 2 ? 10 * people : i === 2 ? 20 : 10 });
+        expect(card.entries[0]).toMatchObject({ name: baker.house, voteCount: people - 1, sumScore: i < 2 ? 10 * (people - 1) : i === 2 ? 10 : 0 });
       }
       await guests[0].page.getByRole('button', { name: `Edit score for ${entries[1].house}` }).click();
       if (people === 10) {
@@ -95,7 +97,7 @@ for (const [people, bakers] of [[8, 4], [9, 9], [10, 10]]) {
       }
       await host.getByRole('button', { name: 'Reopen judging' }).click();
       await expect(guests[0].page.getByRole('button', { name: 'Submit scores' })).toBeEnabled();
-      await expect(last.page.getByText(`${bakers} of ${bakers} scored`)).toBeVisible();
+      await expect(last.page.getByText(`${eligible} of ${eligible} scored`)).toBeVisible();
     } finally {
       await Promise.all(guests.map((guest) => guest.page.context().close()));
     }

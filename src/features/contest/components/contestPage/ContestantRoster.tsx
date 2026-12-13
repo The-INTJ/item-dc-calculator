@@ -2,6 +2,7 @@
 
 import type { Contest } from '../../contexts/contest/contestTypes';
 import { getContestantLabelPlural } from '../../lib/domain/contestLabels';
+import { buildCredit } from '../../lib/domain/buildTeams';
 
 interface ContestantRosterProps {
   contest: Contest;
@@ -27,7 +28,7 @@ export function ContestantRoster({ contest, contestantLabel }: ContestantRosterP
             <div key={c.id} className="contest-entry-row">
               <span className="contest-entry-row__image" aria-hidden="true" />
               <span className="contest-entry-row__body">
-                <strong>{c.displayName}</strong>
+                <strong>{buildCredit(contest, c)}</strong>
               </span>
             </div>
           ))}
