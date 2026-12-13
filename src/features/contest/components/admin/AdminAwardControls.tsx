@@ -1,8 +1,8 @@
 import type { Contest, Matchup } from '../../contexts/contest/contestTypes';
 import { useHistoricalCategoryTotals } from '../../lib/hooks/useHistoricalCategoryTotals';
 import {
-  awardPrompts, buildGingerbreadAwards, gingerbreadFinal, type GingerbreadFinal,
-} from '../../lib/presentation/gingerbreadAwards';
+  awardPrompts, buildPartyAwards, partyFinal, type PartyFinal,
+} from '../../lib/presentation/partyAwards';
 import { MaterialSymbol } from '../ui/MaterialSymbol';
 import { PromptedAdvanceField } from './PromptedAdvanceField';
 
@@ -12,13 +12,13 @@ interface ControlProps {
   save: (updates: Partial<Contest>) => void;
 }
 
-function AwardRemote({ contest, final, busy, save }: ControlProps & { final: GingerbreadFinal }) {
+function AwardRemote({ contest, final, busy, save }: ControlProps & { final: PartyFinal }) {
   const { totals, retry } = useHistoricalCategoryTotals(contest.id, final.entries);
   if (!totals) return retry
     ? <p role="alert">Could not load awards. <button type="button" onClick={retry}>Try again</button></p>
     : <p role="status">Gathering the awards…</p>;
 
-  const prompts = awardPrompts(buildGingerbreadAwards(contest, final, totals));
+  const prompts = awardPrompts(buildPartyAwards(contest, final, totals));
   if (!prompts.length) return <p role="status">No scores were submitted.</p>;
   const step = Math.min(contest.awardStep ?? 0, prompts.length);
   const complete = step === prompts.length;
@@ -41,10 +41,10 @@ function AwardRemote({ contest, final, busy, save }: ControlProps & { final: Gin
 }
 
 export function AdminAwardControls({ matchups, contest, busy, save }: ControlProps & { matchups: Matchup[] }) {
-  const final = contest.promptedAdvance && gingerbreadFinal(contest, matchups);
+  const final = contest.promptedAdvance && partyFinal(contest, matchups);
   return (
     <section className="bakery-controls" aria-label="Award reveal">
-      <PromptedAdvanceField checked={!!contest.promptedAdvance} disabled={busy}
+      <PromptedAdvanceField theme={contest.config?.theme} checked={!!contest.promptedAdvance} disabled={busy}
         onChange={promptedAdvance => save({ promptedAdvance })} />
       {final && <AwardRemote contest={contest} busy={busy} save={save} final={final} />}
     </section>

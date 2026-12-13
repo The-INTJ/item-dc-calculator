@@ -7,6 +7,7 @@ import type {
   ContestConfigItem,
 } from '../../contexts/contest/contestTypes';
 import { contestApi } from '../../lib/api/contestApi';
+import { mixology } from '../../lib/domain/mixology';
 import { gingerbreadBirthday } from '../../lib/domain/gingerbreadBirthday';
 import {
   buildContestConfigFromDraft,
@@ -58,7 +59,7 @@ function buildConfigFromDraftState(state: ConfigDraftState) {
  * template once it arrives.
  */
 function useConfigTemplates() {
-  const [configs, setConfigs] = useState<ContestConfigItem[]>([gingerbreadBirthday]);
+  const [configs, setConfigs] = useState<ContestConfigItem[]>([gingerbreadBirthday, mixology]);
   const [configsLoading, setConfigsLoading] = useState(true);
   const [configsError, setConfigsError] = useState<string | null>(null);
   const [selectedTemplate, setSelectedTemplate] = useState(gingerbreadBirthday.id);
@@ -74,6 +75,7 @@ function useConfigTemplates() {
 
       const saved = (result.data ?? []).filter((config) => config.id !== gingerbreadBirthday.id);
       const nextConfigs = [...saved, gingerbreadBirthday];
+      if (!saved.some(config => config.id === mixology.id)) nextConfigs.push(mixology);
       setConfigs(nextConfigs);
       setSelectedTemplate(nextConfigs[0].id);
       setConfigsLoading(false);

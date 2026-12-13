@@ -92,7 +92,8 @@
           "theme": {
             "type": "string",
             "enum": [
-              "gingerbread"
+              "gingerbread",
+              "mixology"
             ]
           },
           "topic": {
@@ -169,7 +170,8 @@
           "theme": {
             "type": "string",
             "enum": [
-              "gingerbread"
+              "gingerbread",
+              "mixology"
             ]
           },
           "topic": {
@@ -825,7 +827,7 @@
           },
           "promptedAdvance": {
             "type": "boolean",
-            "description": "Let the host advance Gingerbread awards on all screens. Defaults to automatic."
+            "description": "Let the host advance Gingerbread or Mixology awards on all screens. Defaults to automatic."
           },
           "awardStep": {
             "type": "integer",
@@ -895,7 +897,7 @@
           },
           "promptedAdvance": {
             "type": "boolean",
-            "description": "Let the host advance Gingerbread awards on all screens. Defaults to automatic."
+            "description": "Let the host advance Gingerbread or Mixology awards on all screens. Defaults to automatic."
           },
           "config": {
             "$ref": "#/components/schemas/ContestConfig"
@@ -958,7 +960,7 @@
           },
           "promptedAdvance": {
             "type": "boolean",
-            "description": "Let the host advance Gingerbread awards on all screens. Defaults to automatic."
+            "description": "Let the host advance Gingerbread or Mixology awards on all screens. Defaults to automatic."
           },
           "awardStep": {
             "type": "integer",

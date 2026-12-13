@@ -43,7 +43,7 @@ async function createContestFromDraft(
     name: name.trim(),
     slug: slug.trim(),
     scoringMode,
-    ...(config.theme === 'gingerbread' && promptedAdvance && { promptedAdvance }),
+    ...(config.theme && promptedAdvance && { promptedAdvance }),
     config,
   });
 
@@ -60,6 +60,7 @@ export function ContestSetupForm({ onSuccess }: ContestSetupFormProps) {
   const identity = useContestIdentity();
   const draft = useContestConfigDraft();
   const [scoringMode, setScoringMode] = useState<ScoringMode>('bracketed');
+  const theme = draft.buildConfig()?.theme;
   const [promptedAdvance, setPromptedAdvance] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -125,8 +126,8 @@ export function ContestSetupForm({ onSuccess }: ContestSetupFormProps) {
         disabled={isSubmitting}
       />
 
-      {draft.buildConfig()?.theme === 'gingerbread' &&
-        <PromptedAdvanceField checked={promptedAdvance} disabled={isSubmitting} onChange={setPromptedAdvance} />}
+      {theme &&
+        <PromptedAdvanceField theme={theme} checked={promptedAdvance} disabled={isSubmitting} onChange={setPromptedAdvance} />}
       {error ? <p className="admin-phase-controls__message--error">{error}</p> : null}
 
       <SetupActions busy={isSubmitting} loading={loading} onCancel={() => router.push('/admin')} />

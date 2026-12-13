@@ -20,7 +20,7 @@ export interface HomepageLiveBanner {
 }
 
 export interface HomepageContestRow {
-  birthday: boolean;
+  theme?: NonNullable<Contest['config']>['theme'];
   contestantLabel: string;
   id: string;
   name: string;
@@ -118,7 +118,7 @@ export function buildHomepageView({
       name: contest.name,
       href: `/contest/${contest.id}`,
       initials: initials(contest.name),
-      birthday: contest.config?.theme === 'gingerbread',
+      theme: contest.config?.theme,
       contestantLabel: (contest.contestants?.length === 1
         ? getContestantLabel(contest.config) : getContestantLabelPlural(contest.config)).toLowerCase(),
       formatLabel: contestFormatLabel(contest),

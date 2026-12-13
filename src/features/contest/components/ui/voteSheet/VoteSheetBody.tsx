@@ -1,15 +1,17 @@
 'use client';
 
-import { useEffect, useMemo, useState } from 'react';
+import type { ContestConfig } from '../../../contexts/contest/contestTypes';
+import { useEffect, useState } from 'react';
 import type { useMatchupVoting } from '../../../lib/hooks/useMatchupVoting';
 import { VoteEntryChips } from './VoteEntryChips';
 import { VoteEntryCard } from './VoteEntryCard';
 import { VoteCategorySlider } from './VoteCategorySlider';
 import { VoteSubmitBar } from './VoteSubmitBar';
-import { unlockSound } from '../../../lib/gingerbreadSounds';
+import { unlockSound } from '../../../lib/partySounds';
 
 interface VoteSheetBodyProps {
-  bakery: boolean;
+  glassIndex?: number;
+  theme?: ContestConfig['theme'];
   simultaneous?: boolean;
   voting: ReturnType<typeof useMatchupVoting>;
   matchupId: string;
@@ -21,7 +23,8 @@ interface VoteSheetBodyProps {
  * Owns which entry is showing — the modal above it only cares whether the
  * ballot landed.
  */
-export function VoteSheetBody({ voting, matchupId, votingClosed, bakery, simultaneous }: VoteSheetBodyProps) {
+export function VoteSheetBody({ voting, matchupId, votingClosed, theme, simultaneous, glassIndex }: VoteSheetBodyProps) {
+  const bakery = theme === 'gingerbread';
   const { drinks, categories, scores, updateScore, submit, status, message, isSubmitting, selfEntryId } = voting;
   const [activeEntryIndex, setActiveEntryIndex] = useState(0);
 
@@ -33,14 +36,10 @@ export function VoteSheetBody({ voting, matchupId, votingClosed, bakery, simulta
   const isSelfEntry = activeEntry?.id === selfEntryId;
   const activeScores = activeEntry ? scores[activeEntry.id] ?? {} : {};
 
-  const maxTotal = useMemo(
-    () => categories.reduce((sum, category) => sum + (category.max ?? 10), 0),
-    [categories],
+  const maxTotal = categories.reduce((sum, category) => sum + (category.max ?? 10), 0);
+  const total = isSelfEntry ? maxTotal : categories.reduce(
+    (sum, category) => sum + (activeScores[category.id] ?? category.min ?? 0), 0,
   );
-  const total = useMemo(() => {
-    if (isSelfEntry) return maxTotal;
-    return categories.reduce((sum, category) => sum + (activeScores[category.id] ?? category.min ?? 0), 0);
-  }, [activeScores, categories, isSelfEntry, maxTotal]);
 
   if (drinks.length === 0 || categories.length === 0 || !activeEntry) {
     return (
@@ -54,7 +53,7 @@ export function VoteSheetBody({ voting, matchupId, votingClosed, bakery, simulta
   const isLastEntry = activeEntryIndex >= drinks.length - 1;
 
   const handlePrimaryAction = () => {
-    if (bakery) unlockSound();
+    if (theme) unlockSound();
     if (!isLastEntry) {
       setActiveEntryIndex((index) => Math.min(index + 1, drinks.length - 1));
       return;
@@ -65,7 +64,8 @@ export function VoteSheetBody({ voting, matchupId, votingClosed, bakery, simulta
   return (
     <>
       {!simultaneous && <VoteEntryChips bakery={bakery} entries={drinks} activeIndex={activeEntryIndex} onSelect={setActiveEntryIndex} />}
-      <VoteEntryCard entry={activeEntry} isSelfEntry={isSelfEntry} showBuildStatus={bakery && !!simultaneous} votingClosed={votingClosed} />
+      <VoteEntryCard glassIndex={glassIndex ?? activeEntryIndex} glassFill={theme === 'mixology' ? total / Math.max(1, maxTotal) : undefined}
+        entry={activeEntry} isSelfEntry={isSelfEntry} showBuildStatus={bakery && !!simultaneous} votingClosed={votingClosed} />
 
       {isSelfEntry && (
         <p className="vote-sheet__self-notice">
@@ -87,7 +87,7 @@ export function VoteSheetBody({ voting, matchupId, votingClosed, bakery, simulta
         {categories.map((category) => (
           <VoteCategorySlider
             key={category.id}
-            bakery={bakery}
+            theme={theme}
             category={category}
             entryId={activeEntry.id}
             value={isSelfEntry ? category.max ?? 10 : activeScores[category.id] ?? category.min ?? 0}

@@ -1,6 +1,7 @@
 'use client';
 
-import { useLayoutEffect, useRef, type CSSProperties } from 'react';
+import type { CSSProperties } from 'react';
+import { useMovingCards } from '../simultaneous/useMovingCards';
 import type { Contest } from '../../contexts/contest/contestTypes';
 import { judgingProgress, type JudgingTableRow } from '../../lib/presentation/judgingTable';
 import { getEntryLabel, getEntryLabelPlural } from '../../lib/domain/contestLabels';
@@ -21,33 +22,6 @@ function IcingBar({ count, total, label }: { count: number; total: number; label
       <div style={{ width }} data-full={total > 0 && count === total || undefined} />
     </div>
   );
-}
-
-/** Reconcile by baker ID so names, badges and icing bars travel together as votes land. */
-function useMovingCards(order: string) {
-  const grid = useRef<HTMLUListElement>(null);
-  const positions = useRef(new Map<string, [number, number]>());
-  useLayoutEffect(() => {
-    const list = grid.current;
-    if (!list) return;
-    const still = matchMedia('(prefers-reduced-motion: reduce)').matches || list.closest('[data-bakery-still]');
-    const next = new Map<string, [number, number]>();
-    list.querySelectorAll<HTMLElement>('[data-build]').forEach((item) => {
-      const id = item.dataset.build!;
-      const previous = positions.current.get(id);
-      const x = item.offsetLeft;
-      const y = item.offsetTop;
-      next.set(id, [x, y]);
-      if (still || !previous || !item.animate) return;
-      const dx = previous[0] - x;
-      const dy = previous[1] - y;
-      if (dx || dy) item.animate([
-        { transform: `translate(${dx}px, ${dy}px)` }, { transform: 'none' },
-      ], { duration: 530, easing: 'cubic-bezier(.22,.9,.3,1)' });
-    });
-    positions.current = next;
-  }, [order]);
-  return grid;
 }
 
 function BuildCard({ row, judges, open }: { row: JudgingTableRow; judges: number; open: boolean }) {

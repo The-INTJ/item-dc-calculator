@@ -3,7 +3,7 @@ import type { Contest, Entry } from '../../../contexts/contest/contestTypes';
 import { gingerbreadBirthday } from '../../domain/gingerbreadBirthday';
 import { normalizeContest } from '../../domain/normalizeContest';
 import { applyVoteChange } from '../../firebase/scoreHelpers';
-import { buildGingerbreadAwards, gingerbreadFinal } from '../gingerbreadAwards';
+import { buildPartyAwards, partyFinal } from '../partyAwards';
 
 const contest: Contest = {
   id: 'party', slug: 'party', name: 'Party', scoringMode: 'simultaneous', judgingPhase: 'closed',
@@ -22,7 +22,7 @@ describe('gingerbread awards', () => {
     const b = entry('b');
     const old = { ...ten, story: 0 };
     const next = { ...ten, construction: 0 };
-    const awards = () => buildGingerbreadAwards(contest, { entries: [a, b], finalistIds: [] });
+    const awards = () => buildPartyAwards(contest, { entries: [a, b], finalistIds: [] });
     applyVoteChange(a, undefined, old);
     applyVoteChange(b, undefined, { construction: 8, icing: 8, candy: 8, story: 8 });
     expect(awards().categories.map((item) => item.winner.id)).toEqual(['a', 'a', 'a', 'b']);
@@ -36,7 +36,7 @@ describe('gingerbread awards', () => {
 
   it('compares averages, breaks ties consistently and never fills the podium with unscored builds', () => {
     const entries = contest.contestants.map(({ id }) => entry(id));
-    const awards = () => buildGingerbreadAwards(contest, { entries, finalistIds: [] });
+    const awards = () => buildPartyAwards(contest, { entries, finalistIds: [] });
     expect(awards()).toEqual({ categories: [], podium: [] });
     for (const build of entries) applyVoteChange(build, undefined, ten);
     applyVoteChange(entries[2], undefined, ten);
@@ -62,7 +62,7 @@ describe('gingerbread awards', () => {
     applyVoteChange(entries[4], undefined, ten);
     applyVoteChange(entries[4], undefined, ten);
     applyVoteChange(entries[5], undefined, zero);
-    const result = buildGingerbreadAwards(contest, final);
+    const result = buildPartyAwards(contest, final);
     expect(result.podium.map(({ id }) => id)).toEqual(['b', 'a', 'c']);
     expect(result.categories.map(({ winner }) => winner.id)).toEqual(['d', 'd', 'd', 'a']);
     expect(result.podium[1].overall).toBeCloseTo(20 / 3);
@@ -80,8 +80,8 @@ describe('gingerbread awards', () => {
     applyVoteChange(legacy, undefined, { birthday: 8 });
     expect(legacy.categoryTotals).toBeUndefined();
     const history = new Map([['a', { birthday: 16 }]]);
-    const result = buildGingerbreadAwards(closed, { entries: [legacy], finalistIds: [] }, history);
+    const result = buildPartyAwards(closed, { entries: [legacy], finalistIds: [] }, history);
     expect(result.categories[0].winner.categories.birthday).toBe(8);
-    expect(gingerbreadFinal(closed, [])).toBeNull();
+    expect(partyFinal(closed, [])).toBeNull();
   });
 });

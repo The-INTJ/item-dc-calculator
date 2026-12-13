@@ -35,5 +35,10 @@
 @use '../../src/features/contest/styles/gingerbread/join';
 @use '../../src/features/contest/styles/gingerbread/teams';
 
+@use '../../src/features/contest/styles/mixology/art';
+@use '../../src/features/contest/styles/mixology/party' as mixology-party;
+@use '../../src/features/contest/styles/mixology/tasting';
+@use '../../src/features/contest/styles/mixology/display' as mixology-display;
+
 // Page-specific styles (still in app folder)
 @use './account/account-styles';

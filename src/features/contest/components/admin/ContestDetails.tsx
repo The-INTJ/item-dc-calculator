@@ -70,7 +70,7 @@ export function ContestDetails({ contest, onContestUpdated }: ContestDetailsProp
   };
 
   return (
-    <div className="admin-contest-details" data-bakery={config.theme === 'gingerbread' || undefined}>
+    <div className="admin-contest-details" data-mixology={config.theme === 'mixology' || undefined} data-bakery={config.theme === 'gingerbread' || undefined}>
       <header className="admin-contest-details__header">
         <div>
           <h2>{contest.name}</h2>

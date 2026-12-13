@@ -14,15 +14,15 @@ export interface AwardBuild {
   lastRound: number;
 }
 
-export interface GingerbreadFinal {
+export interface PartyFinal {
   finalistIds: string[];
   entries: Entry[];
   roundByMatchup?: Map<string, number>;
 }
 
 /** Wait for both live streams before making any awards public. */
-export function gingerbreadFinal(contest: Contest, matchups: Matchup[]): GingerbreadFinal | null {
-  if (contest.config?.theme !== 'gingerbread') return null;
+export function partyFinal(contest: Contest, matchups: Matchup[]): PartyFinal | null {
+  if (!contest.config?.theme) return null;
   if (contest.scoringMode === 'simultaneous') {
     if (contest.judgingPhase !== 'closed') return null;
     const table = buildJudgingTable(contest, matchups);
@@ -63,7 +63,7 @@ function compareBuilds(contestId: string, category?: string) {
   };
 }
 
-function collectBuilds(contest: Contest, final: GingerbreadFinal, historical: Map<string, ScoreBreakdown>) {
+function collectBuilds(contest: Contest, final: PartyFinal, historical: Map<string, ScoreBreakdown>) {
   const builds = new Map<string, AwardBuild>();
   const bakers = new Map(contest.contestants.map((baker) => [baker.id, buildCredit(contest, baker)]));
   for (const entry of final.entries) {
@@ -90,7 +90,7 @@ function collectBuilds(contest: Contest, final: GingerbreadFinal, historical: Ma
   return Array.from(builds.values());
 }
 
-export function buildGingerbreadAwards(contest: Contest, final: GingerbreadFinal, historical = new Map<string, ScoreBreakdown>()) {
+export function buildPartyAwards(contest: Contest, final: PartyFinal, historical = new Map<string, ScoreBreakdown>()) {
   const builds = collectBuilds(contest, final, historical);
   const scored = builds.filter((build) => build.votes > 0);
   const categories = (contest.config?.attributes ?? []).flatMap((category) => {
@@ -105,12 +105,12 @@ export function buildGingerbreadAwards(contest: Contest, final: GingerbreadFinal
   return { categories, podium: [...podium, ...others].slice(0, 3) };
 }
 
-export type GingerbreadAwards = ReturnType<typeof buildGingerbreadAwards>;
+export type PartyAwards = ReturnType<typeof buildPartyAwards>;
 
 export const podiumLabels = ['Overall champion', 'Second place', 'Third place'];
 
 /** Host and audience share a pause between each announcement and its winner. */
-export function awardPrompts({ categories, podium }: GingerbreadAwards) {
+export function awardPrompts({ categories, podium }: PartyAwards) {
   const categoriesFirst = categories.map(({ category }) => category.label);
   const countdown = podiumLabels.slice(0, podium.length).reverse();
   const prompts = [...categoriesFirst, ...countdown].flatMap((title, index) =>

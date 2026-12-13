@@ -14,12 +14,12 @@ import { VoteModal } from '@/contest/components/ui/VoteModal';
 import { ContestDetailHeader } from '@/contest/components/contestPage/ContestDetailHeader';
 import { MyMatchupEntriesSection } from '@/contest/components/contestPage/MyMatchupEntriesSection';
 import { ContestantRoster } from '@/contest/components/contestPage/ContestantRoster';
-import { GingerbreadJudgingCard } from '@/contest/components/gingerbread/GingerbreadJudgingCard';
-import { GingerbreadAwards } from '@/contest/components/gingerbread/GingerbreadAwards';
-import { gingerbreadFinal } from '@/contest/lib/presentation/gingerbreadAwards';
-import { PartyGuestForm } from '@/contest/components/gingerbread/PartyGuestForm';
 import { TeamPicker } from '@/contest/components/gingerbread/TeamPicker';
 import { teamFor } from '@/contest/lib/domain/buildTeams';
+import { JudgingGuide } from '@/contest/components/party/JudgingGuide';
+import { PartyAwards } from '@/contest/components/party/PartyAwards';
+import { partyFinal } from '@/contest/lib/presentation/partyAwards';
+import { PartyGuestForm } from '@/contest/components/party/PartyGuestForm';
 import { useResolvedContest } from '@/contest/lib/hooks/useResolvedContest';
 import { useJudgingTableRecovery } from '@/contest/lib/realtime/useJudgingTableRecovery';
 import { getContestantLabel, getEntryLabel } from '@/contest/lib/domain/contestLabels';
@@ -40,8 +40,9 @@ export default function ContestPageClient({ contestId, initialContest }: Contest
   const [selectedMatchupId, setSelectedMatchupId] = useState<string | null>(null);
   const closeBallot = useCallback(() => setSelectedMatchupId(null), []);
   const simultaneous = contest.scoringMode === 'simultaneous';
-  const birthday = contest.config?.theme === 'gingerbread';
-  const final = gingerbreadFinal(contest, matchups);
+  const theme = contest.config?.theme;
+  const birthday = theme === 'gingerbread';
+  const final = partyFinal(contest, matchups);
 
   useEffect(() => {
     setRecentContest({ id: contest.id, name: contest.name });
@@ -68,17 +69,17 @@ export default function ContestPageClient({ contestId, initialContest }: Contest
   }, [ownBallot, closeBallot]);
 
   return (
-    <div className="contest-detail-page" data-bakery={contest.config?.theme === 'gingerbread' || undefined}>
+    <div className="contest-detail-page" data-bakery={birthday || undefined} data-mixology={theme === 'mixology' || undefined}>
       <ContestDetailHeader contest={contest} contestId={contestId} />
-      {(birthday || simultaneous) && !session && !authLoading && <PartyGuestForm birthday={birthday} results={Boolean(final) || contest.judgingPhase === 'closed'} />}
+      {(theme || simultaneous) && !session && !authLoading && <PartyGuestForm mixology={theme === 'mixology'} birthday={birthday} results={Boolean(final) || contest.judgingPhase === 'closed'} />}
 
-      {final && userId && <GingerbreadAwards key={contest.id} contest={contest} final={final} />}
-      {birthday && !final && editor}
+      {final && userId && <PartyAwards key={contest.id} contest={contest} final={final} />}
+      {theme && !final && editor}
       {userId && !final && <TeamPicker contest={contest} cards={matchups} userId={userId}
         displayName={session?.profile.displayName ?? 'Guest'} />}
       {!final && simultaneous && userId && <JudgingTable contest={contest} cards={matchups} teamId={teamId}
         ballots={ballots} onScore={setSelectedMatchupId} />}
-      {!final && !simultaneous && (!birthday || userId) && <ContestRoundNavigator
+      {!final && !simultaneous && (!theme || userId) && <ContestRoundNavigator
         rounds={rounds}
         activeRoundId={activeRoundId}
         viewedRoundId={viewedRoundId}
@@ -104,10 +105,10 @@ export default function ContestPageClient({ contestId, initialContest }: Contest
         </section>
       )}
 
-      {!birthday && editor}
+      {!theme && editor}
 
       {!final && <ContestantRoster contest={contest} contestantLabel={contestantLabel} />}
-      {contest.config?.theme === 'gingerbread' && <GingerbreadJudgingCard config={contest.config} />}
+      {contest.config?.theme && <JudgingGuide config={contest.config} />}
 
       {selectedMatchup && !ownBallot && (
         <VoteModal

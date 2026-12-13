@@ -7,8 +7,8 @@ import { getRoundLabel } from '../../lib/domain/contestGetters';
 import { useMatchupVoting } from '../../lib/hooks/useMatchupVoting';
 import { VoteSheetBody } from './voteSheet';
 import { getEntryLabel, getEntryLabelPlural } from '../../lib/domain/contestLabels';
-import { SoundToggle } from '../gingerbread/SoundToggle';
-import { playCue } from '../../lib/gingerbreadSounds';
+import { SoundToggle } from '../party/SoundToggle';
+import { playCue } from '../../lib/partySounds';
 
 interface VoteModalProps {
   open: boolean;
@@ -26,8 +26,10 @@ export function VoteModal({ open, onClose, onSubmitted, contest, matchup, savedS
   const voting = useMatchupVoting(contest, matchup, savedScores, onSubmitted);
   const { status, isMatchupOpen } = voting;
   const isBakery = contest.config?.theme === 'gingerbread';
+  const mixology = contest.config?.theme === 'mixology';
+  const party = isBakery || mixology;
   const simultaneous = contest.scoringMode === 'simultaneous';
-  const ballotLabel = isBakery ? 'Sugar ballot' : 'Judging table';
+  const ballotLabel = isBakery ? 'Sugar ballot' : mixology ? 'Tasting card' : 'Judging table';
 
   // The matchup closed while the modal was open (live phase flip via the
   // realtime subscription), or a submit raced the close and was rejected.
@@ -35,8 +37,8 @@ export function VoteModal({ open, onClose, onSubmitted, contest, matchup, savedS
   const votingClosed = (!isMatchupOpen || status === 'closed') && status !== 'success';
 
   useEffect(() => {
-    if (isBakery && status === 'success') playCue('saved');
-  }, [isBakery, status]);
+    if (party && status === 'success') playCue('saved');
+  }, [party, status]);
 
   useEffect(() => {
     if (!open || status !== 'success') return;
@@ -50,6 +52,7 @@ export function VoteModal({ open, onClose, onSubmitted, contest, matchup, savedS
       onClose={onClose}
       className="vote-sheet"
       data-bakery={isBakery || undefined}
+      data-mixology={mixology || undefined}
       fullWidth
       maxWidth="sm"
       fullScreen={fullScreen}
@@ -64,15 +67,15 @@ export function VoteModal({ open, onClose, onSubmitted, contest, matchup, savedS
         <div>
           <p className="eyebrow vote-sheet__eyebrow">{simultaneous ? ballotLabel : `${roundName} / Live`}</p>
           <h2 id="vote-sheet-title">{simultaneous ? `Score this ${getEntryLabel(contest.config).toLowerCase()}`
-            : isBakery ? `Score ${getEntryLabelPlural(contest.config).toLowerCase()}` : 'Score entries'}</h2>
+            : party ? `Score ${getEntryLabelPlural(contest.config).toLowerCase()}` : 'Score entries'}</h2>
         </div>
-        {isBakery && <SoundToggle compact />}
+        {party && <SoundToggle compact />}
         <button type="button" className="vote-sheet__close" onClick={onClose} aria-label="Close">
           X
         </button>
       </header>
 
-      <VoteSheetBody voting={voting} matchupId={matchup.id} votingClosed={votingClosed} bakery={isBakery} simultaneous={simultaneous} />
+      <VoteSheetBody glassIndex={simultaneous ? matchup.slotIndex : undefined} voting={voting} matchupId={matchup.id} votingClosed={votingClosed} theme={contest.config?.theme} simultaneous={simultaneous} />
     </Dialog>
   );
 }

@@ -1,7 +1,8 @@
 'use client';
 
 import type { ContestConfig } from '../../contexts/contest/contestTypes';
-import { GingerbreadJudgingCard } from '../gingerbread/GingerbreadJudgingCard';
+import { MixologyArt } from '../mixology/MixologyArt';
+import { JudgingGuide } from '../party/JudgingGuide';
 
 interface ContestConfigPreviewProps {
   config: ContestConfig;
@@ -12,11 +13,12 @@ export function ContestConfigPreview({
   config,
   footerMessage,
 }: ContestConfigPreviewProps) {
-  if (config.theme === 'gingerbread') {
+  if (config.theme) {
     return (
-      <div className="bakery-preview" data-bakery>
+      <div className="bakery-preview" data-bakery={config.theme === 'gingerbread' || undefined} data-mixology={config.theme === 'mixology' || undefined}>
+        {config.theme === 'mixology' && <MixologyArt />}
         <p className="bakery-kicker">{config.topic}</p>
-        <GingerbreadJudgingCard config={config} expanded />
+        <JudgingGuide config={config} expanded />
         {footerMessage && <p>{footerMessage}</p>}
       </div>
     );

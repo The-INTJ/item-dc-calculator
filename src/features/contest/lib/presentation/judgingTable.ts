@@ -32,7 +32,7 @@ export function buildJudgingTable(contest: Contest, cards: Matchup[]) {
   // The contest and its scorecards arrive on separate realtime listeners.
   const final = contest.judgingPhase === 'closed' && rows.every((row) => row.card?.phase === 'scored');
   // A stable count sort preserves signup order for ties. Never use points as a tiebreak here.
-  if (contest.config?.theme === 'gingerbread' && contest.judgingPhase === 'open') {
+  if (contest.config?.theme && contest.judgingPhase === 'open') {
     rows.sort((a, b) => b.votes - a.votes);
   }
   if (final) {

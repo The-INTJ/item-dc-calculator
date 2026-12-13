@@ -24,6 +24,7 @@ export function AdminJudgingControls({ contest, matchups, onUpdate }: Props) {
   const simultaneous = contest.scoringMode === 'simultaneous';
   const canChoose = canChooseScoringMode(contest);
   const plural = getEntryLabelPlural(contest.config).toLowerCase();
+  const party = !!contest.config?.theme;
   const bakery = contest.config?.theme === 'gingerbread';
 
   async function save(updates: Partial<Contest>) {
@@ -34,8 +35,8 @@ export function AdminJudgingControls({ contest, matchups, onUpdate }: Props) {
     else setError(result.error ?? 'Could not save judging settings.');
     setPending(null);
   }
-  if (!simultaneous && !canChoose && !bakery) return null;
-  const prompted = bakery && contest.promptedAdvance;
+  if (!simultaneous && !canChoose && !party) return null;
+  const prompted = party && contest.promptedAdvance;
   return (
     <section className="admin-details-section table-admin">
       {canChoose && <ScoringModeField value={pending?.scoringMode ?? contest.scoringMode ?? 'bracketed'} disabled={busy}
@@ -62,7 +63,7 @@ export function AdminJudgingControls({ contest, matchups, onUpdate }: Props) {
           <Link href={`/contest/${contest.id}/display`}>Display mode</Link>
         </div>
       </>}
-      {bakery && <AdminAwardControls contest={contest} matchups={matchups} busy={busy} save={save} />}
+      {party && <AdminAwardControls contest={contest} matchups={matchups} busy={busy} save={save} />}
       {error && <p role="alert">{error}</p>}
     </section>
   );

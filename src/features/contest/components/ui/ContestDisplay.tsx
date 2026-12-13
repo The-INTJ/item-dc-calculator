@@ -1,11 +1,12 @@
 import type { Contest, Matchup } from '@/contest/contexts/contest/contestTypes';
 import { buildDisplayModel } from '@/contest/lib/presentation/displayModel';
 import { DisplayBracket } from './DisplayBracket';
+import { TastingDisplay } from '../mixology/TastingDisplay';
 import { JudgingDisplay } from '../simultaneous/JudgingDisplay';
-import { gingerbreadFinal } from '../../lib/presentation/gingerbreadAwards';
-import { GingerbreadAwards } from '../gingerbread/GingerbreadAwards';
-import { DisplayControls } from '../gingerbread/DisplayControls';
-import { PartyMotion } from '../gingerbread/PartyMotion';
+import { partyFinal } from '../../lib/presentation/partyAwards';
+import { PartyAwards } from '../party/PartyAwards';
+import { DisplayControls } from '../party/DisplayControls';
+import { PartyMotion } from '../party/PartyMotion';
 
 interface ContestDisplayProps {
   contest: Contest;
@@ -14,15 +15,18 @@ interface ContestDisplayProps {
 
 export function ContestDisplay({ contest, matchups }: ContestDisplayProps) {
   const screen = <Broadcast contest={contest} matchups={matchups} />;
-  return contest.config?.theme === 'gingerbread' ? <PartyMotion>{screen}</PartyMotion> : screen;
+  return contest.config?.theme ? <PartyMotion>{screen}</PartyMotion> : screen;
 }
 
 function Broadcast({ contest, matchups }: ContestDisplayProps) {
-  const final = gingerbreadFinal(contest, matchups);
-  if (final) return <GingerbreadAwards key={contest.id} contest={contest} final={final} display />;
-  if (contest.scoringMode === 'simultaneous') return <JudgingDisplay contest={contest} cards={matchups} />;
+  const final = partyFinal(contest, matchups);
+  if (final) return <PartyAwards key={contest.id} contest={contest} final={final} display />;
+  if (contest.scoringMode === 'simultaneous') {
+    const Display = contest.config?.theme === 'mixology' ? TastingDisplay : JudgingDisplay;
+    return <Display contest={contest} cards={matchups} />;
+  }
   const model = buildDisplayModel(contest, matchups);
-  const controls = model.contestKind === 'gingerbread' && <DisplayControls contest={contest} cards={matchups} />;
+  const controls = contest.config?.theme && <DisplayControls contest={contest} cards={matchups} />;
 
   return (
     <div className="contest-display-page">

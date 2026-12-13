@@ -6,7 +6,7 @@ import { buildJudgingTable, formatAverage } from '../../lib/presentation/judging
 import { BakeryStamp } from '../gingerbread/BakeryStamp';
 import { BakeryBoard } from '../gingerbread/BakeryBoard';
 import { CandyBurst, CandyShower } from '../gingerbread/CandyShower';
-import { DisplayControls } from '../gingerbread/DisplayControls';
+import { DisplayControls } from '../party/DisplayControls';
 import { MaterialSymbol } from '../ui/MaterialSymbol';
 
 export function JudgingDisplay({ contest, cards }: { contest: Contest; cards: Matchup[] }) {
