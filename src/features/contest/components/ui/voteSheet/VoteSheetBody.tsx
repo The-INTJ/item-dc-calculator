@@ -10,7 +10,7 @@ import { VoteSubmitBar } from './VoteSubmitBar';
 import { unlockSound } from '../../../lib/partySounds';
 
 interface VoteSheetBodyProps {
-  glassIndex?: number;
+  glassIndices?: number[];
   theme?: ContestConfig['theme'];
   simultaneous?: boolean;
   voting: ReturnType<typeof useMatchupVoting>;
@@ -23,7 +23,7 @@ interface VoteSheetBodyProps {
  * Owns which entry is showing — the modal above it only cares whether the
  * ballot landed.
  */
-export function VoteSheetBody({ voting, matchupId, votingClosed, theme, simultaneous, glassIndex }: VoteSheetBodyProps) {
+export function VoteSheetBody({ voting, matchupId, votingClosed, theme, simultaneous, glassIndices }: VoteSheetBodyProps) {
   const bakery = theme === 'gingerbread';
   const { drinks, categories, scores, updateScore, submit, status, message, isSubmitting, selfEntryId } = voting;
   const [activeEntryIndex, setActiveEntryIndex] = useState(0);
@@ -64,7 +64,7 @@ export function VoteSheetBody({ voting, matchupId, votingClosed, theme, simultan
   return (
     <>
       {!simultaneous && <VoteEntryChips bakery={bakery} entries={drinks} activeIndex={activeEntryIndex} onSelect={setActiveEntryIndex} />}
-      <VoteEntryCard glassIndex={glassIndex ?? activeEntryIndex} glassFill={theme === 'mixology' ? total / Math.max(1, maxTotal) : undefined}
+      <VoteEntryCard glassIndex={glassIndices?.[activeEntryIndex]} glassFill={theme === 'mixology' ? total / Math.max(1, maxTotal) : undefined}
         entry={activeEntry} isSelfEntry={isSelfEntry} showBuildStatus={bakery && !!simultaneous} votingClosed={votingClosed} />
 
       {isSelfEntry && (

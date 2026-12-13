@@ -73,6 +73,10 @@ Seeded accounts are defined in `scripts/seed-emulator.mjs`:
 
 ## Fixtures
 
+`mixology-tasting.spec.ts` covers the template picker, direct QR invitation, two
+mixologists, a phone judge, live ballot counts, edits, prompted and automatic awards
+and reopening. `mixology-two-round.spec.ts` exercises the themed bracket with six users.
+
 `simultaneous-judging.spec.ts` creates simultaneous parties with 8, 9, and 10 separate guests.
 It checks independent and concurrent ballots, exact persisted vote counts and sums, editing
 after reload, the TV reveal, ties, and reopening with a ballot still on screen.

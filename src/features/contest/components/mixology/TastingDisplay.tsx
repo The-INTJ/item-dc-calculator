@@ -45,10 +45,10 @@ export function TastingDisplay({ contest, cards }: { contest: Contest; cards: Ma
       {open && <progress aria-label="Tasting cards received" value={ballots} max={expected || 1} />}
       {!rows.length && <div className="mix-board__empty"><MixologyArt /><p>Waiting for the first pour.</p></div>}
       <ul ref={grid} style={{ '--columns': columns } as CSSProperties}>
-        {rows.map(({ contestantId, title, creator, votes, card }) => (
+        {rows.map(({ contestantId, title, creator, votes, rosterIndex }) => (
           <li key={contestantId} data-build={contestantId}>
             <article>
-              <Glass index={card?.slotIndex} />
+              <Glass index={rosterIndex} />
               <div><h3>{title}</h3><p>by {creator}</p></div>
               {open && <div className="mix-board__tally">
                 <span key={votes}>{votes} {votes === 1 ? 'card' : 'cards'}</span>

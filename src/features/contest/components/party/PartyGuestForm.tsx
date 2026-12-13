@@ -1,11 +1,20 @@
 'use client';
 
 import { useState, type FormEvent } from 'react';
+import type { ContestConfig } from '../../contexts/contest/contestTypes';
 import { useAuth } from '@/contest/contexts/auth/AuthContext';
 import { playCue, unlockSound } from '../../lib/partySounds';
 
+interface GuestProps {
+  display?: boolean;
+  theme?: ContestConfig['theme'];
+  results?: boolean;
+}
+
 /** Join in place so a guest opening a shared party or display link stays at this contest. */
-export function PartyGuestForm({ display = false, birthday = false, mixology = false, results = false }: { display?: boolean; birthday?: boolean; mixology?: boolean; results?: boolean }) {
+export function PartyGuestForm({ display = false, theme, results = false }: GuestProps) {
+  const birthday = theme === 'gingerbread';
+  const mixology = theme === 'mixology';
   const { startGuestSession } = useAuth();
   const [name, setName] = useState('');
   const [busy, setBusy] = useState(false);
@@ -18,12 +27,12 @@ export function PartyGuestForm({ display = false, birthday = false, mixology = f
       setError('Enter a name to join.');
       return;
     }
-    if (birthday || mixology) unlockSound();
+    if (theme) unlockSound();
     setBusy(true);
     setError('');
     try {
       const result = await startGuestSession(name.trim());
-      if (result.success && (birthday || mixology)) playCue('welcome');
+      if (result.success && theme) playCue('welcome');
       if (!result.success) setError(result.error ?? 'Please try joining again.');
     } catch {
       setError('Could not connect. Please try again.');

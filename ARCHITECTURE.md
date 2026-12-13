@@ -197,7 +197,7 @@ bracketed format. In simultaneous mode each contestant has a stable, single-entr
 The host changes the contest's `judgingPhase` between setup, open and closed. One transaction
 changes the contest and every card's phase. Individual ballots still check their card inside
 the vote transaction. The TV shows participation until close. The generic display ranks scored
-entries by average with shared places for ties. Gingerbread uses the awards reveal described
+entries by average with shared places for ties. Gingerbread and Mixology use the awards reveal described
 below. The host, guest and TV use live Firestore subscriptions.
 When the stream is quiet or a device wakes up, a single contest-and-scorecards HTTP read
 catches it up. The client keeps any newer subscription update that arrives during that read.
@@ -217,10 +217,10 @@ entry endpoint. Status-only edits merge into the current entry in a transaction 
 preserve its name, description and score aggregates. The next bracket round carries
 the status forward. This field is advisory and never gates voting.
 
-The open Gingerbread judging table sorts by ballot count descending, preserving signup
-order for equal counts. Progress uses distinct registered voter IDs times the number of
-builds. The highest observed ballot count per build is a lower bound for the number
-of judges when the roster stream lags the scorecards.
+Themed judging tables sort open entries by ballot count, keeping signup order for ties.
+For Mixology the progress target is the number of distinct judges times the number of drinks.
+Gingerbread subtracts ineligible teammates. The largest observed ballot count on an entry
+is a lower bound on judge count while the roster stream catches up.
 
 The bracketed tournament model has three tiers.
 
@@ -291,13 +291,16 @@ What should stay true:
 ## Live display surface registry
 
 Display mode uses `src/features/contest/lib/presentation/displaySurface.ts` to map a contest
-configuration to a presentation surface. The Gingerbread Birthday setup template sets
-`config.theme` to `gingerbread` on the contest. Its guest invitation, ballot, and live display
-use that field even after the host edits the labels. Mixology is selected from config labels
-such as Mixology, Drink, Cocktail, or Mixologist. Other contests use the generic broadcast surface.
-These surfaces control display copy,
-Material Symbols icon choices, and TV-only decoration; score data still comes from cached entry
-aggregates in the display model.
+configuration to a presentation surface. The Gingerbread Birthday and Mixology templates set `config.theme` to
+`gingerbread` or `mixology`. The invitation, ballot, display and awards use that field
+even after label edits. Unthemed contests still use the existing label-based bracket
+display selection and keep their original results. The configs provider fills missing
+labels and updates stock tips when reading the original `mixology` seed. Contest
+documents and custom scoring ranges are unchanged.
+
+The Mixology display generates a QR code in the browser from the current origin and
+contest ID. It opens the same contest as **Copy party link**. No guest data or
+third-party QR service is involved.
 
 The Gingerbread display's **Show QR** opens a native dialog. Its static SVG in
 `public/contest/gingerbread/jury.svg` encodes the production join URL with no contest or
@@ -305,8 +308,8 @@ user ID. The dynamic contests page resolves it on the server before sign-in. One
 party gets a temporary redirect. Otherwise the guest can choose a party or check back
 after setup. Closed tables and decided bracket finals go under past results.
 
-The Gingerbread guest and display pages share the award model in
-`lib/presentation/gingerbreadAwards.ts`. They wait for the closed scorecards or the
+The themed guest and display pages share the award model in
+`lib/presentation/partyAwards.ts`. They wait for the closed scorecards or the
 bracket final, then reveal one winner per category and up to three overall places.
 For an older entry with votes but no category sums, only the reveal reads its saved
 ballots and verifies the count before showing awards. The stock setup rubric upgrades

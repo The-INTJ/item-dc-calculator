@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { Contest, Matchup } from '../../../contexts/contest/contestTypes';
 import { buildJudgingTable, judgingProgress } from '../judgingTable';
+import { mixology } from '../../domain/mixology';
 import { gingerbreadBirthday } from '../../domain/gingerbreadBirthday';
 
 const table: Contest = { id: 'test', name: 'test', slug: 'test', scoringMode: 'simultaneous', judgingPhase: 'closed',
@@ -12,6 +13,15 @@ const cards = [[16, 2], [54, 9], [8, 1], [0, 0], [0, 3]].map(([sumScore, voteCou
 });
 
 describe('judging table standings', () => {
+  it('keeps the same glass with a drink when tasting card counts reorder the menu', () => {
+    const party = { ...table, config: mixology, judgingPhase: 'open' as const };
+    const { rows, ballots } = buildJudgingTable(party, cards);
+    expect(rows.map(row => [row.title, row.rosterIndex])).toEqual([['B', 1], ['E', 4], ['A', 0], ['C', 2], ['D', 3]]);
+    expect(ballots).toBe(15);
+    expect(rows.every(row => row.rank === null && row.teamSize === 0)).toBe(true);
+    expect(judgingProgress(party, rows).expected).toBe(45);
+  });
+
   it('orders live sugar ballots by count alone, keeping signup order when counts tie', () => {
     const party = { ...table, config: gingerbreadBirthday, judgingPhase: 'open' as const };
     const equal = cards.map(card => ({

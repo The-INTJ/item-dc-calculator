@@ -10,7 +10,7 @@ interface ContestantRosterProps {
   contestantLabel: string;
 }
 
-/** Show every birthday baker, or a short roster preview for other contests. */
+/** Show the complete party roster, or a short roster preview for other contests. */
 export function ContestantRoster({ contest, contestantLabel }: ContestantRosterProps) {
   const contestantCount = contest.contestants?.length ?? 0;
   const plural = getContestantLabelPlural(contest.config);

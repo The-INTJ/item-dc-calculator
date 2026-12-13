@@ -45,10 +45,10 @@ export function JudgingTable({ contest, cards, ballots, onScore, teamId }: Props
         <progress className={mix ? 'mix-meter' : 'sugar-meter'} aria-label={mix ? 'Your tasting cards' : 'Your sugar ballots'} value={done} max={eligible.length} />}
       {phase === 'open' && ballots.error && <p role="alert">Could not load your saved scores. <button type="button" onClick={ballots.refresh}>Try again</button></p>}
       {!rows.length && <p>Registered {plural} will appear here.</p>}
-      <ul>{rows.map(({ contestantId, card, title, creator, description, average, rank }) => {
+      <ul>{rows.map(({ contestantId, rosterIndex, card, title, creator, description, average, rank }) => {
         const scored = card && ballots.votedMatchupIds.has(card.id);
         return <li key={contestantId} data-tasted={mix && scored || undefined}>
-          {mix && <Glass index={card?.slotIndex} />}
+          {mix && <Glass index={rosterIndex} />}
           <div><h3>{title}</h3><span>by {creator}</span>
             {bakery && card && <BuildStatusBadge status={card.entries[0].buildStatus} />}
             {description && <p>{description}</p>}</div>

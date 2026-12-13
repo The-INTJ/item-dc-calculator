@@ -8,6 +8,11 @@ const glasses = [
   { bowl: 'M39 17H81L77 61Q74 83 60 83Q46 83 43 61Z', stem: 83, light: '#ffe593', dark: '#ee9055' },
 ];
 
+const secondPalette = [
+  ['#bbdcff', '#8373ed'], ['#ffc6cb', '#f34d86'], ['#b4ffea', '#12b4c9'],
+  ['#f8d5fc', '#bb54ce'], ['#ddf899', '#5cc99c'],
+];
+
 function Citrus({ lime }: { lime: boolean }) {
   return <g transform="translate(86 30) rotate(18)">
     <circle r="21" fill={lime ? '#8ecc61' : '#ff873e'} />
@@ -42,8 +47,11 @@ function Ice() {
 /** Keep a glass with its owner when the live table reorders. */
 export function Glass({ index = 0, fill = 1 }: { index?: number; fill?: number }) {
   const id = useId();
-  const kind = index % glasses.length;
+  const slot = Math.max(index, 0) % (2 * glasses.length);
+  const alternate = slot >= glasses.length;
+  const kind = (slot + (alternate ? 2 : 0)) % glasses.length;
   const { bowl, stem, light, dark } = glasses[kind];
+  const [top, base] = alternate ? secondPalette[kind] : [light, dark];
   const rim = [34, 23, 41, 59, 17][kind];
   const height = (stem ?? 123) - rim - 7;
   const level = (stem ?? 123) - height * Math.max(0, Math.min(1, fill));
@@ -52,12 +60,12 @@ export function Glass({ index = 0, fill = 1 }: { index?: number; fill?: number }
       <defs>
         <clipPath id={id}><path d={bowl} /></clipPath>
         <linearGradient id={id + 'juice'} x2="0" y2="1">
-          <stop stopColor={light} /><stop offset="1" stopColor={dark} />
+          <stop stopColor={top} /><stop offset="1" stopColor={base} />
         </linearGradient>
       </defs>
       {stem && <path d={`M60 ${stem}V115Q59 121 37 123H83Q61 121 60 115`}
         fill="#fff2d8" stroke="#fff2d8" strokeWidth="3" strokeLinejoin="round" />}
-      <Garnish kind={kind} />
+      <Garnish kind={alternate ? [4, 2, 0, 3, 1][kind] : kind} />
       <g clipPath={`url(#${id})`}>
         <path fill="#bfebff" opacity=".2" d={bowl} />
         <g className="mix-liquid" style={{ transform: `translateY(${level}px)` }}>

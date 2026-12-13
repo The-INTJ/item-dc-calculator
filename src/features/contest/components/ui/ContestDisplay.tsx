@@ -29,7 +29,7 @@ function Broadcast({ contest, matchups }: ContestDisplayProps) {
   const controls = contest.config?.theme && <DisplayControls contest={contest} cards={matchups} />;
 
   return (
-    <div className="contest-display-page">
+    <div className="contest-display-page" data-mixology={contest.config?.theme === 'mixology' || undefined}>
       <DisplayBracket model={model} controls={controls} />
     </div>
   );

@@ -75,7 +75,10 @@ export function VoteModal({ open, onClose, onSubmitted, contest, matchup, savedS
         </button>
       </header>
 
-      <VoteSheetBody glassIndex={simultaneous ? matchup.slotIndex : undefined} voting={voting} matchupId={matchup.id} votingClosed={votingClosed} theme={contest.config?.theme} simultaneous={simultaneous} />
+      <VoteSheetBody voting={voting} matchupId={matchup.id} votingClosed={votingClosed}
+        theme={contest.config?.theme} simultaneous={simultaneous}
+        glassIndices={mixology ? voting.drinks.map(drink =>
+          contest.contestants.findIndex(person => person.id === drink.contestantId)) : undefined} />
     </Dialog>
   );
 }

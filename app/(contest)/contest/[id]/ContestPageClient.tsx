@@ -71,7 +71,7 @@ export default function ContestPageClient({ contestId, initialContest }: Contest
   return (
     <div className="contest-detail-page" data-bakery={birthday || undefined} data-mixology={theme === 'mixology' || undefined}>
       <ContestDetailHeader contest={contest} contestId={contestId} />
-      {(theme || simultaneous) && !session && !authLoading && <PartyGuestForm mixology={theme === 'mixology'} birthday={birthday} results={Boolean(final) || contest.judgingPhase === 'closed'} />}
+      {(theme || simultaneous) && !session && !authLoading && <PartyGuestForm theme={theme} results={Boolean(final) || contest.judgingPhase === 'closed'} />}
 
       {final && userId && <PartyAwards key={contest.id} contest={contest} final={final} />}
       {theme && !final && editor}
