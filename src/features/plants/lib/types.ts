@@ -45,7 +45,14 @@ export interface PlantEventInput {
   rating?: number;
 }
 
+export interface CareEdit extends WateringWeightInput {
+  at?: number;
+}
+
+export type WateringPreference = 'more' | 'less' | 'normal';
+
 export interface Plant {
+  wateringPreference?: WateringPreference;
   id: string;
   name: string;
   /** Epoch milliseconds when the plant was added to the tracker. */

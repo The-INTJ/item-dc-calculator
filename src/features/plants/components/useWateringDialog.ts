@@ -3,7 +3,7 @@
 import { useState } from 'react';
 
 import { plantsApi } from '../lib/api/plantsApi';
-import type { Plant, PlantEvent, WateringWeightInput } from '../lib/types';
+import type { Plant, PlantEvent, CareEdit } from '../lib/types';
 
 export type WateringDialogState =
   | { mode: 'create' }
@@ -24,7 +24,7 @@ export function useWateringDialog({ plant, onChanged, setError }: WateringDialog
     setWateringDialog({ mode: 'create' });
   }
 
-  function openWateringEdit(event: PlantEvent) {
+  function openCareEdit(event: PlantEvent) {
     setError(null);
     setWateringDialog({ mode: 'edit', event });
   }
@@ -35,7 +35,7 @@ export function useWateringDialog({ plant, onChanged, setError }: WateringDialog
     }
   }
 
-  async function submitWateringWeights(weights: WateringWeightInput) {
+  async function submitCare(weights: CareEdit) {
     const dialog = wateringDialog;
     if (!dialog) {
       return;
@@ -46,13 +46,13 @@ export function useWateringDialog({ plant, onChanged, setError }: WateringDialog
     const result =
       dialog.mode === 'create'
         ? await plantsApi.addEvent(plant.id, { type: 'watered', ...weights })
-        : await plantsApi.updateEventWeights(plant.id, dialog.event.id, weights);
+        : await plantsApi.updateCareEvent(plant.id, dialog.event.id, weights);
     setWateringSaving(false);
     if (result.success && result.data) {
       onChanged(result.data);
       setWateringDialog(null);
     } else {
-      setError(result.error ?? 'Could not save watering weights.');
+      setError(result.error ?? 'Could not save care entry.');
     }
   }
 
@@ -60,8 +60,8 @@ export function useWateringDialog({ plant, onChanged, setError }: WateringDialog
     wateringDialog,
     wateringSaving,
     openWateringDialog,
-    openWateringEdit,
+    openCareEdit,
     closeWateringDialog,
-    submitWateringWeights,
+    submitCare,
   };
 }

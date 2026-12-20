@@ -11,7 +11,7 @@ import type {
   PlantEventInput,
   PlantEventType,
   ProviderResult,
-  WateringWeightInput,
+  CareEdit,
 } from '../types';
 
 const BASE = '/api/plants';
@@ -78,6 +78,13 @@ export const plantsApi = {
     return request<Plant>('', { method: 'POST', body: JSON.stringify({ name }) });
   },
 
+  setWateringPreference(id: string, wateringPreference: Plant['wateringPreference']) {
+    return request<Plant>(`/${encodeURIComponent(id)}`, {
+      method: 'PATCH',
+      body: JSON.stringify({ wateringPreference }),
+    });
+  },
+
   rename(id: string, name: string): Promise<ProviderResult<Plant>> {
     return request<Plant>(`/${encodeURIComponent(id)}`, {
       method: 'PATCH',
@@ -106,10 +113,10 @@ export const plantsApi = {
     );
   },
 
-  updateEventWeights(
+  updateCareEvent(
     id: string,
     eventId: string,
-    weights: WateringWeightInput,
+    weights: CareEdit,
   ): Promise<ProviderResult<Plant>> {
     return request<Plant>(
       `/${encodeURIComponent(id)}/events/${encodeURIComponent(eventId)}`,

@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 
-import { formatDaysAgo } from '../lib/format';
+import { eventTypeLabel, formatDaysAgo } from '../lib/format';
 import { computePlantStats } from '../lib/stats';
 import type { Plant } from '../lib/types';
 import styles from './PlantCard.module.scss';
@@ -10,6 +10,7 @@ import { PlantCardFooter } from './PlantCardFooter';
 import { PlantCareStats } from './PlantCareStats';
 import { PlantHistorySection } from './PlantHistorySection';
 import { PlantNotesSection, PlantVibeSection } from './PlantJournalSections';
+import { ReminderControls } from './ReminderControls';
 import { PlantQuickActions } from './PlantQuickActions';
 import { usePlantEventLog, usePlantJournal, usePlantManageActions } from './plantCardActions';
 import { useWateringDialog } from './useWateringDialog';
@@ -73,12 +74,13 @@ export function PlantCard({ plant, onChanged, onRemoved }: PlantCardProps) {
       {expanded && (
         <div className={styles.details}>
           <PlantCareStats stats={stats} now={now} />
+          <ReminderControls {...deps} average={stats.averageWateringIntervalDays} busy={busy} />
           <PlantNotesSection notes={notes} now={now} journal={journal} />
           <PlantVibeSection lastVibeRating={stats.lastVibeRating} journal={journal} />
           <PlantHistorySection
             history={history}
             now={now}
-            onEditWatering={watering.openWateringEdit}
+            onEditCare={watering.openCareEdit}
             onRemoveEvent={eventLog.removeEvent}
           />
           <PlantCardFooter plantName={plant.name} manage={manage} />
@@ -87,13 +89,14 @@ export function PlantCard({ plant, onChanged, onRemoved }: PlantCardProps) {
 
       {dialog && (
         <WateringWeightModal
-          title={dialog.mode === 'create' ? `Water ${plant.name}` : 'Edit watering'}
+          title={dialog.mode === 'create' ? `Water ${plant.name}` : `Edit · ${eventTypeLabel(dialog.event.type)}`}
+          entry={dialog.mode === 'edit' ? dialog.event : undefined}
           initialBefore={dialog.mode === 'edit' ? dialog.event.weightBefore ?? '' : ''}
           initialAfter={dialog.mode === 'edit' ? dialog.event.weightAfter ?? '' : ''}
           error={error}
           saving={watering.wateringSaving}
           onClose={watering.closeWateringDialog}
-          onSubmit={watering.submitWateringWeights}
+          onSubmit={watering.submitCare}
         />
       )}
     </div>
