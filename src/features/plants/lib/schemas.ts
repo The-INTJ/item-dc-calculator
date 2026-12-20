@@ -37,8 +37,9 @@ export const CreatePlantSchema = z.object({
 });
 
 export const UpdatePlantSchema = z.object({
-  name: PlantNameSchema,
-});
+  name: PlantNameSchema.optional(),
+  wateringPreference: z.enum(['more', 'less', 'normal']).optional(),
+}).refine((patch) => patch.name !== undefined || patch.wateringPreference !== undefined);
 
 export const AddEventSchema = z.discriminatedUnion('type', [
   z.object({ type: z.literal('watered'), ...WateringWeightsSchema }),
@@ -49,4 +50,7 @@ export const AddEventSchema = z.discriminatedUnion('type', [
   z.object({ type: z.literal('vibe_check'), rating: VibeRatingSchema }),
 ]);
 
-export const UpdateEventWeightsSchema = z.object(WateringWeightsSchema);
+export const UpdateCareSchema = z.object({
+  ...WateringWeightsSchema,
+  at: z.number().int().nonnegative().refine((at) => at <= Date.now(), 'Choose a past time').optional(),
+}).strict();

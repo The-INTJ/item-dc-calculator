@@ -74,7 +74,7 @@ export function WateringWeightFields({
       <button
         type="submit"
         className={styles.check}
-        aria-label="Save watering weights"
+        aria-label="Save watering"
         disabled={saving}
       >
         {saving ? '...' : '✓'}

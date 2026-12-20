@@ -7,6 +7,7 @@ import 'server-only';
 import { randomUUID } from 'node:crypto';
 
 import type {
+  CareEdit,
   PlantEvent,
   PlantEventInput,
   PlantEventType,
@@ -43,6 +44,20 @@ export function applyWateringWeights<T extends PlantEvent>(
   }
 
   return next;
+}
+
+export function editCareEvent(event: PlantEvent, input: CareEdit): PlantEvent {
+  const updated = { ...event, at: input.at ?? event.at };
+  if (isWateringType(event.type)) {
+    return 'weightBefore' in input || 'weightAfter' in input
+      ? applyWateringWeights(updated, { ...event, ...input })
+      : updated;
+  }
+  if ((event.type !== 'fertilized' && event.type !== 'replanted') ||
+      input.at === undefined || 'weightBefore' in input || 'weightAfter' in input) {
+    throw new Error('Invalid care edit');
+  }
+  return updated;
 }
 
 export function buildEvent(input: PlantEventInput | PlantEventType): PlantEvent {

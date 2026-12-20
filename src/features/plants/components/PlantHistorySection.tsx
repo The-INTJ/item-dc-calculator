@@ -25,14 +25,14 @@ function historyDetail(event: PlantEvent): string | null {
 interface PlantHistorySectionProps {
   history: PlantEvent[];
   now: number;
-  onEditWatering: (event: PlantEvent) => void;
+  onEditCare: (event: PlantEvent) => void;
   onRemoveEvent: (eventId: string) => void;
 }
 
 export function PlantHistorySection({
   history,
   now,
-  onEditWatering,
+  onEditCare,
   onRemoveEvent,
 }: PlantHistorySectionProps) {
   return (
@@ -47,12 +47,12 @@ export function PlantHistorySection({
             const wateringEvent = isWateringEvent(event);
             return (
               <li key={event.id} className={styles.historyRow}>
-                {wateringEvent ? (
+                {wateringEvent || event.type === 'fertilized' || event.type === 'replanted' ? (
                   <button
                     type="button"
                     className={styles.historyEditButton}
-                    onClick={() => onEditWatering(event)}
-                    aria-label={`Edit weights for ${eventTypeLabel(event.type)} entry`}
+                    onClick={() => onEditCare(event)}
+                    aria-label={`Edit time for ${eventTypeLabel(event.type)} entry`}
                   >
                     <span className={styles.historyType} data-type={event.type}>
                       {eventTypeLabel(event.type)}
@@ -62,7 +62,7 @@ export function PlantHistorySection({
                         detail ? styles.historyDetail : styles.historyEmptyDetail
                       }
                     >
-                      {detail ?? 'Add weights'}
+                      {detail ?? 'Edit time'}
                     </span>
                     <span
                       className={styles.historyWhen}

@@ -1,5 +1,5 @@
-import { UpdateEventWeightsSchema } from '@/plants/lib/schemas';
-import { deleteEvent, updateEventWeights } from '@/plants/lib/server/plantsStore';
+import { UpdateCareSchema } from '@/plants/lib/schemas';
+import { deleteEvent, updateCareEvent } from '@/plants/lib/server/plantsStore';
 
 import { fromResult, parseBody } from '../../../_lib/http';
 import { requirePlantAccess } from '../../../_lib/requirePlantAccess';
@@ -17,12 +17,12 @@ export async function PATCH(request: Request, { params }: RouteParams) {
   }
 
   const { id, eventId } = await params;
-  const body = await parseBody(request, UpdateEventWeightsSchema);
+  const body = await parseBody(request, UpdateCareSchema);
   if (!body.ok) {
     return body.response;
   }
 
-  const result = await updateEventWeights(id, eventId, body.data);
+  const result = await updateCareEvent(id, eventId, body.data);
   return fromResult(result, { failureStatus: 400 });
 }
 

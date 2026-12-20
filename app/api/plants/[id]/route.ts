@@ -33,7 +33,7 @@ export async function PATCH(request: Request, { params }: RouteParams) {
     return body.response;
   }
 
-  const result = await updatePlant(id, body.data.name);
+  const result = await updatePlant(id, body.data);
   return fromResult(result, { failureStatus: 400 });
 }
 

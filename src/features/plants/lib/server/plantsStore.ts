@@ -17,10 +17,10 @@ import type {
   PlantEventInput,
   PlantEventType,
   ProviderResult,
-  WateringWeightInput,
+  CareEdit,
 } from '../types';
 
-import { applyWateringWeights, buildEvent, isWateringType } from './careEvents';
+import { buildEvent, editCareEvent } from './careEvents';
 import { normalizeEvents, toPlant, type PlantDoc } from './plantDocument';
 
 const COLLECTION = 'plants';
@@ -86,7 +86,7 @@ export async function createPlant(name: string): Promise<ProviderResult<Plant>> 
 
 export async function updatePlant(
   id: string,
-  name: string,
+  patch: Partial<Pick<Plant, 'name' | 'wateringPreference'>>,
 ): Promise<ProviderResult<Plant>> {
   const db = getFirebaseAdminFirestore();
   if (!db) {
@@ -98,8 +98,8 @@ export async function updatePlant(
     if (!doc.exists) {
       return fail('Plant not found');
     }
-    await ref.update({ name });
-    return ok(toPlant(id, { ...(doc.data() as PlantDoc), name }));
+    await ref.update(patch);
+    return ok(toPlant(id, { ...(doc.data() as PlantDoc), ...patch }));
   } catch (error) {
     return fail(describeError(error));
   }
@@ -151,11 +151,11 @@ export async function addEvent(
   }
 }
 
-/** Update the optional before/after weights on a watering event. */
-export async function updateEventWeights(
+/** Correct a care event without replacing its identity. */
+export async function updateCareEvent(
   id: string,
   eventId: string,
-  input: WateringWeightInput,
+  input: CareEdit,
 ): Promise<ProviderResult<Plant>> {
   const db = getFirebaseAdminFirestore();
   if (!db) {
@@ -175,13 +175,8 @@ export async function updateEventWeights(
         throw new Error('Event not found');
       }
 
-      const target = existing[index];
-      if (!isWateringType(target.type)) {
-        throw new Error('Event is not a watering');
-      }
-
       const events = [...existing];
-      events[index] = applyWateringWeights(target, input);
+      events[index] = editCareEvent(existing[index], input);
       tx.update(ref, { events });
       return toPlant(id, { ...data, events });
     });

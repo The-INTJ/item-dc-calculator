@@ -87,17 +87,26 @@ function deriveTrend(
   return slope > 0 ? 'slowing' : 'accelerating';
 }
 
+export function reminderDays(average: number, preference: Plant['wateringPreference']) {
+  if (!preference || preference === 'normal') return average;
+  const target = average * (preference === 'more' ? 0.85 : 1.15);
+  return average >= 7 ? Math.round(target) : target;
+}
+
 function deriveStatus(
+  preference: Plant['wateringPreference'],
   daysSinceWatered: number | null,
   averageInterval: number | null,
 ): WateringStatus {
   if (daysSinceWatered === null || averageInterval === null || averageInterval <= 0) {
     return 'unknown';
   }
-  if (daysSinceWatered <= averageInterval) {
+  const due = reminderDays(averageInterval, preference);
+  const adjusted = preference === 'more' || preference === 'less';
+  if (adjusted ? daysSinceWatered < due : daysSinceWatered <= due) {
     return 'ok';
   }
-  if (daysSinceWatered <= averageInterval * 1.5) {
+  if (daysSinceWatered <= due * 1.5) {
     return 'due';
   }
   return 'overdue';
@@ -169,7 +178,7 @@ export function computePlantStats(plant: Plant, now: number = Date.now()): Plant
     wateringIntervalSlopeDaysPerCycle: slope,
     wateringTrend: deriveTrend(slope, averageWateringIntervalDays),
 
-    wateringStatus: deriveStatus(daysSinceWatered, averageWateringIntervalDays),
+    wateringStatus: deriveStatus(plant.wateringPreference, daysSinceWatered, averageWateringIntervalDays),
   };
 }
 

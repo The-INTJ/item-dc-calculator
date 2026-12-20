@@ -211,6 +211,23 @@
   color: $ink;
 }
 
+.reminders {
+  display: flex;
+  gap: 0.5rem;
+  margin-bottom: 0.4rem;
+
+  button {
+    min-height: 44px;
+    flex: 1;
+
+    &[aria-pressed='true'] {
+      background: $water;
+      border-color: $water;
+      color: white;
+    }
+  }
+}
+
 .inlineButton {
   flex: none;
   padding: 0.25rem 0.55rem;
