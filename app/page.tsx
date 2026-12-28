@@ -1,3 +1,4 @@
+import { PortalCard } from '@/features/nutrition/ui/PortalCard';
 import Link from 'next/link';
 import { BibleReadingCard } from '@/features/bible-reading/components';
 import { WritingPaceCard } from '@/features/writing-pace/components';
@@ -74,6 +75,9 @@ export default function PortalPage() {
               description: styles.cardDescription,
             }}
           />
+        </li>
+        <li>
+          <PortalCard card={styles.card} title={styles.cardTitle} description={styles.cardDescription} />
         </li>
         {experiences.map((experience) => (
           <li key={experience.href}>

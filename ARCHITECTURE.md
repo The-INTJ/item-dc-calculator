@@ -5,6 +5,7 @@
 This is a Next.js App Router application with several product/demo areas, including:
 
 - Contest app: active feature set for contest creation, judging, scoring, and display mode
+- Nutrition: private agent and browser food diary with historical reporting
 - Plant tracker: lightweight personal tracker for plant care, notes, and appearance logs
 - Pilates Mentors: static design preview of the redesigned pilatesmentors.com homepage, built for client feedback
 - DC calculator: legacy calculator preserved inside the same shell
@@ -29,6 +30,9 @@ The contest app is the active area. The DC calculator is intentionally stable an
 - `/moriah-2`: Moriah "Portico" preview — the same church, redrawn as its own porch (noindex; `?page=` selects the body)
 - `/sound-to-note`: Alex Ferré / Sound To Note resume-site mock (noindex; `?page=` selects the body, `&type=` filters Work, `&service=` pre-checks booking services)
 - `/plants`: plant tracker
+- `/nutrition`: private diary and reporting
+- `/api/nutrition` and `/api/nutrition/check-in`: versioned diary operations and current totals
+- `/api/nutrition/openapi.json`: public contract without diary data
 - `/dc-calculator`: legacy calculator
 - `/grass-manager`: weather-aware lawn care and clickable yard model
 - `/tracer`: Tracer lobby (new game, recent games, rules)
@@ -60,6 +64,10 @@ Contest routes load contest feature SCSS and providers through `app/(contest)/la
 The Pilates Mentors route loads Fraunces and Inter through `app/(pilates-mentors)/layout.tsx` and renders a fully static server component with zero client JS; its design tokens live as CSS custom properties in the feature's SCSS module. Photography ships from `public/pilates-mentors/`. Feature context and constraints live in `src/features/pilates-mentors/README.md`.
 The two Moriah previews share one audited copy file, `src/features/moriah/content.ts`; the Portico's own components, scroll driver and copy live under `src/features/moriah/portico/`. The copy rule — nothing on either preview is invented prose about the church — is in `src/features/moriah/README.md`, and the Portico's design notes in `src/features/moriah/portico/README.md`.
 The Sound To Note mock is built from Alex Ferré's Claude Design system; its tokens are scoped to the site wrapper and its light/dark theme is a `data-theme` attribute owned by a boot script and the toggle, never React state. Placeholder rules and the design-system source are in `src/features/sound-to-note/README.md`.
+
+## Nutrition data path
+
+The browser and local agent use the same owner-only API. Firebase Admin reads and writes `nutrition/owner`, its `days` subcollection and idempotency receipts. A transaction applies only the affected dates' differences to the stored lifetime and signed energy balances. The portal card requests today alone. Longer reports page by date. The [feature guide](src/features/nutrition/README.md) covers authentication, energy credit and agent examples.
 
 ## Contest data path
 

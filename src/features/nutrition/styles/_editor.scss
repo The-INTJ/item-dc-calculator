@@ -1,0 +1,61 @@
+body:has(.nutrition dialog[open]) { overflow: hidden; }
+.nutrition {
+  input:not([type=checkbox],[type=range]),select,textarea {
+    display: block;
+    border: 1px solid #cbd5cb;
+    border-radius: 11px;
+    color: var(--ink);
+    background: var(--paper);
+    font-size: 16px;
+    font-weight: 400;
+    padding: 9px 10px;
+    line-height: 1.4;
+    min-height: 43px;
+    min-width: 0;
+    max-width: 100%;
+  }
+  input[type=checkbox] { width: 20px; height: 20px; accent-color: var(--accent); margin: 0; }
+  textarea { resize: vertical; }
+  dialog {
+    border: 0;
+    padding: 0;
+    width: min(94vw, 520px);
+    max-width: 100%;
+    max-height: 91dvh;
+    overscroll-behavior: contain;
+    color: var(--ink);
+    background: var(--paper);
+    border-radius: 22px;
+    box-shadow: 0 16px 120px #112d2359;
+    &::backdrop { background: #08261c80; backdrop-filter: blur(3px); }
+    form { padding: 0 var(--padding); }
+    header,footer { position: sticky; z-index: 2; background: var(--paper); padding: 16px 0; }
+    header { top: 0; border-bottom: 1px solid var(--line); }
+    header button.soft { padding: 0; width: 38px; min-height: 38px; }
+    footer { bottom: 0; border-top: 1px solid var(--line); }
+    footer button { min-height: 44px; }
+    fieldset { display: flex; flex-direction: column; margin: 0; gap: 16px; padding: 20px 0; border: 0; min-width: 0; }
+    .fields { display: grid; gap: 13px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    label { min-width: 0; display: flex; flex-direction: column; gap: 5px; font-size: 13px; font-weight: 600; }
+    label input:not([type=checkbox]),select,textarea { width: 100%; }
+    label small { font-weight: 400; }
+    .check { flex-direction: row; gap: 12px; align-items: center; font-size: 15px; }
+    details { border-block: 1px solid var(--line); padding: 12px 0; }
+    summary { color: var(--accent); font-weight: 600; cursor: pointer; padding: 4px 0; }
+    details h3 { margin: 16px 0 8px; }
+    details .fields label { justify-content: end; }
+    .delete p { margin-bottom: 8px; }
+    .danger { background: #ffeded; color: var(--over); margin-right: 12px; }
+    .event { font-size: 13px; text-transform: capitalize; }
+    .stat { margin: 0; }
+    @media (max-width: 550px) {
+      width: 100%;
+      max-height: 94dvh;
+      margin: auto 0 0;
+      border-radius: 20px 20px 0 0;
+      footer { padding-bottom: max(14px, env(safe-area-inset-bottom)); }
+      input[type=date],input[type=time] { padding-inline: 5px; }
+      .fields { gap: 9px; }
+    }
+  }
+}
