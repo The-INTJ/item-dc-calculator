@@ -1,9 +1,6 @@
 .nutrition {
   .grid.intro { grid-template-columns: 1.25fr 1fr; }
   .panel.hero {
-    --good: #80e7a7;
-    --over: #ff938d;
-    --maintain: #92c5ff;
     --muted: #c1d5cb;
     display: flex;
     flex-direction: column;
@@ -18,9 +15,6 @@
   .summary-line { font-size: 13px; color: var(--muted); }
   .summary-line b { color: white; }
   .today-estimate { margin-top: 5px; }
-  .today-estimate b.good { color: var(--good); }
-  .today-estimate b.over { color: var(--over); }
-  .today-estimate b.maintain { color: var(--maintain); }
   .calculation { font-size: 13px; color: var(--accent); margin-top: 10px; }
   .calculation summary { font-weight: 500; cursor: pointer; }
   .calculation small { margin-top: 4px; }
@@ -59,7 +53,7 @@
     .row span { color: var(--muted); }
     .row b { color: var(--ink); }
     .track { margin-top: 7px; }
-    &.calories { --bar: #dc7841; }
+    &.calories { --bar: var(--marker, #7c8d87); }
     &.carbs { --bar: #5682bc; }
     &.fat { --bar: #bd8d35; }
     .net-note { margin-top: 6px; }

@@ -1,4 +1,5 @@
 import { contribution, emptyDay } from './energy';
+import { changeGoal, planAt, savePlan } from './plans';
 import type { Balance, Change, Day, Ledger, Meal } from './types';
 
 export class Conflict extends Error {}
@@ -84,8 +85,11 @@ function account(ledger: Ledger, day: Day, sign: number) {
 export function applyChanges(original: Ledger, existing: Day[], changes: Change[], today: string, at: string) {
   const ledger = structuredClone(original);
   const settings = changes.filter(c => c.op === 'settings').at(-1)?.settings;
-  if (settings) ledger.settings = settings;
-  const days = new Map(affectedDates(changes, today).map(date => [date, emptyDay(date, ledger.settings)]));
+  if (settings) savePlan(ledger, settings, today);
+  for (const change of changes) {
+    if (change.op === 'goal') changeGoal(ledger, change.from, change.goal);
+  }
+  const days = new Map(affectedDates(changes, today).map(date => [date, emptyDay(date, planAt(ledger, date))]));
   for (const day of existing) {
     if (!days.has(day.date)) continue;
     account(ledger, day, -1);

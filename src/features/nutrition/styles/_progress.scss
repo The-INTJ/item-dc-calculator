@@ -1,0 +1,104 @@
+.nutrition {
+  .good { --marker: var(--good); --tint: #def4e7; --text: #086345; }
+  .close { --marker: var(--yellow); --tint: #fff1af; --text: #70530b; }
+  .maintain { --marker: var(--maintain); --tint: #e0ecff; --text: #214f96; }
+  .miss { --marker: var(--orange); --tint: #ffe3c7; --text: #943c08; }
+  .setback { --marker: var(--over); --tint: #ffe1e1; --text: #a31c30; }
+  .partial { --marker: #899993; --text: #465b54; }
+  .recent .food small:last-child { color: var(--text, var(--muted)); }
+  .week-bars .bar-slot i, .plot rect, .plot .dot { color: var(--marker, inherit); }
+  .week-bars .bar-slot i { background: var(--marker); }
+  .mode-switch {
+    display: flex;
+    padding: 4px;
+    border-radius: 14px;
+    background: #ecf0e9;
+    button { flex: 1; min-height: 40px; border-radius: 11px; color: var(--muted); font-weight: 600; }
+    button[aria-pressed=true] { background: var(--accent); color: white; }
+  }
+  .day-result {
+    margin-top: 18px;
+    background: var(--tint);
+    color: var(--text);
+    padding: 12px 14px;
+    border-radius: 12px;
+    font-size: 13px;
+    .row { font-size: 14px; margin-bottom: 2px; }
+    small { margin-top: 5px; color: inherit; }
+  }
+  .recovery-note {
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+    font-size: 14px;
+    padding: 12px 14px;
+    border-radius: 12px;
+    margin-top: 12px;
+    background: var(--light);
+    color: var(--accent);
+    svg { margin-top: 2px; }
+    small { margin-top: 2px; color: #3d5f54; }
+  }
+  .calendar-detail {
+    &:not(:empty) { margin-bottom: 16px; }
+    .recovery-note, .day-result { margin-top: 8px; }
+  }
+  .macro .day-result { margin-top: 11px; }
+  .macro .day-result .row b { color: inherit; }
+  .overview .stack .recovery-note { margin: 0; }
+  .calendar header button { height: 38px; width: 38px; border-radius: 50%; background: var(--light); }
+  .month {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 5px;
+    text-align: center;
+    margin: 18px 0 14px;
+    small { font-weight: 600; padding-bottom: 5px; }
+    button {
+      min-height: 48px;
+      position: relative;
+      border-radius: 11px;
+      background: var(--tint);
+      color: var(--text, var(--ink));
+      font-weight: 600;
+      border: 2px solid transparent;
+    }
+    button:hover:not(:disabled) { border-color: currentColor; }
+    button[aria-pressed=true] { box-shadow: inset 0 0 0 2px var(--paper); border-color: var(--ink); }
+    button[aria-current=date] { text-decoration: underline; text-underline-offset: 3px; }
+    i { width: 6px; height: 6px; background: var(--marker); border-radius: 50%; position: absolute; bottom: 4px; }
+    button.setback { color: white; background: var(--over); }
+    .setback i { background: white; }
+    .returned span, .forecast span {
+      position: absolute; top: -4px; right: -3px; display: grid; place-items: center;
+      border-radius: 50%; background: var(--ink); color: white; width: 18px; height: 18px;
+    }
+    button.forecast { opacity: 1; border: 2px dashed var(--accent); color: var(--accent); }
+    .forecast span { background: var(--accent); }
+  }
+  .key, .marker-key {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    font-size: 12px;
+    color: var(--muted);
+    gap: 7px 14px;
+    span { display: inline-flex; align-items: center; gap: 5px; }
+    i { width: 9px; height: 9px; border-radius: 50%; background: var(--marker); }
+  }
+  .marker-key {
+    color: var(--accent);
+    margin: 12px 0 17px;
+    padding-top: 10px;
+    border-top: 1px solid var(--line);
+    .projected { border: 1px dashed currentColor; width: 13px; height: 13px; border-radius: 4px; }
+  }
+  .trend .key { margin-top: 12px; justify-content: flex-start; }
+  @media (max-width: 760px) {
+    .month { gap: 4px; }
+    .month button { min-height: 43px; border-radius: 9px; }
+    .month i { bottom: 2px; width: 5px; height: 5px; }
+    .month .returned span, .month .forecast span { width: 15px; height: 15px; }
+    .key, .marker-key { gap: 6px 10px; }
+  }
+}

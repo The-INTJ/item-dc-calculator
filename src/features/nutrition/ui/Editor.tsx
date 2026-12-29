@@ -58,7 +58,7 @@ export function Editor({ panel, data, close, busy, save }: Props) {
       <fieldset disabled={busy}>
         {panel.kind === 'meal' && <MealForm panel={panel} data={data} remove={perform} />}
         {panel.kind === 'day' && <DayForm day={panel.day} />}
-        {panel.kind === 'settings' && <SettingsForm settings={data.settings} logout={() => void logout()} />}
+        {panel.kind === 'settings' && <SettingsForm data={data} selected={panel.selected} logout={() => void logout()} />}
         {panel.kind === 'balance' && <BalanceForm data={data} />}
       </fieldset>
       <footer>

@@ -14,11 +14,17 @@ const energy = z.strictObject({
   ? e.resting !== undefined || e.active !== undefined || e.workout !== undefined
   : e.resting === undefined && e.active === undefined,
 'Supply a total or resting and/or active amounts.');
-const settings = z.strictObject({
-  bulk: z.boolean(), resting: amount.positive(), active: amount,
+const goal = z.strictObject({
+  mode: z.enum(['cut', 'maintain', 'bulk']),
+  maintenanceBand: z.number().int().min(0).max(10000),
+  targets: z.strictObject({ cut: amount.positive(), bulk: amount.positive() }),
+});
+const settings = goal.partial().extend({
+  bulk: z.boolean().optional(),
+  resting: amount.positive(), active: amount,
   weeklyGoal: z.number().int().min(0).max(100000),
   goals: z.partialRecord(key, amount.positive()),
-});
+}).refine(s => s.mode !== undefined || s.bulk !== undefined, 'Choose Cut, Maintain or Bulk.');
 const id = z.uuid();
 const meal = z.strictObject({
   id, name: z.string().trim().min(1).max(180),
@@ -38,6 +44,7 @@ export function mutationSchema(today: string) {
       status: z.enum(['partial', 'auto', 'complete']).optional(), weightLb: amount.positive().nullable().optional(),
     }).refine(c => c.status !== undefined || c.energy !== undefined || c.weightLb !== undefined, 'No day changes.'),
     z.strictObject({ op: z.literal('settings'), settings }),
+    z.strictObject({ op: z.literal('goal'), from: date, goal }),
     z.strictObject({
       op: z.literal('balance'), action: z.enum(['set', 'adjust', 'reset', 'undo']),
       amount: z.number().int().min(-10_000_000).max(10_000_000).optional(),

@@ -1,17 +1,17 @@
-import type { Day, Ledger, Settings, Values } from './types';
+import type { Day, Ledger, Values } from './types';
 import type { Key } from './content';
 
 export function emptyLedger(): Ledger {
   return {
     version: 0,
-    settings: { bulk: false, resting: 1900, active: 500, weeklyGoal: 0, goals: {} },
+    settings: { bulk: false, resting: 1900, active: 200, weeklyGoal: 0, goals: {} },
     balance: { value: 0, since: null },
     lifetime: { calories: 0, protein: 0, meals: 0, days: 0 },
     events: [],
   };
 }
 
-export function emptyDay(date: string, { resting, active }: Settings): Day {
+export function emptyDay(date: string, { resting, active }: Day['baseline']): Day {
   return { date, baseline: { resting, active }, status: 'auto', meals: [], energy: null };
 }
 
@@ -51,11 +51,6 @@ export function daily(day: Day, through?: string) {
 
 export function contribution(day: Day, since: string | null) {
   return since && day.date < since ? 0 : daily(day) ?? 0;
-}
-
-export function tone(n: number, bulk: boolean) {
-  if (Math.round(n) === 0) return 'maintain';
-  return (n > 0) === bulk ? 'good' : 'over';
 }
 
 export function label(n: number) {

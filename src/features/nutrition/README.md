@@ -22,7 +22,8 @@ See [the live OpenAPI document](https://item-dc-calculator.vercel.app/api/nutrit
 - `POST /api/nutrition` applies up to 100 operations in one Firestore transaction. It returns the new version and a repeated flag. Replaying a successful request with the same ID and body is safe. Only one writer can commit against a version.
 - `add` creates a meal. `edit` replaces the meal identified by its ID and previousDate. `delete` takes date and id. Each meal can specify a default source and per-nutrient provenance overrides.
 - `day` changes status, weightLb or energy. Omitted fields are preserved. A supplied energy object replaces the previous one. Send null to clear an energy or weight override. Total burn overrides are mutually exclusive with resting and active values.
-- `settings` replaces the profile. The resting and activity fallback applies to newly created dates and today. Existing historical baselines are preserved.
+- `settings` replaces the profile starting today. Send `mode` (`cut`, `maintain` or `bulk`), `targets` (positive `cut` and `bulk` net kcal), and `maintenanceBand` (default 100 kcal). Legacy `bulk` and `goals.calories` are accepted. The explicit mode and targets take precedence. Existing days retain their historical burn estimates.
+- `goal` sets only the calorie goal on an Eastern date through the day before the next saved plan. For example, `{"op":"goal","from":"2026-01-03","goal":{"mode":"maintain","targets":{"cut":1800,"bulk":2450},"maintenanceBand":100}}`. No past meal or balance rewrite is required. Dates without a log use the applicable plan on a later import.
 - `balance` actions are applied after meal and day changes. Set and reset start a new period today. Adjust adds a signed amount without starting a new period. Undo restores the prior period with intervening corrections reflected. The latest 50 events are shown.
 
 Example batch for synthetic data, with IDs omitted for the CLI.
@@ -52,9 +53,27 @@ Example batch for synthetic data, with IDs omitted for the CLI.
 }
 ```
 
+## Calorie plans and calendar
+
+The mode button opens Settings. Switching modes or changing targets takes effect today by default. To correct an earlier period, select its start in History, open Settings, and choose that day under **Starts on**. An existing diary uses its saved mode and net goal for all dates before the first switch. The diary has no earlier mode history to infer.
+
+The calendar grades full days against their own plans. Today shows an estimate in Overview. Open and partial logs stay out of the historical calculations. A day's energy balance is food minus full burn. Its net intake is food minus credited activity. For example, 1,800 net with no activity readings, a 1,600 target and 2,100 total estimated burn is 200 over target and still a 300 kcal deficit. The check-in reports these quantities separately as `current.netMinusTarget` and `current.balanceAtFullBurn`.
+
+| Color | Cut or Bulk | Maintain |
+| --- | --- | --- |
+| Green | In the intended direction and at or beyond the net goal | — |
+| Yellow | Still in a deficit or surplus as intended, short of the goal | Outside the band on either side, within one typical day |
+| Blue | Inside the maintenance band, including its edges | Same |
+| Orange | Opposite direction, within one typical day | — |
+| Red | Opposite direction by more than one typical day | More than one typical day to either side |
+
+Blue takes priority. The band defaults to ±100 kcal around full burn. Maintain sets its net target to full burn minus credit. The weekly goal is zero in Maintain. A week with different plans uses one seventh of each day's signed weekly target.
+
+Red uses the median absolute energy balance of the last 14 earlier green days in the relevant direction. A surplus needs Cut history and a deficit needs Bulk history, including during Maintain. Without a sample the app uses the distance between break-even net and that directional goal, with a floor of the band or 1 kcal. Each red day is shaded in full. Subsequent closed balances offset or add to the outstanding amount. A dashed marker estimates the first date it will be offset at that pace. A solid arrow marks the actual date. A mode change ends an open estimate. Corrections replay the calculation in date order, independent of the visible month or chart range.
+
 ## Accounting
 
-The signed balance is food minus expenditure. Workouts count once in full expenditure. Credit toward the daily net goal equals workout energy plus 90% of remaining Watch activity. Manual active readings receive full credit. Estimated baseline activity alone never earns credit.
+The signed balance is food minus expenditure. The default fallback is 2,100 kcal total including resting energy. Workouts count once in full expenditure. Credit toward the daily net goal equals workout energy plus 90% of remaining Watch activity. Manual active readings receive full credit. Estimated baseline activity alone never earns credit.
 
 The ledger stores contributions inclusive of today's full-day projection. Use `running` for the closed number. It removes today's contribution at read time, so midnight closes the day without scheduling a job. Only changed dates and today are read during writes. A period anchor keeps corrections from before a reset out of the active period. Partial days still contribute to lifetime intake. Weekly totals start Monday and never reset the running number.
 
