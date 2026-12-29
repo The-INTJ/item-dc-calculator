@@ -1,5 +1,6 @@
 import { useId, useState } from 'react';
-import { fmt, signed, tone } from '../energy';
+import { fmt, signed } from '../energy';
+import { outcomeLabel, type Result } from '../progress';
 import { shortDate } from '../calendar';
 import { movingAverage, type Point } from '../series';
 
@@ -9,16 +10,16 @@ interface Props {
   title: string;
   target?: number;
   compact?: boolean;
-  bars?: boolean;
-  bulk?: boolean;
+  bars?: Map<string, Result>;
+  signedAxis?: boolean;
+  goals?: Point[];
   average?: boolean;
   color?: string;
   compare?: Point[];
 }
 
-function geometry(points: Point[], signedAxis: boolean, target?: number, compare: Point[] = []) {
-  const values = [...points, ...compare].map(p => p.value);
-  if (target != null) values.push(target);
+function geometry(points: Point[], signedAxis: boolean, targets: Point[], compare: Point[] = []) {
+  const values = [...points, ...compare, ...targets].map(p => p.value);
   const high = Math.max(0, ...values);
   const minimum = Math.min(...values);
   const low = signedAxis || minimum <= high / 2 || points.length < 2
@@ -29,21 +30,26 @@ function geometry(points: Point[], signedAxis: boolean, target?: number, compare
   const end = Date.parse(points[points.length - 1].date);
   const x = (p: Point) => start === end ? 260 : 12 + 496 * (Date.parse(p.date) - start) / (end - start);
   const line = (data: Point[]) => data.map(p => x(p) + ',' + y(p.value)).join(' ');
-  return { x, y, high, low, line, width: Math.max(1, Math.min(20, 335 / (1 + (end - start) / 86400000))) };
+  const steps = targets.map((p, i) => (i === 0 ? 'M0 ' : 'H' + x(p) + 'V') + y(p.value)).join('') + 'H520';
+  return { x, y, high, low, line, steps, width: Math.max(1, Math.min(20, 335 / (1 + (end - start) / 86400000))) };
 }
 
-export function Chart({ points, unit, title, target, compact, bars, bulk, average, color, compare }: Props) {
+export function Chart({ points, unit, title, target, goals, compact, bars, signedAxis, average, color, compare }: Props) {
   const id = useId().replace(/:/g, '');
   const [index, setIndex] = useState<number | null>(null);
   if (!points.length) return <div className="empty-chart">No {title.toLowerCase()} recorded in this period.</div>;
-  const { x, y, high, low, line, width } = geometry(points, bulk !== undefined, target, compare);
+  const targets = goals ?? (target == null ? [] : [{ date: points[0].date, value: target }]);
+  const { x, y, high, low, line, steps, width } = geometry(points, !!signedAxis, targets, compare);
   const start = points[0];
   const end = points[points.length - 1];
   const selected = index == null ? end : points[index] ?? end;
-  const label = (v: number) => bulk === undefined ? fmt(v, 2) : signed(v);
+  const label = (v: number) => signedAxis ? signed(v) : fmt(v, 2);
   const other = compare?.find(p => p.date === selected.date);
   const dated = start.date.slice(0, 4) !== end.date.slice(0, 4);
+  const goal = goals?.find(p => p.date === selected.date);
+  const result = bars?.get(selected.date);
   const info = shortDate(selected.date, dated) + ' · ' + label(selected.value) + ' ' + unit +
+    (goal ? ' · Goal ' + fmt(goal.value) : '') + (result ? ' · ' + outcomeLabel(result) : '') +
     (other ? ' · ' + fmt(other.value) + ' burned' : '');
   const zero = y(Math.max(0, low));
   const axis = [high, low].filter((v, i, a) => i === a.indexOf(v));
@@ -61,7 +67,7 @@ export function Chart({ points, unit, title, target, compact, bars, bulk, averag
         <path d={'M0 ' + zero + 'h520'} className="zero" />
         {bars ? points.map(p => <rect key={p.date} x={x(p) - width / 2} y={Math.min(zero, y(p.value))}
           rx="2" width={width} height={Math.max(2, Math.abs(zero - y(p.value)))}
-          className={tone(p.value, !!bulk)} fill="currentColor" />)
+          className={bars.get(p.date)?.outcome} fill="currentColor" />)
           : <>
             <polygon points={x(start) + ',' + zero + ' ' + line(points) + ' ' + x(end) + ',' + zero} fill={'url(#' + id + ')'} />
             <polyline points={line(points)} className="curve" />
@@ -69,11 +75,11 @@ export function Chart({ points, unit, title, target, compact, bars, bulk, averag
           </>}
         {average && points.length > 1 && <polyline points={line(movingAverage(points))} className="curve avg" />}
         {compare && <polyline points={line(compare)} className="curve burn-line" />}
-        {target != null && <path className="target-line" d={'M0 ' + y(target) + 'h520'} />}
+        {targets.length > 0 && <path className="target-line" d={steps} />}
       </svg>
       {points.length < 50 && !compact && !bars && points.map(p =>
         <span key={p.date} className="mark" style={{ left: x(p) / 5.2 + '%', top: y(p.value) / 1.5 + '%' }} />)}
-      <span className="dot" style={{ left: focusX + '%', top: y(selected.value) / 1.5 + '%' }} />
+      <span className={'dot ' + (result?.outcome ?? '')} style={{ left: focusX + '%', top: y(selected.value) / 1.5 + '%' }} />
       {compact && index !== null && <span className="bubble">{info}</span>}
       <input aria-label={'Inspect ' + title} type="range" min={0} max={points.length - 1}
         value={index ?? points.length - 1} aria-valuetext={info}

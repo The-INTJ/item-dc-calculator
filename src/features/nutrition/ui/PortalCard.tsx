@@ -3,9 +3,7 @@
 import Link from 'next/link';
 import { Access } from './Access';
 import { useDiary } from './useDiary';
-import { fmt, label, signed, tone, totals } from '../energy';
-
-const colors = { good: '#087347', over: '#b22836', maintain: '#205ab4' };
+import { fmt, label, signed, totals } from '../energy';
 
 function Summary() {
   const { data, error } = useDiary('card');
@@ -15,7 +13,7 @@ function Summary() {
   return <>
     <span>{fmt(food?.calories ?? 0)} kcal · {food?.protein == null ? '—' : fmt(food.protein, 1)} g protein</span>
     <br />
-    <strong style={{ color: colors[tone(data.running, data.settings.bulk)] }}>
+    <strong>
       {signed(data.running)} kcal · {label(data.running)}
     </strong>
   </>;

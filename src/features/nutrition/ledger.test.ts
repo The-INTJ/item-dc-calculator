@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { eastern, monday, offset } from './calendar';
-import { credit, daily, emptyDay, emptyLedger, expenditure, signed, tone, totals } from './energy';
+import { credit, daily, emptyDay, emptyLedger, expenditure, label, signed, totals } from './energy';
 import { applyChanges, running } from './ledger';
 import { validate } from './server/validation';
 import type { Change, Day, Ledger, Meal } from './types';
@@ -19,6 +19,8 @@ function log(kcal: number, date = yesterday): Change {
 
 function diary() {
   let ledger: Ledger = emptyLedger();
+  // These accounting fixtures predate the 2,100 kcal fallback.
+  ledger.settings.active = 500;
   const days = new Map<string, Day>();
   return {
     change(...changes: Change[]) {
@@ -36,12 +38,9 @@ describe('energy diary', () => {
   it('uses signed energy, display mode never changes the arithmetic', () => {
     expect(signed(-600)).toBe('−600');
     expect(signed(600)).toBe('+600');
-    expect(tone(-600, false)).toBe('good');
-    expect(tone(600, false)).toBe('over');
-    expect(tone(0, false)).toBe('maintain');
-    expect(tone(0, true)).toBe('maintain');
-    expect(tone(-600, true)).toBe('over');
-    expect(tone(600, true)).toBe('good');
+    expect(label(-600)).toBe('Deficit');
+    expect(label(600)).toBe('Surplus');
+    expect(label(0)).toBe('Maintenance');
   });
 
   it('keeps the seven-day example at −600 going into Monday', () => {

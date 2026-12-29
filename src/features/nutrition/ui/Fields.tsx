@@ -21,7 +21,7 @@ export function Fields({ meal, goals }: { meal?: Meal; goals?: Values }) {
     const value = (goals ?? meal?.values)?.[k];
     const source = meal?.provenance?.[k] ?? meal?.source;
     return <label key={k}>
-      <span>{goals && k === 'calories' ? 'Net calories' : label} ({unit})</span>
+      <span>{label} ({unit})</span>
       <input type="number" name={'value-' + k} defaultValue={value}
         required={!goals && k === 'calories'} inputMode="decimal" placeholder="—"
         min={goals ? 0.0001 : 0} max="10000000" step="any" />
@@ -29,7 +29,7 @@ export function Fields({ meal, goals }: { meal?: Meal; goals?: Values }) {
     </label>;
   }
   return <>
-    <div className="fields">{core.map(field)}</div>
+    <div className="fields">{core.filter(k => !goals || k !== 'calories').map(field)}</div>
     <details>
       <summary>{goals ? 'Other daily targets' : 'More nutrients'} · {keys.length - core.length}</summary>
       <p>Leave unknowns blank. A zero means a known zero.</p>

@@ -4,6 +4,6 @@ export type Panel =
   | { kind: 'meal'; date: string; meal?: Meal }
   | { kind: 'day'; day: Day }
   | { kind: 'balance' }
-  | { kind: 'settings' };
+  | { kind: 'settings'; selected: string };
 
 export type Open = (panel: Panel) => void;

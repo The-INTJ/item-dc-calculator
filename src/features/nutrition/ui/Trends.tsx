@@ -1,8 +1,11 @@
 import { useState } from 'react';
-import { daily, fmt, signed, tone } from '../energy';
+import { daily, fmt, signed } from '../energy';
 import { mean, series } from '../series';
 import type { Day, Snapshot } from '../types';
 import { Chart } from './Chart';
+import { netTarget, planAt } from '../plans';
+import type { Progress } from '../progress';
+import { OutcomeKey } from './Calendar';
 import { Range } from './Range';
 
 const metrics = {
@@ -15,9 +18,9 @@ const metrics = {
   weight: ['Weight', 'lb', '#6851af'],
 } as const;
 type Metric = keyof typeof metrics;
-interface Props { data: Snapshot; days: Day[] }
+interface Props { data: Snapshot; days: Day[]; report: Progress }
 
-function Trend({ data, days, metric }: Props & { metric: Metric }) {
+function Trend({ data, days, metric, report }: Props & { metric: Metric }) {
   const [title, unit, color] = metrics[metric];
   const points = series(days, metric, data);
   const compare = metric === 'calories' ? series(days.filter(d => d.meals.length), 'burn', data) : undefined;
@@ -25,29 +28,31 @@ function Trend({ data, days, metric }: Props & { metric: Metric }) {
   const average = mean(points);
   const total = metric === 'cumulative' ? points.at(-1)?.value : points.reduce((n, p) => n + p.value, 0);
   const value = balance ? total : average;
-  const target = metric === 'net' ? data.settings.goals.calories :
-    metric === 'protein' ? data.settings.goals.protein : undefined;
-  const bulk = data.settings.bulk;
+  const goals = metric === 'net' ? days.filter(d => d.meals.length).map(day =>
+    ({ date: day.date, value: netTarget(planAt(data, day.date), day) })) : undefined;
+  const target = metric === 'protein' ? data.settings.goals.protein : undefined;
   return <section className="panel trend">
     <div className="row"><h2>{title}</h2><small>{points.length} {points.length === 1 ? 'day' : 'days'}</small></div>
     <div className="stat">
-      <b className={balance && value != null ? tone(value, bulk) : ''}>
+      <b>
         {value == null || !points.length ? '—' : balance ? signed(value) : fmt(value, metric === 'weight' ? 1 : 0)}
       </b> {unit} {balance ? 'total' : 'avg'}
     </div>
     <Chart key={metric} title={title} points={points} unit={unit} average={!balance} target={target} compare={compare}
-      bars={metric === 'balance'} bulk={balance ? bulk : undefined} color={color} />
+      bars={metric === 'balance' ? report.results : undefined} signedAxis={balance} goals={goals} color={color} />
+    {metric === 'balance' && points.length > 0 && <OutcomeKey />}
     {points.length > 0 && <div className="legend">
       {balance ? 'Closed days only · excludes manual balance changes' :
         <><span style={{ color }}>Daily</span> <span>7-day average</span>
           {compare && <span className="burn-label">Burned</span>}
+          {goals && <span className="goal-label">Daily goal</span>}
           {target && <span className="goal-label">Goal {fmt(target)} {unit}</span>}</>}
     </div>}
     {metric === 'weight' && !points.length && <small>Use Edit day in History to record a weight.</small>}
   </section>;
 }
 
-function Patterns({ days, data }: Props) {
+function Patterns({ days, data }: Omit<Props, 'report'>) {
   const protein = series(days, 'protein', data);
   const goal = data.settings.goals.protein;
   const meals = days.flatMap(d => d.meals);
@@ -71,23 +76,23 @@ function Patterns({ days, data }: Props) {
   </section>;
 }
 
-export function Trends({ data }: { data: Snapshot }) {
+export function Trends({ data, report }: Omit<Props, 'days'>) {
   const [closed, setClosed] = useState(false);
   return <Range data={data}>{days =>
-    <Reports data={data} days={closed ? days.filter(d => d.date < data.today && daily(d) != null) : days}
+    <Reports report={report} data={data} days={closed ? days.filter(d => d.date < data.today && daily(d) != null) : days}
       closed={closed} setClosed={setClosed} />}
   </Range>;
 }
 
-function Reports({ days, data, closed, setClosed }: Props & { closed: boolean; setClosed: (value: boolean) => void }) {
+function Reports({ days, data, closed, setClosed, report }: Props & { closed: boolean; setClosed: (value: boolean) => void }) {
   return <>
     <label className="closed-filter"><input type="checkbox" checked={closed}
       onChange={e => setClosed(e.target.checked)} />Compare closed food logs only</label>
     <div className="grid">
       {(['calories', 'protein', 'balance', 'cumulative', 'net', 'burn'] as const).map(metric =>
-        <Trend key={metric} data={data} days={days} metric={metric} />)}
+        <Trend report={report} key={metric} data={data} days={days} metric={metric} />)}
       <Patterns days={days} data={data} />
-      <Trend data={data} days={days} metric="weight" />
+      <Trend report={report} data={data} days={days} metric="weight" />
     </div>
     <p className="explain">{!closed && 'Intake averages include partial logs. '}Missing values are skipped. Expenditure includes
       estimated baselines on recorded days. Net calories subtract activity credit, not resting energy.</p>

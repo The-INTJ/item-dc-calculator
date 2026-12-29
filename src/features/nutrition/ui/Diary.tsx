@@ -3,6 +3,8 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import { shortDate } from '../calendar';
+import { modes, planAt } from '../plans';
+import { progress } from '../progress';
 import { Overview } from './Overview';
 import { Trends } from './Trends';
 import { Nutrients } from './Nutrients';
@@ -25,7 +27,9 @@ function Header({ open, data, date, reload }: { open: Open; data: Snapshot; date
     <div className="row">
       <h1><span><Icon name="leaf" size={25} /></span>Nutrition</h1>
       <div className="actions">
-        <button className="soft" aria-label="Settings" onClick={() => open({ kind: 'settings' })}><Icon name="controls" /></button>
+        <button className="soft" aria-label="Settings" onClick={() => open({ kind: 'settings', selected: date })}>
+          <Icon name="controls" />{modes[planAt(data, data.today).mode]}
+        </button>
         <button className="primary" onClick={() => open({ kind: 'meal', date })}><Icon name="plus" />Add meal</button>
       </div>
     </div>
@@ -34,10 +38,9 @@ function Header({ open, data, date, reload }: { open: Open; data: Snapshot; date
 
 export function Diary() {
   const [tab, setTab] = useState<Tab>('Overview');
-  const [all, setAll] = useState(false);
   const [day, setDay] = useState('');
   const [editor, setEditor] = useState<{ panel: Panel; snapshot: Snapshot }>();
-  const { data, save, busy, reload, error } = useDiary(all ? 'all' : 'recent');
+  const { data, save, busy, reload, error } = useDiary('all');
   if (!data) return <div className="waiting" role="status">
     <p>{error || 'Opening your diary…'}</p>
     {error && <button className="soft" onClick={reload}>Retry</button>}
@@ -46,25 +49,22 @@ export function Diary() {
 
   const open: Open = panel => setEditor({ panel, snapshot: data });
   const date = day || data.today;
-  function choose(next: Tab) {
-    if (next !== 'Overview') setAll(true);
-    setTab(next);
-  }
+  const report = progress(data);
   function visit(date: string) {
     setDay(date);
-    choose('History');
+    setTab('History');
   }
   return <main className="shell">
     <Header data={data} open={open} date={tab === 'History' ? date : data.today} reload={reload} />
     <nav aria-label="Nutrition views">
       {(Object.keys(tabs) as Tab[]).map(name => <button key={name} aria-pressed={tab === name}
-        onClick={() => choose(name)}><Icon name={tabs[name]} size={17} />{name}</button>)}
+        onClick={() => setTab(name)}><Icon name={tabs[name]} size={17} />{name}</button>)}
     </nav>
     {error && <p role="alert">{error} <button onClick={reload}>Retry</button></p>}
-    {tab === 'Overview' && <Overview data={data} open={open} visit={visit} />}
-    {tab === 'Trends' && <Trends data={data} />}
+    {tab === 'Overview' && <Overview data={data} open={open} visit={visit} report={report} />}
+    {tab === 'Trends' && <Trends data={data} report={report} />}
     {tab === 'Nutrients' && <Nutrients data={data} />}
-    {tab === 'History' && <History data={data} date={date} visit={visit} open={open} />}
+    {tab === 'History' && <History data={data} date={date} visit={visit} open={open} report={report} />}
     {editor && <Editor panel={editor.panel} data={editor.snapshot} busy={busy}
       close={() => setEditor(undefined)} save={change => save(change, editor.snapshot.version)} />}
   </main>;

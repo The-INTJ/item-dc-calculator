@@ -12,12 +12,32 @@ export interface Meal {
   note?: string;
 }
 
+export type Mode = 'cut' | 'maintain' | 'bulk';
+export type Targets = { cut: number; bulk: number };
+
 export interface Settings {
-  bulk: boolean;
+  /** Legacy clients supply bulk without a mode. */
+  bulk?: boolean;
+  mode?: Mode;
+  maintenanceBand?: number;
+  targets?: Targets;
   resting: number;
   active: number;
   weeklyGoal: number;
   goals: Values;
+}
+
+export interface CalorieGoal {
+  mode: Mode;
+  maintenanceBand: number;
+  targets: Targets;
+}
+
+export interface Plan extends CalorieGoal {
+  from: string;
+  weeklyGoal: number;
+  resting: number;
+  active: number;
 }
 
 export interface Energy {
@@ -49,6 +69,7 @@ export type Event = {
 export interface Ledger {
   version: number;
   settings: Settings;
+  plans?: Plan[];
   balance: Balance;
   lifetime: { calories: number; protein: number; meals: number; days: number };
   events: Event[];
@@ -69,6 +90,7 @@ export type Change =
   | { op: 'delete'; date: string; id: string }
   | { op: 'day'; date: string; status?: Day['status']; energy?: Energy | null; weightLb?: number | null }
   | { op: 'settings'; settings: Settings }
+  | { op: 'goal'; from: string; goal: CalorieGoal }
   | { op: 'balance'; action: Event['action']; amount?: number };
 
 export type Mutation = { requestId: string; version: number; changes: Change[] };

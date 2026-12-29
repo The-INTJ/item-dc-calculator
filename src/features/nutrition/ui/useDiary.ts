@@ -4,7 +4,7 @@ import { eastern } from '../calendar';
 import type { Change, Mutation, Snapshot } from '../types';
 
 const endpoint = '/api/nutrition';
-type Mode = 'card' | 'recent' | 'all';
+type Mode = 'card' | 'all';
 type Revision = Pick<Snapshot, 'today' | 'time' | 'version'>;
 
 async function load(mode: Mode, last?: Snapshot): Promise<Snapshot> {
@@ -13,7 +13,7 @@ async function load(mode: Mode, last?: Snapshot): Promise<Snapshot> {
     const revision = await fetchJson<Revision>(endpoint + '?revision=1', opts);
     if (last.version === revision.version && last.today === revision.today) return { ...last, ...revision };
   }
-  const query = mode === 'card' ? '?from=' + eastern().today : mode === 'all' ? '?from=1900-01-01' : '';
+  const query = '?from=' + (mode === 'card' ? eastern().today : '1900-01-01');
   const result = await fetchJson<Snapshot>(endpoint + query, opts);
   while (result.nextFrom) {
     const page = await fetchJson<Snapshot>(endpoint + '?from=' + result.nextFrom, opts);
