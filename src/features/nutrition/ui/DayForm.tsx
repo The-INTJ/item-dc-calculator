@@ -16,6 +16,7 @@ export function dayChange(form: FormData, day: Day): Change {
   if (form.get('note')) energy.note = String(form.get('note'));
   return {
     op: 'day', date: day.date, energy: [total, resting, active, workout].some(v => v != null) ? energy : null,
+    cheatDay: form.has('cheatDay'),
     status: form.get('status') as Day['status'], weightLb: numberValue(form, 'weightLb') ?? null,
   };
 }
@@ -32,6 +33,12 @@ export function DayForm({ day }: { day: Day }) {
       </select>
     </label>
     <p>Partial days still count toward lifetime intake. Days close at midnight Eastern.</p>
+    <label className="check cheat-option">
+      <input type="checkbox" name="cheatDay" defaultChecked={day.cheatDay} aria-describedby="cheat-description" />
+      <span><span aria-hidden="true">🎉</span> Cheat day
+        <small id="cheat-description">Any surplus still carries forward.</small>
+      </span>
+    </label>
     <h3>Expenditure</h3>
     <label className="check">
       <input type="checkbox" checked={override} onChange={e => setOverride(e.target.checked)} />

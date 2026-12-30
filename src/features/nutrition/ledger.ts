@@ -37,6 +37,7 @@ function editDay(days: Map<string, Day>, change: Extract<Change, { date: string 
     case 'day':
       if (change.energy !== undefined) day.energy = change.energy;
       if (change.status !== undefined) day.status = change.status;
+      if (change.cheatDay !== undefined) day.cheatDay = change.cheatDay;
       if (change.weightLb !== undefined) day.weightLb = change.weightLb;
   }
 }

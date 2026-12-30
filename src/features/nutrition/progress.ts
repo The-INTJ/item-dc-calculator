@@ -5,6 +5,7 @@ import type { Day, Mode, Plan, Snapshot } from './types';
 
 export const outcomes = {
   good: 'Goal met', close: 'Off target', maintain: 'Maintenance', miss: 'Miss', setback: 'Multi-day miss',
+  cheat: 'Cheat day',
 };
 export type Outcome = keyof typeof outcomes;
 type Samples = Record<'cut' | 'bulk', number[]>;
@@ -14,12 +15,21 @@ export interface Result {
   net: number;
   target: number;
   band: number;
+  rawOutcome: Exclude<Outcome, 'cheat'>;
   outcome: Outcome;
+  carriedIn: number;
+  remaining: number;
   pace: number;
   samples: number;
 }
 
-export function outcomeLabel({ mode, outcome }: Result) {
+export function splitResult({ carriedIn, rawOutcome, outcome }: Result) {
+  return carriedIn !== 0 && outcome !== 'cheat' && rawOutcome !== 'setback' && rawOutcome !== 'miss';
+}
+
+export function outcomeLabel(result: Result) {
+  const { mode, outcome } = result;
+  if (splitResult(result)) return outcome === 'miss' ? 'Carryover miss' : outcomes[outcome];
   if (outcome !== 'close') return outcomes[outcome];
   return mode === 'cut' ? 'Still cutting' : mode === 'bulk' ? 'Still bulking' : 'Outside range';
 }
@@ -27,6 +37,7 @@ export function outcomeLabel({ mode, outcome }: Result) {
 export interface Recovery {
   start: string;
   remaining: number;
+  direction: number;
   pace: number;
   returned?: string;
   estimate?: string;
@@ -45,7 +56,7 @@ function median(values: number[]) {
   return (sorted[mid] + sorted[Math.floor((sorted.length - 1) / 2)]) / 2;
 }
 
-function classify(plan: Plan, balance: number, net: number, pace: number): Outcome {
+function classify(plan: Plan, balance: number, net: number, pace: number): Result['rawOutcome'] {
   const { mode, maintenanceBand, targets } = plan;
   if (Math.abs(balance) <= maintenanceBand) return 'maintain';
   if (mode !== 'maintain' && (balance < 0) === (mode === 'cut')) {
@@ -55,7 +66,7 @@ function classify(plan: Plan, balance: number, net: number, pace: number): Outco
   return mode === 'maintain' ? 'close' : 'miss';
 }
 
-function assess(day: Day, plan: Plan, history: Samples): Result | undefined {
+function assess(day: Day, plan: Plan, history: Samples, prior?: Recovery): Result | undefined {
   const balance = daily(day);
   if (balance == null) return;
   const breakEvenNet = expenditure(day) - credit(day);
@@ -66,20 +77,54 @@ function assess(day: Day, plan: Plan, history: Samples): Result | undefined {
   const sample = history[direction];
   const gap = Math.abs(breakEvenNet - plan.targets[direction]);
   const pace = sample.length ? median(sample) : Math.max(1, plan.maintenanceBand, gap);
-  const outcome = classify(plan, balance, net, pace);
-  return { mode: plan.mode, balance, net, target: netTarget(plan, day), band: plan.maintenanceBand,
-    outcome, pace, samples: sample.length };
+  const rawOutcome = classify(plan, balance, net, pace);
+  const carriedIn = prior ? prior.remaining * prior.direction : 0;
+  const result: Result = { mode: plan.mode, balance, net, target: netTarget(plan, day), band: plan.maintenanceBand,
+    rawOutcome, outcome: day.cheatDay ? 'cheat' : rawOutcome, carriedIn, remaining: 0, pace, samples: sample.length };
+  if (splitResult(result)) {
+    const adjusted = afterCarry(balance, carriedIn);
+    // Only exact payoff turns the adjusted half blue. A nonzero balance
+    // inside the band stays orange, and a surplus beyond it is a miss.
+    const grade = classify(plan, adjusted, net + carriedIn, pace);
+    if (adjusted === 0) result.outcome = 'maintain';
+    else if (adjusted * Math.sign(carriedIn) > result.band) result.outcome = 'miss';
+    else result.outcome = grade === 'good' ? 'good' : 'close';
+  }
+  return result;
 }
 
-// Replay the ordered diary before applying any month or chart filters. The
-// shared recovery object links a red date and each offset to the same return.
+// Fractional meal values can leave a sub-microcalorie residue at exact payoff.
+function afterCarry(balance: number, carriedIn: number) {
+  const sum = balance + carriedIn;
+  return Math.abs(sum) < 1e-7 ? 0 : sum;
+}
+
+function recover(date: string, result: Result, prior?: Recovery): Recovery | undefined {
+  const { balance, pace, rawOutcome, mode, outcome } = result;
+  let loss = Math.abs(balance);
+  if (prior) {
+    const left = afterCarry(balance, result.carriedIn) * prior.direction;
+    prior.remaining = Math.max(0, left);
+    if (left > 0) return prior;
+    prior.returned = date;
+    // In Maintain, only an overshoot can start an opposite recovery.
+    loss = -left;
+  }
+  const cheatSurplus = outcome === 'cheat' && mode !== 'bulk' && balance > 0;
+  const setback = rawOutcome === 'setback' && loss > Math.max(result.band, pace);
+  if (loss > 0 && (cheatSurplus || setback)) {
+    return { start: date, remaining: loss, direction: Math.sign(balance), pace };
+  }
+}
+
+// Recovery links the whole stretch to its eventual return. Each result keeps
+// its own end-of-day amount so later offsets never repaint earlier misses.
 export function progress(data: Snapshot): Progress {
   const results = new Map<string, Result>();
   const recoveries = new Map<string, Recovery>();
   const history: Samples = { cut: [], bulk: [] };
   let active: Recovery | undefined;
   let preview: Result | undefined;
-  let direction = 0;
   const plans = data.plans ?? [];
   let index = 0;
   function advance(date: string) {
@@ -94,36 +139,24 @@ export function progress(data: Snapshot): Progress {
   for (const day of data.days) {
     const { date } = day;
     advance(date);
-    const result = assess(day, plans[index] ?? planAt(data, date), history);
+    const result = assess(day, plans[index] ?? planAt(data, date), history, active);
     if (!result) continue;
-    if (date === data.today) {
+    const today = date === data.today;
+    const next = recover(date, result, today && active ? { ...active } : active);
+    result.remaining = next?.remaining ?? 0;
+    if (today) {
       preview = result;
       continue;
     }
     results.set(date, result);
-    const { mode, outcome, balance, pace } = result;
-    if (outcome === 'good' && mode !== 'maintain') {
+    const recovery = next ?? active;
+    if (recovery) recoveries.set(date, recovery);
+    active = next;
+    const { mode, rawOutcome, balance } = result;
+    if (rawOutcome === 'good' && mode !== 'maintain') {
       history[mode].push(Math.abs(balance));
       if (history[mode].length > 14) history[mode].shift();
     }
-    let loss = Math.abs(balance);
-    if (active) {
-      active.remaining += balance * direction;
-      if (active.remaining <= 0) {
-        // A large opposite swing in Maintain can cross zero. Only the
-        // remainder can open a second setback. Don't count the offset twice.
-        loss = -active.remaining;
-        active.remaining = 0;
-        active.returned = date;
-        recoveries.set(date, active);
-        active = undefined;
-      }
-    }
-    if (outcome === 'setback' && !active && loss > Math.max(result.band, pace)) {
-      direction = Math.sign(balance);
-      active = { start: date, remaining: loss, pace };
-    }
-    if (active) recoveries.set(date, active);
   }
   advance(data.today);
   if (active) {

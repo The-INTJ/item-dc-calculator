@@ -21,7 +21,7 @@ See [the live OpenAPI document](https://item-dc-calculator.vercel.app/api/nutrit
 - `GET /api/nutrition` returns the latest 30 days by default. Supply inclusive `from` and `to` dates. When `nextFrom` is present, repeat with that new start and the same end date. A changed version means the pages should be reloaded. `?revision=1` returns only the version and clock for cheap refresh checks.
 - `POST /api/nutrition` applies up to 100 operations in one Firestore transaction. It returns the new version and a repeated flag. Replaying a successful request with the same ID and body is safe. Only one writer can commit against a version.
 - `add` creates a meal. `edit` replaces the meal identified by its ID and previousDate. `delete` takes date and id. Each meal can specify a default source and per-nutrient provenance overrides.
-- `day` changes status, weightLb or energy. Omitted fields are preserved. A supplied energy object replaces the previous one. Send null to clear an energy or weight override. Total burn overrides are mutually exclusive with resting and active values.
+- `day` changes status, cheatDay, weightLb or energy. Omitted fields are preserved. A supplied energy object replaces the previous one. Send null to clear an energy or weight override. Total burn overrides are mutually exclusive with resting and active values.
 - `settings` replaces the profile starting today. Send `mode` (`cut`, `maintain` or `bulk`), `targets` (positive `cut` and `bulk` net kcal), and `maintenanceBand` (default 100 kcal). Legacy `bulk` and `goals.calories` are accepted. The explicit mode and targets take precedence. Existing days retain their historical burn estimates.
 - `goal` sets only the calorie goal on an Eastern date through the day before the next saved plan. For example, `{"op":"goal","from":"2026-01-03","goal":{"mode":"maintain","targets":{"cut":1800,"bulk":2450},"maintenanceBand":100}}`. No past meal or balance rewrite is required. Dates without a log use the applicable plan on a later import.
 - `balance` actions are applied after meal and day changes. Set and reset start a new period today. Adjust adds a signed amount without starting a new period. Undo restores the prior period with intervening corrections reflected. The latest 50 events are shown.
@@ -62,14 +62,23 @@ The calendar grades full days against their own plans. Today shows an estimate i
 | Color | Cut or Bulk | Maintain |
 | --- | --- | --- |
 | Green | In the intended direction and at or beyond the net goal | — |
-| Yellow | Still in a deficit or surplus as intended, short of the goal | Outside the band on either side, within one typical day |
+| Orange | Still in a deficit or surplus as intended, short of the goal | Outside the band on either side, within one typical day |
 | Blue | Inside the maintenance band, including its edges | Same |
-| Orange | Opposite direction, within one typical day | — |
-| Red | Opposite direction by more than one typical day | More than one typical day to either side |
+| Red | Opposite direction beyond the maintenance band | More than one typical day to either side |
 
 Blue takes priority. The band defaults to ±100 kcal around full burn. Maintain sets its net target to full burn minus credit. The weekly goal is zero in Maintain. A week with different plans uses one seventh of each day's signed weekly target.
 
-Red uses the median absolute energy balance of the last 14 earlier green days in the relevant direction. A surplus needs Cut history and a deficit needs Bulk history, including during Maintain. Without a sample the app uses the distance between break-even net and that directional goal, with a floor of the band or 1 kcal. Each red day is shaded in full. Subsequent closed balances offset or add to the outstanding amount. A dashed marker estimates the first date it will be offset at that pace. A solid arrow marks the actual date. A mode change ends an open estimate. Corrections replay the calculation in date order, independent of the visible month or chart range.
+## Cheat days and carryover
+
+Choose **Edit day** on Overview or select a date in History, then choose **Edit day**. Toggle **Cheat day** and save. An API client can send `{"op":"day","date":"2026-01-03","cheatDay":true}` or send `false` to clear the flag. The check-in includes the flag for today and recent dates. A 🎉 replaces the calendar grade even on a day with no meals. The usual log status still decides whether a balance counts.
+
+A large miss starts carryover when the balance goes in the wrong direction by more than one typical day and beyond the maintenance band. A smaller miss alone starts none. A cheat-day surplus during Cut or Maintain starts carryover even below these thresholds. Bulk treats a surplus as progress. Once carryover is open, each subsequent closed balance adds to it or offsets it exactly once. A preview for today leaves the closed amount intact.
+
+The top of a split square shows the actual day. The bottom shows the result after applying the outstanding amount to that day's net and balance. A regular day that missed on its own is solid red. A cheat day always keeps its celebration. The chart bars read left to right in the same order. Exact payoff is blue. A nonzero remainder within the maintenance band is orange, and a remaining overage beyond that band is red. Once a day offsets the full amount, the next day starts fresh.
+
+With a 2,100 kcal burn, 1,600 target and no activity credit, a 1,000 surplus followed by a 300 deficit leaves 700 to offset. A subsequent 700 deficit shows green over blue. With 300 carried in, eating 1,300 gives 1,600 adjusted net and two green halves. Eating 1,600 instead gives 1,900 adjusted net, green over orange. The diary records only actual meals and expenditure.
+
+The typical day is the median absolute energy balance of the last 14 earlier days that hit the relevant goal before carryover. A surplus needs Cut history and a deficit needs Bulk history, including during Maintain. Without a sample the app uses the distance between break-even net and that directional goal, with a floor of the band or 1 kcal. A dashed marker estimates the first date the amount will be offset at that pace. A solid arrow marks the actual date. A mode change ends an open estimate. Corrections replay the calculation in date order, independent of the visible month or chart range.
 
 ## Accounting
 

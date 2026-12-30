@@ -55,6 +55,7 @@ export interface Day {
   baseline: { resting: number; active: number };
   energy: Energy | null;
   status: 'auto' | 'partial' | 'complete';
+  cheatDay?: boolean;
   weightLb?: number | null;
 }
 
@@ -88,7 +89,7 @@ export type Change =
   | { op: 'add'; date: string; meal: Meal }
   | { op: 'edit'; date: string; previousDate: string; meal: Meal }
   | { op: 'delete'; date: string; id: string }
-  | { op: 'day'; date: string; status?: Day['status']; energy?: Energy | null; weightLb?: number | null }
+  | ({ op: 'day'; date: string } & Partial<Pick<Day, 'status' | 'cheatDay' | 'energy' | 'weightLb'>>)
   | { op: 'settings'; settings: Settings }
   | { op: 'goal'; from: string; goal: CalorieGoal }
   | { op: 'balance'; action: Event['action']; amount?: number };

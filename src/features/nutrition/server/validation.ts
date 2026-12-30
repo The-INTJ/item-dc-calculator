@@ -40,9 +40,10 @@ export function mutationSchema(today: string) {
     z.strictObject({ op: z.literal('edit'), date, previousDate: date, meal }),
     z.strictObject({ op: z.literal('delete'), date, id }),
     z.strictObject({
-      op: z.literal('day'), date, energy: energy.nullable().optional(),
+      op: z.literal('day'), date, energy: energy.nullable().optional(), cheatDay: z.boolean().optional(),
       status: z.enum(['partial', 'auto', 'complete']).optional(), weightLb: amount.positive().nullable().optional(),
-    }).refine(c => c.status !== undefined || c.energy !== undefined || c.weightLb !== undefined, 'No day changes.'),
+    }).refine(c => c.status !== undefined || c.energy !== undefined || c.weightLb !== undefined ||
+      c.cheatDay !== undefined, 'No day changes.'),
     z.strictObject({ op: z.literal('settings'), settings }),
     z.strictObject({ op: z.literal('goal'), from: date, goal }),
     z.strictObject({

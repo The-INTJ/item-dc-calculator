@@ -67,7 +67,7 @@ The Sound To Note mock is built from Alex Ferré's Claude Design system; its tok
 
 ## Nutrition data path
 
-The browser and local agent use the same owner-only API. Firebase Admin reads and writes `nutrition/owner`, its `days` subcollection and idempotency receipts. A transaction applies only the affected dates' differences to the stored lifetime and signed energy balances. The owner document stores dated calorie plans so goal changes need no rewrite of past logs. The portal card requests today alone. The diary pages through dates in order to calculate progress and recovery before filtering reports. The [feature guide](src/features/nutrition/README.md) covers authentication, goals, energy credit and agent examples.
+The browser and local agent use the same owner-only API. Firebase Admin reads and writes `nutrition/owner`, its `days` subcollection and idempotency receipts. A transaction applies only the affected dates' differences to the stored lifetime and signed energy balances. The owner document stores dated calorie plans so goal changes need no rewrite of past logs. The portal card requests today alone. The diary pages through dates in order to calculate progress and recovery before filtering reports. Days can store a `cheatDay` flag independently of food and burn. The diary derives the actual and carryover-adjusted grades without adding carryover to the ledger a second time. The [feature guide](src/features/nutrition/README.md) covers authentication, goals, energy credit and agent examples.
 
 ## Contest data path
 
