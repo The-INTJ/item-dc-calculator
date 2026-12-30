@@ -38,7 +38,7 @@ function Search({ data, visit, date, report }: Props) {
         onClick={() => { visit(day.date); document.getElementById('selected-day')?.scrollIntoView({ block: 'start' }); }}>
         <span><b>{shortDate(day.date, true)}</b><small>{day.meals.map(m => m.name).join(' · ')}</small></span>
         <span><b>{fmt(food.calories ?? 0)} kcal</b>
-          {!result ? <small>{day.date === data.today ? 'Today' : 'Partial'}</small> :
+          {!result ? <small>{day.cheatDay && '🎉 Cheat day · '}{day.date === data.today ? 'Today' : 'Partial'}</small> :
             <small className={result.outcome}>{outcomeLabel(result)} · {signed(result.balance)}</small>}</span>
         <Icon name="right" size={14} />
       </button>;
@@ -52,12 +52,12 @@ export function History({ data, date, visit, open, report }: Props & { open: Ope
   return <>
     <div className="grid history">
       <div className="stack">
-        <Calendar report={report} data={data} date={date} visit={visit} />
+        <Calendar report={report} data={data} date={date} visit={visit} editDay={() => open({ kind: 'day', day })} />
         <Lifetime data={data} />
       </div>
       <div className="stack" id="selected-day">
         <Meals day={day} open={open} today={data.today} />
-        <Macros report={report} day={day} open={open} data={data} />
+        <Macros report={report} day={day} data={data} />
       </div>
     </div>
     <Search report={report} data={data} date={date} visit={visit} />

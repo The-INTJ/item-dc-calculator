@@ -23,7 +23,7 @@ export function checkIn(data: Snapshot) {
       foodTarget: target + activityCredit, balanceAtFullBurn: daily(day),
       netMinusTarget: food.calories == null ? null : calories - activityCredit - target,
       expenditureSoFar: expenditure(day, time), balanceSoFar: daily(day, time),
-      readings: day.energy, status: day.status, meals: day.meals,
+      readings: day.energy, status: day.status, cheatDay: !!day.cheatDay, meals: day.meals,
     },
     recent: days.filter(d => d.date < today).map(d => {
       const { calories, protein } = totals(d);
@@ -31,7 +31,7 @@ export function checkIn(data: Snapshot) {
       return {
         date: d.date, meals: d.meals.length, calories: calories ?? null, protein: protein ?? null,
         mode: past.mode, netTarget: netTarget(past, d), netCalories: calories == null ? null : calories - credit(d),
-        balance: daily(d), energy: d.energy, status: d.status,
+        balance: daily(d), energy: d.energy, status: d.status, cheatDay: !!d.cheatDay,
       };
     }),
     logging: [

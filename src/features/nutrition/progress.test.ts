@@ -4,7 +4,7 @@ import { checkIn } from './checkIn';
 import { emptyDay, emptyLedger, expenditure } from './energy';
 import { applyChanges, running } from './ledger';
 import { planAt, savePlan } from './plans';
-import { progress } from './progress';
+import { outcomeLabel, progress, splitResult } from './progress';
 import { validate } from './server/validation';
 import type { Day, Mode, Settings, Snapshot } from './types';
 
@@ -59,7 +59,7 @@ describe('daily energy and target attainment', () => {
 });
 
 describe('typical daily progress and recovery', () => {
-  it('uses a rolling, backward-only median of 14 hits and ignores misses, yellow, partial and open days', () => {
+  it('uses a rolling, backward-only median of 14 hits and ignores misses, off-target, partial and open days', () => {
     const data = diary('cut', 400, ...Array(7).fill(1600), 1800, 1300, ...Array(7).fill(1400), 2700, 2701, 0);
     data.days[9].status = 'partial';
     data.today = date(19);
@@ -71,7 +71,7 @@ describe('typical daily progress and recovery', () => {
     expect(active).toMatchObject({ remaining: 601, estimate: date(20) });
   });
 
-  it('combines consecutive setbacks, counts actual offset even on yellow days, and replays edits', () => {
+  it('combines consecutive setbacks, counts actual offset even on off-target days, and replays edits', () => {
     const data = diary('cut', 1600, 2900, 2700, 1800, 1500, 1500, 1600);
     data.days[4].status = 'partial';
     const report = progress(data);
@@ -118,6 +118,113 @@ describe('typical daily progress and recovery', () => {
     data.today = '2026-01-31';
     data.days[2] = { ...data.days[2], date: data.today, status: 'partial' };
     expect(progress(data).active?.estimate).toBe('2026-02-02');
+  });
+});
+
+describe('cheat days and carryover', () => {
+  it('keeps the actual cut and the miss after a 1,000 kcal surplus, even after a later payoff', () => {
+    const data = diary('cut', 3100, 1800, 1400, 1600);
+    data.days[0].cheatDay = true;
+    const { results, recoveries, active } = progress(data);
+    expect(results.get(start)).toMatchObject({ outcome: 'cheat', balance: 1000, remaining: 1000 });
+    expect(results.get(date(1))).toMatchObject({
+      rawOutcome: 'close', outcome: 'miss', net: 1800, target: 1600,
+      balance: -300, carriedIn: 1000, remaining: 700,
+    });
+    expect(outcomeLabel(results.get(date(1))!)).toBe('Carryover miss');
+    expect(results.get(date(2))).toMatchObject({
+      rawOutcome: 'good', outcome: 'maintain', balance: -700, carriedIn: 700, remaining: 0,
+    });
+    expect(results.get(date(3))).toMatchObject({ outcome: 'good', carriedIn: 0 });
+    expect(recoveries.get(start)?.returned).toBe(date(2));
+    expect(active).toBeUndefined();
+    data.days[0].cheatDay = false;
+    const ordinary = progress(data);
+    expect(ordinary.results.get(start)?.outcome).toBe('setback');
+    expect(ordinary.results.get(date(1))).toEqual(results.get(date(1)));
+  });
+
+  it.each([
+    // Food, previous surplus, effective color, amount still to offset.
+    [1300, 300, 'good', 0],
+    [1600, 300, 'close', 0],
+    [1600, 450, 'close', 0],
+    [1600, 500, 'maintain', 0],
+    [1600, 550, 'close', 50],
+    [1600, 600, 'close', 100],
+    [1600, 601, 'miss', 101],
+    [1600, 700, 'miss', 200],
+    [1600, 1200, 'miss', 700],
+  ] as const)('grades a green %i kcal day with %i carried in as %s', (kcal, surplus, outcome, remaining) => {
+    const data = diary('cut', 2100 + surplus, kcal, 1600);
+    data.days[0].cheatDay = true;
+    const report = progress(data);
+    const result = report.results.get(date(1))!;
+    expect(result).toMatchObject({ rawOutcome: 'good', outcome, remaining, carriedIn: surplus, net: kcal });
+    expect(splitResult(result)).toBe(true);
+    expect(report.results.get(date(2))?.carriedIn).toBe(remaining);
+    expect(report.recoveries.get(start)?.returned === date(1)).toBe(!remaining);
+  });
+
+  it('starts even a small cheat surplus but leaves an ordinary small miss alone', () => {
+    const data = diary('cut', 2400, 2150, 2100, 2050);
+    expect(progress(data).results.get(start)?.outcome).toBe('miss');
+    expect(progress(data).recoveries.size).toBe(0);
+    data.days[1].cheatDay = true;
+    const { results, recoveries } = progress(data);
+    expect(results.get(date(1))).toMatchObject({ outcome: 'cheat', remaining: 50 });
+    expect(results.get(date(2))).toMatchObject({ rawOutcome: 'maintain', outcome: 'close', remaining: 50 });
+    expect(recoveries.get(date(1))?.returned).toBe(date(3));
+  });
+
+  it('uses full burn for the offset and credited net for the adjusted goal', () => {
+    const data = diary('cut', 2400, 1800);
+    data.days[0].cheatDay = true;
+    data.days[1].energy = { source: 'health', active: 500, workout: 100 };
+    const result = progress(data).results.get(date(1))!;
+    expect(result).toMatchObject({ rawOutcome: 'good', net: 1340, balance: -600, carriedIn: 300, outcome: 'close' });
+    expect(result.net + result.carriedIn).toBe(1640);
+  });
+
+  it('adds repeated surpluses only once, preserves raw misses and replays partial and edited dates', () => {
+    const data = diary('cut', 3100, 2400, 3000, 1200, 1400);
+    data.days[0].cheatDay = data.days[1].cheatDay = true;
+    data.days[3].status = 'partial';
+    const report = progress(data);
+    expect(report.results.get(date(1))).toMatchObject({ outcome: 'cheat', remaining: 1300 });
+    expect(report.results.get(date(2))).toMatchObject({ outcome: 'setback', remaining: 2200 });
+    expect(report.results.has(date(3))).toBe(false);
+    expect(report.active?.remaining).toBe(1500);
+    data.days[0].status = 'partial';
+    data.days[2] = emptyDay(date(2), settings);
+    expect(progress(data).results.get(date(4))).toMatchObject({ outcome: 'close', carriedIn: 300, remaining: 0 });
+  });
+
+  it('previews today without consuming the real carryover or changing previous results', () => {
+    const data = diary('cut', 3100, 1800);
+    data.days[0].cheatDay = true;
+    data.today = date(1);
+    const report = progress(data);
+    expect(report.preview).toMatchObject({ outcome: 'miss', remaining: 700, balance: -300 });
+    expect(report.active?.remaining).toBe(1000);
+    expect(report.results.has(data.today)).toBe(false);
+    data.days[1] = day(1, 1100);
+    const payoff = progress(data);
+    expect(payoff.preview?.outcome).toBe('maintain');
+    expect(payoff.active?.returned).toBeUndefined();
+    expect(payoff.active?.remaining).toBe(1000);
+    data.days[1].cheatDay = true;
+    expect(progress(data).preview?.outcome).toBe('cheat');
+  });
+
+  it('mirrors deficits in Bulk and ends a cheat carryover on a mode change', () => {
+    const bulk = progress(diary('bulk', 1100, 2450, 2750));
+    expect(bulk.results.get(date(1))).toMatchObject({ rawOutcome: 'good', outcome: 'miss', carriedIn: -1000 });
+    expect(bulk.results.get(date(2))).toMatchObject({ rawOutcome: 'good', outcome: 'maintain', carriedIn: -650 });
+    const data = diary('cut', 3100, 2450);
+    data.days[0].cheatDay = true;
+    savePlan(data, { ...data.settings, mode: 'bulk' }, date(1));
+    expect(progress(data).results.get(date(1))).toMatchObject({ outcome: 'good', carriedIn: 0 });
   });
 });
 

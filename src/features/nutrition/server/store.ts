@@ -63,7 +63,7 @@ export async function commit(mutation: Mutation, now: Date) {
     const { ledger, days } = applyChanges(previous, existing, changes, today, now.toISOString());
     for (const day of days) {
       const doc = ref.collection('days').doc(day.date);
-      if (day.meals.length || day.status !== 'auto' || day.energy || day.weightLb) tx.set(doc, day);
+      if (day.meals.length || day.status !== 'auto' || day.cheatDay || day.energy || day.weightLb) tx.set(doc, day);
       else if (existing.some(d => d.date === day.date)) tx.delete(doc);
     }
     tx.set(ref, ledger);

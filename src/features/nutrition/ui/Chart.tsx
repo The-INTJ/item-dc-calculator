@@ -1,8 +1,9 @@
 import { useId, useState } from 'react';
 import { fmt, signed } from '../energy';
-import { outcomeLabel, type Result } from '../progress';
+import { outcomeLabel, splitResult, type Result } from '../progress';
 import { shortDate } from '../calendar';
 import { movingAverage, type Point } from '../series';
+import { resultClass } from './DayResult';
 
 interface Props {
   points: Point[];
@@ -34,12 +35,33 @@ function geometry(points: Point[], signedAxis: boolean, targets: Point[], compar
   return { x, y, high, low, line, steps, width: Math.max(1, Math.min(20, 335 / (1 + (end - start) / 86400000))) };
 }
 
+function BalanceBars({ bars, points, layout, zero, id }: {
+  bars: Map<string, Result>; points: Point[]; layout: ReturnType<typeof geometry>; zero: number; id: string;
+}) {
+  const { x, y, width } = layout;
+  return points.map(p => {
+    const result = bars.get(p.date);
+    const split = result && splitResult(result);
+    const gradient = id + '-' + p.date;
+    return <g key={p.date}>
+      {split && <linearGradient id={gradient} className={resultClass(result)}>
+        <stop offset=".5" stopColor="var(--marker)" />
+        <stop offset=".5" stopColor="var(--after)" />
+      </linearGradient>}
+      <rect x={x(p) - width / 2} y={Math.min(zero, y(p.value))}
+        rx="2" width={width} height={Math.max(2, Math.abs(zero - y(p.value)))}
+        className={result?.outcome} fill={split ? 'url(#' + gradient + ')' : 'currentColor'} />
+    </g>;
+  });
+}
+
 export function Chart({ points, unit, title, target, goals, compact, bars, signedAxis, average, color, compare }: Props) {
   const id = useId().replace(/:/g, '');
   const [index, setIndex] = useState<number | null>(null);
   if (!points.length) return <div className="empty-chart">No {title.toLowerCase()} recorded in this period.</div>;
   const targets = goals ?? (target == null ? [] : [{ date: points[0].date, value: target }]);
-  const { x, y, high, low, line, steps, width } = geometry(points, !!signedAxis, targets, compare);
+  const layout = geometry(points, !!signedAxis, targets, compare);
+  const { x, y, high, low, line, steps } = layout;
   const start = points[0];
   const end = points[points.length - 1];
   const selected = index == null ? end : points[index] ?? end;
@@ -65,9 +87,7 @@ export function Chart({ points, unit, title, target, goals, compact, bars, signe
         </linearGradient></defs>
         {[12, 75, 138].map(v => <path key={v} d={'M0 ' + v + 'h520'} className="guide" />)}
         <path d={'M0 ' + zero + 'h520'} className="zero" />
-        {bars ? points.map(p => <rect key={p.date} x={x(p) - width / 2} y={Math.min(zero, y(p.value))}
-          rx="2" width={width} height={Math.max(2, Math.abs(zero - y(p.value)))}
-          className={bars.get(p.date)?.outcome} fill="currentColor" />)
+        {bars ? <BalanceBars bars={bars} points={points} layout={layout} zero={zero} id={id} />
           : <>
             <polygon points={x(start) + ',' + zero + ' ' + line(points) + ' ' + x(end) + ',' + zero} fill={'url(#' + id + ')'} />
             <polyline points={line(points)} className="curve" />

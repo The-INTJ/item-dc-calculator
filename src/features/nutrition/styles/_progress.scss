@@ -1,13 +1,20 @@
 .nutrition {
   .good { --marker: var(--good); --tint: #def4e7; --text: #086345; }
-  .close { --marker: var(--yellow); --tint: #fff1af; --text: #70530b; }
+  .close { --marker: var(--orange); --tint: #ffe3c7; --text: #943c08; }
   .maintain { --marker: var(--maintain); --tint: #e0ecff; --text: #214f96; }
-  .miss { --marker: var(--orange); --tint: #ffe3c7; --text: #943c08; }
-  .setback { --marker: var(--over); --tint: #ffe1e1; --text: #a31c30; }
+  .miss, .setback { --marker: var(--over); --tint: #ffe1e1; --text: #a31c30; }
+  .cheat { --marker: #8960b2; --tint: #f2eafa; --text: #593780; }
+  .after-miss { --after: var(--over); }
+  .after-maintain { --after: var(--maintain); }
+  .after-good { --after: var(--good); }
+  .after-close { --after: var(--orange); }
   .partial { --marker: #899993; --text: #465b54; }
   .recent .food small:last-child { color: var(--text, var(--muted)); }
   .week-bars .bar-slot i, .plot rect, .plot .dot { color: var(--marker, inherit); }
   .week-bars .bar-slot i { background: var(--marker); }
+  .week-bars .bar-slot i.split, .key i.split {
+    background: linear-gradient(to right, var(--marker) 50%, var(--after) 50%);
+  }
   .mode-switch {
     display: flex;
     padding: 4px;
@@ -24,6 +31,15 @@
     border-radius: 12px;
     font-size: 13px;
     .row { font-size: 14px; margin-bottom: 2px; }
+    .row b:last-child { white-space: nowrap; }
+    .adjusted {
+      background: var(--tint);
+      color: var(--text);
+      margin: 10px -14px -12px;
+      padding: 10px 14px 12px;
+      border-radius: 0 0 12px 12px;
+      border-top: 1px solid var(--paper);
+    }
     small { margin-top: 5px; color: inherit; }
   }
   .recovery-note {
@@ -47,6 +63,23 @@
   .macro .day-result .row b { color: inherit; }
   .overview .stack .recovery-note { margin: 0; }
   .calendar header button { height: 38px; width: 38px; border-radius: 50%; background: var(--light); }
+  .panel.calendar > header.row { flex-wrap: nowrap; gap: 4px; }
+  .calendar h2 { text-align: center; }
+  .row.date-actions {
+    gap: 6px;
+    input { flex: 1; }
+    .soft { min-height: 43px; padding-inline: 11px; }
+  }
+  @media (max-width: 410px) {
+    .date-actions .soft { padding-inline: 9px; }
+    .date-actions svg { display: none; }
+    .date-actions input[type=date] { padding-inline: 5px; }
+  }
+  @media (max-width: 349px) {
+    .row.date-actions { flex-wrap: wrap; }
+    .row.date-actions input { flex-basis: 100%; }
+    .row.date-actions .soft { flex: 1; }
+  }
   .month {
     display: grid;
     grid-template-columns: repeat(7, minmax(0, 1fr));
@@ -67,14 +100,28 @@
     button[aria-pressed=true] { box-shadow: inset 0 0 0 2px var(--paper); border-color: var(--ink); }
     button[aria-current=date] { text-decoration: underline; text-underline-offset: 3px; }
     i { width: 6px; height: 6px; background: var(--marker); border-radius: 50%; position: absolute; bottom: 4px; }
-    button.setback { color: white; background: var(--over); }
-    .setback i { background: white; }
-    .returned span, .forecast span {
+    button.miss, button.setback { color: white; background: var(--over); }
+    button.split { background: linear-gradient(to bottom, var(--tint) 50%, var(--after) 50%) border-box; }
+    .split i { bottom: calc(25% - 3px); }
+    .miss i, .setback i, .split i { background: white; }
+    .cheat .date-number, .split .date-number, .celebration {
+      position: absolute;
+      top: 25%;
+      transform: translateY(-50%);
+      line-height: 1;
+    }
+    .celebration { top: 73%; font-size: 16px; }
+    .return-marker {
       position: absolute; top: -4px; right: -3px; display: grid; place-items: center;
       border-radius: 50%; background: var(--ink); color: white; width: 18px; height: 18px;
     }
     button.forecast { opacity: 1; border: 2px dashed var(--accent); color: var(--accent); }
-    .forecast span { background: var(--accent); }
+    .forecast .return-marker { background: var(--accent); }
+    .returned.split {
+      i { display: none; }
+      .return-marker { right: 50%; top: 75%; transform: translate(50%, -50%); background: none; }
+      &.after-close .return-marker { color: var(--ink); }
+    }
   }
   .key, .marker-key {
     display: flex;
@@ -85,6 +132,8 @@
     gap: 7px 14px;
     span { display: inline-flex; align-items: center; gap: 5px; }
     i { width: 9px; height: 9px; border-radius: 50%; background: var(--marker); }
+    i.split { width: 13px; height: 13px; border-radius: 4px; }
+    .special { flex-basis: 100%; justify-content: center; gap: 14px; }
   }
   .marker-key {
     color: var(--accent);
@@ -94,11 +143,14 @@
     .projected { border: 1px dashed currentColor; width: 13px; height: 13px; border-radius: 4px; }
   }
   .trend .key { margin-top: 12px; justify-content: flex-start; }
+  .trend .special { justify-content: flex-start; }
+  .calendar .key i.split { background: linear-gradient(to bottom, var(--marker) 50%, var(--after) 50%); }
   @media (max-width: 760px) {
+    .calendar h2 { font-size: min(5.8vw, 23px); }
     .month { gap: 4px; }
     .month button { min-height: 43px; border-radius: 9px; }
     .month i { bottom: 2px; width: 5px; height: 5px; }
-    .month .returned span, .month .forecast span { width: 15px; height: 15px; }
+    .month .return-marker { width: 15px; height: 15px; }
     .key, .marker-key { gap: 6px 10px; }
   }
 }

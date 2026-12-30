@@ -34,8 +34,8 @@ function GoalFields({ plan }: { plan: Plan }) {
     <label>Maintenance range (± kcal)
       <input type="number" name="maintenanceBand" min="0" max="10000" required defaultValue={plan.maintenanceBand} />
     </label>
-    <p>{mode === 'maintain' ? 'Aim for full burn. Blue is within range, yellow is outside it on either side.' :
-      'Net is food minus workouts and 90% of other Watch activity. Yellow means you’re still in a ' +
+    <p>{mode === 'maintain' ? 'Aim for full burn. Blue is in range. Small misses are orange and large ones are red.' :
+      'Net is food minus workouts and 90% of other Watch activity. Orange means you’re still in a ' +
       (mode === 'cut' ? 'deficit' : 'surplus') + ' but missed your target.'}</p>
   </>;
 }

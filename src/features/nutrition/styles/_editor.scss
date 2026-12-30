@@ -40,6 +40,13 @@ body:has(.nutrition dialog[open]) { overflow: hidden; }
     label input:not([type=checkbox]),select,textarea { width: 100%; }
     label small { font-weight: 400; }
     .check { flex-direction: row; gap: 12px; align-items: center; font-size: 15px; }
+    .cheat-option {
+      padding: 12px 14px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      cursor: pointer;
+      &:has(:checked) { background: var(--light); border-color: var(--accent); }
+    }
     details { border-block: 1px solid var(--line); padding: 12px 0; }
     summary { color: var(--accent); font-weight: 600; cursor: pointer; padding: 4px 0; }
     details h3 { margin: 16px 0 8px; }

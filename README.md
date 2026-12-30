@@ -4,7 +4,7 @@ This repository hosts several experiences inside one Next.js App Router app:
 
 - Contest app: the active product area for contest setup, judging, scoring, and display mode
 - DC calculator: the legacy D&D item calculator preserved on `/dc-calculator`
-- Nutrition: a private food diary with dated Cut, Maintain and Bulk goals, energy balance, nutrient reports and [agent logging](src/features/nutrition/README.md)
+- Nutrition: a private food diary with dated calorie goals, cheat days, carryover, nutrient reports and [agent logging](src/features/nutrition/README.md)
 - Grass Manager: a weather-aware lawn-care workspace on `/grass-manager`
 
 The contest app is the active focus. The DC calculator still ships, but it is treated as frozen unless a task explicitly targets it.

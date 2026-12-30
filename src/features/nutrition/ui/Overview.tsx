@@ -4,7 +4,7 @@ import { core, nutrients } from '../content';
 import { credit, daily, emptyDay, expenditure, fmt, label, signed, totals } from '../energy';
 import { netTarget, planAt, weekTarget } from '../plans';
 import type { Progress } from '../progress';
-import { DayResult, RecoveryNote, resultText } from './DayResult';
+import { DayResult, RecoveryNote, resultClass, resultDescription } from './DayResult';
 import { runningPoints } from '../series';
 import type { Day, Snapshot } from '../types';
 import { Chart } from './Chart';
@@ -71,9 +71,9 @@ function Week({ data, visit, report }: Omit<Props, 'open'>) {
       {goal !== 0 && ' · Target ' + signed(goal) + ' kcal'}</div>
     <div className="week-bars">
       {week.map(({ date, name, value, result }) => <button key={date} disabled={date > today}
-        aria-label={shortDate(date) + (result ? ' ' + resultText(result) : '')}
+        aria-label={shortDate(date) + (result ? ' · ' + resultDescription(result) : '')}
         onClick={() => visit(date)} className={date === today ? 'current' : ''}>
-        <span className="bar-slot">{value != null && <i className={result?.outcome}
+        <span className="bar-slot">{result && value != null && <i className={resultClass(result)}
           style={{ height: Math.max(3, Math.abs(value) / max * 47) + '%', [value > 0 ? 'bottom' : 'top']: '50%' }} />}</span>
         <span>{name}</span>
       </button>)}
@@ -81,7 +81,7 @@ function Week({ data, visit, report }: Omit<Props, 'open'>) {
   </section>;
 }
 
-export function Macros({ day, data, open, report }: Omit<Props, 'visit'> & { day: Day }) {
+export function Macros({ day, data, open, report }: Pick<Props, 'data' | 'report'> & { day: Day; open?: Open }) {
   const { settings, today, time } = data;
   const food = totals(day);
   const live = today === day.date;
@@ -92,15 +92,16 @@ export function Macros({ day, data, open, report }: Omit<Props, 'visit'> & { day
   const result = live ? report.preview : report.results.get(day.date);
   return <section className="panel macros">
     <header className="row"><h2>{live ? 'Today' : 'Daily totals'}</h2>
-      <button className="soft" onClick={() => open({ kind: 'day', day })}>
+      {open && <button className="soft" onClick={() => open({ kind: 'day', day })}>
         <Icon name="edit" size={14} /> Edit day
-      </button></header>
+      </button>}</header>
+    {day.cheatDay && !result && <div className="day-result cheat">🎉 Cheat day</div>}
     {core.map(k => {
       const target = k === 'calories' ? netTarget(plan, day) : settings.goals[k];
       const goal = k === 'calories' && target != null ? target + exercise : target;
       const [name, unit] = nutrients[k];
       const amount = food[k];
-      return <div className={'macro ' + k + ' ' + (k === 'calories' ? result?.outcome ?? '' : '')} key={k}>
+      return <div className={'macro ' + k + ' ' + (k === 'calories' && result ? resultClass(result) : '')} key={k}>
         <div className="row"><b>{name}</b>
           <span><b>{amount == null ? k === 'calories' ? '0' : '—' : fmt(amount, 1)}</b>
             {goal ? ' / ' + fmt(goal, 1) : ''} {unit}</span></div>

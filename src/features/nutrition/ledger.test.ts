@@ -64,6 +64,22 @@ describe('energy diary', () => {
     expect(d.change({ op: 'day', date: yesterday, status: 'auto' })).toBe(7600);
   });
 
+  it('keeps cheat days separate from meals, expenditure, status, weight and signed totals', () => {
+    const d = diary();
+    const energy = { source: 'manual' as const, total: 2000 };
+    const toggle = (cheatDay: boolean): Change => ({ op: 'day', date: yesterday, cheatDay });
+    expect(d.change(toggle(true))).toBe(0);
+    expect(daily(d.days.get(yesterday)!)).toBeNull();
+    expect(d.change(log(3000), { op: 'day', date: yesterday, energy, weightLb: 175 })).toBe(1000);
+    expect(d.days.get(yesterday)).toMatchObject({ cheatDay: true, status: 'auto', weightLb: 175, energy });
+    const before = structuredClone(d.ledger.lifetime);
+    expect(d.change(toggle(false))).toBe(1000);
+    expect(d.days.get(yesterday)).toMatchObject({ cheatDay: false, status: 'auto', weightLb: 175, energy });
+    expect(d.change(toggle(true), { op: 'day', date: yesterday, status: 'partial' })).toBe(0);
+    expect(d.days.get(yesterday)?.cheatDay).toBe(true);
+    expect(d.ledger.lifetime).toEqual(before);
+  });
+
   it('handles backfill across midnight, timestamp moves and deleting the only meal', () => {
     const d = diary();
     const late = meal(1300, '23:00');
@@ -133,11 +149,17 @@ describe('agent contract', () => {
     expect(validate(payload, today)).toEqual(payload);
     expect(validate({ ...payload, changes: [log(0)] }, today).changes).toHaveLength(1);
   });
+  it.each([true, false])('accepts cheatDay=%s as a standalone day change', cheatDay => {
+    const changes = [{ op: 'day', date: today, cheatDay }];
+    expect(validate({ ...payload, changes }, today).changes).toEqual(changes);
+  });
   it.each([
     [], [log(-1)], [log(100, '2025-02-30')], [log(100, '2026-01-01')],
     [{ op: 'add', date: today, meal: meal(30, '25:01') }],
     [{ op: 'add', date: today, meal: { ...meal(10), values: { calories: 5, invalid: 0 } } }],
     [{ op: 'day', date: today, energy: { total: 123, active: 1, source: 'manual' } }],
+    [{ op: 'day', date: today }], [{ op: 'day', date: today, cheatDay: 'true' }],
+    [{ op: 'day', date: today, cheatDay: null }], [{ op: 'day', date: today, cheatDay: 0 }],
     [{ op: 'balance', action: 'set' }], [{ op: 'balance', action: 'reset', amount: 44 }],
   ].map(changes => ({ changes })))('rejects invalid input %#', ({ changes }) => {
     expect(() => validate({ ...payload, changes }, today)).toThrow();

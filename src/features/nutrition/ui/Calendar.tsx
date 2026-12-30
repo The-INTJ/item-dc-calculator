@@ -1,9 +1,9 @@
 import { useState } from 'react';
 import { offset, shortDate } from '../calendar';
-import { outcomeLabel, outcomes, type Progress } from '../progress';
+import { outcomes, type Progress } from '../progress';
 import type { Snapshot } from '../types';
 import { Icon } from './icons';
-import { DayResult, RecoveryNote, resultText } from './DayResult';
+import { DayResult, RecoveryNote, resultClass, resultDescription } from './DayResult';
 
 export interface CalendarProps {
   data: Snapshot;
@@ -14,8 +14,12 @@ export interface CalendarProps {
 
 export function OutcomeKey() {
   return <div className="key">
-    {Object.entries(outcomes).map(([name, label]) =>
-      <span key={name}><i className={name} />{label}</span>)}
+    {(['good', 'close', 'maintain', 'miss'] as const).map(name =>
+      <span key={name}><i className={name} />{outcomes[name]}</span>)}
+    <span className="special">
+      <span><i className="good split after-miss" />Day / after carryover</span>
+      <span><span aria-hidden="true">🎉</span>{outcomes.cheat}</span>
+    </span>
   </div>;
 }
 
@@ -34,23 +38,24 @@ function Month({ data, report, date, visit, start }: CalendarProps & { start: st
       const back = recovery?.returned === key;
       const forecast = report.active?.estimate === key;
       const open = day?.status === 'partial' || day?.meals.length;
-      const style = result?.outcome ?? (open ? 'partial' : '');
-      const description = result ? outcomeLabel(result) + ' · ' + resultText(result) : open ? 'Open or partial' : '';
+      const style = result ? resultClass(result) : day?.cheatDay ? 'cheat' : open ? 'partial' : '';
+      const description = result ? resultDescription(result)
+        : [day?.cheatDay && 'Cheat day', open && 'Open or partial'].filter(Boolean).join(' · ');
       const text = [shortDate(key), description, back ? 'Back on track' : forecast ? 'Estimated return' : '']
         .filter(Boolean).join(' · ');
       return <button key={key} aria-label={text} title={text} aria-pressed={key === date}
         aria-current={key === data.today ? 'date' : undefined}
         className={[style, forecast ? 'forecast' : '', back ? 'returned' : ''].join(' ')}
         onClick={() => visit(key)} disabled={key > data.today}>
-        {+key.slice(-2)}
-        {(result || open) ? <i /> : null}
-        {(back || forecast) && <span><Icon name="trends" size={13} /></span>}
+        <span className="date-number">{+key.slice(-2)}</span>
+        {day?.cheatDay ? <span className="celebration" aria-hidden="true">🎉</span> : (result || open) ? <i /> : null}
+        {(back || forecast) && <span className="return-marker"><Icon name="trends" size={13} /></span>}
       </button>;
     })}
   </div>;
 }
 
-export function Calendar(props: CalendarProps) {
+export function Calendar(props: CalendarProps & { editDay?: () => void }) {
   const { data, date, visit, report } = props;
   const [showEstimate, setShowEstimate] = useState(false);
   const estimate = report.active?.estimate;
@@ -82,10 +87,13 @@ export function Calendar(props: CalendarProps) {
       {selected && <DayResult result={selected} live={false} date={date} />}
       {recovery && <RecoveryNote recovery={recovery} />}
     </div>
-    <div className="row">
+    <div className="row date-actions">
       <input type="date" aria-label="View date" value={date} min="1900-01-01" max={data.today}
         onChange={e => { if (e.target.value && e.target.validity.valid) select(e.target.value); }} />
       <button className="soft" onClick={() => select(data.today)}>Today</button>
+      {props.editDay && !forecasting && <button className="soft" onClick={props.editDay}>
+        <Icon name="edit" size={14} /> Edit day
+      </button>}
     </div>
   </section>;
 }

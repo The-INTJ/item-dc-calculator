@@ -24,6 +24,18 @@ function sample(): Snapshot {
 }
 
 describe('agent check-in and trends', () => {
+  it('exposes marked current and previous days without changing the closed series', () => {
+    const data = sample();
+    const before = checkIn(data);
+    data.days[1].cheatDay = data.days[2].cheatDay = true;
+    const after = checkIn(data);
+    expect(after.current.cheatDay).toBe(true);
+    expect(after.recent.map(day => day.cheatDay)).toEqual([false, true]);
+    expect(after.week).toEqual(before.week);
+    expect(after.running).toBe(before.running);
+    expect(series(data.days, 'balance', data)).toEqual([{ date: '2026-06-18', value: -200 }]);
+  });
+
   it('keeps today out of closed totals but displays the net food target and live estimate', () => {
     const data = sample();
     const result = checkIn(data);
